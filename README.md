@@ -1,14 +1,12 @@
-# Mobium
+![Mobium: faster chests, signs, mobs and dropped items](https://raw.githubusercontent.com/btwonion/mobium/refs/heads/master/media/mobium-banner.png)
 
-**Faster chests, signs, mobs and dropped items: Mobium draws things that stand still from GPU buffers and lets the GPU
-write the vertices of mobs and items, instead of the CPU rebuilding them every frame.**
+Mobium draws things that stand still from GPU buffers and lets the GPU write the vertices of mobs and items, instead
+of the CPU rebuilding them every frame.
 
-Mobium is a client-side performance mod for Minecraft (Fabric, Quilt and NeoForge). Vanilla, Iris and Entity Model
-Features still decide how everything looks: Mobium changes how geometry reaches the GPU, never what ends up on screen.
+Vanilla, Iris and Entity Model Features still decide how everything looks: Mobium changes how geometry reaches the GPU,
+never what ends up on screen. It is a client-side performance mod for Fabric, Quilt and NeoForge.
 
----
-
-## ⚡ Performance
+## Performance
 
 | Test scene | Without Mobium | With Mobium | Gain |
 | --- | ---: | ---: | ---: |
@@ -19,12 +17,10 @@ Features still decide how everything looks: Mobium changes how geometry reaches 
 | 500 mobs with Fresh Animations | 101 FPS | 136 FPS | **+35 %** |
 | 500 mobs with Fresh Animations and Complementary Reimagined | 13.6 FPS | 16.4 FPS | **+20 %** |
 
-Average FPS on a laptop with Intel Arc 140V graphics, Sodium, OpenGL, 1920×1080. The more chests, signs, item frames,
-mobs and dropped items are on screen, the more Mobium gains; an empty field gets neither faster nor slower. With 500
-plain mobs this laptop's graphics chip is the limit, so the gain there follows its clock (+7 % to +19 % between
-sessions).
+<sub>Average FPS on a laptop with Intel Arc 140V graphics, Sodium, OpenGL, 1920×1080. Details:
+[docs/benchmarks.md](https://github.com/btwonion/mobium/blob/master/docs/benchmarks.md).</sub>
 
-### 📊 Benchmarks wanted
+### Benchmarks wanted
 
 These numbers come from one laptop. To find out how Mobium does on other hardware, we need your results. The
 benchmark builds its own scenes, so results from different computers compare, and it takes about six minutes:
@@ -33,16 +29,14 @@ benchmark builds its own scenes, so results from different computers compare, an
    **More → Data Packs** move **Mobium Benchmark** to the selected packs.
 2. Type `/mobium benchmark` and leave the game alone until the result shows in chat. It measures a storage room and
    mob pens with Mobium off and on, and puts your settings back at the end.
-3. Send us the file it names (in `mobium-bench` in your game folder; click the name in chat to open the folder): drop
+3. Send us the file it names (in `mobium-bench` in your game folder, which opens when you click the name in chat): drop
    it in our [Discord server](https://nyon.dev/discord) or attach it to a
    [benchmark report](https://github.com/btwonion/mobium/issues/new?template=benchmark.yml) on GitHub.
 
 The file already names your CPU, GPU, mods, shader pack and screen. The data pack is off in every other world, so the
 scenes are only ever built in this one.
 
----
-
-## ✨ Features
+## Features
 
 Mobium has two modules, each with its own switch in the settings. The **static cache** takes the things that stand
 still, the **vertex offload** the things that move. Neither decides what is drawn: the game's own rendering code, your
@@ -50,7 +44,7 @@ resource packs and other mods still do.
 
 | | Static cache | Vertex offload |
 | --- | --- | --- |
-| Takes | Chests, signs, heads, pots, shelves, item frames, armor stands and displays while they stand still | Mobs, armor, banners and other animated models; dropped items and items in hands, frames and displays |
+| Takes | Chests, signs, heads, pots, shelves, item frames, armor stands and displays while they stand still | Mobs, armor, banners and other animated models, plus dropped items and items in hands, frames and displays |
 | Saves | All of the object's work each frame: it is drawn from a copy on the GPU until it changes | Writing the vertices: the game still animates every model, the GPU writes the result |
 | Needs | Nothing | OpenGL 4.3 or Minecraft's Vulkan renderer |
 
@@ -78,44 +72,38 @@ disagree.
 
 The gain is largest where writing vertices is expensive: many mobs, piles of dropped items, Fresh Animations or a
 shader pack. With only a few mobs on screen it can cost slightly more than it saves, which shows only at several
-hundred FPS. On OpenGL it needs version 4.3 (current Windows and Linux drivers; not macOS); it runs on Minecraft's
-Vulkan renderer too (see the FAQ).
+hundred FPS. On OpenGL it needs version 4.3, which current Windows and Linux drivers have and macOS does not. It runs
+on Minecraft's Vulkan renderer too (see the FAQ).
 
----
-
-## 📖 Usage
+## Usage
 
 Mobium works out of the box.
 
 - **Settings:** Mod Menu (Fabric), the mods list (NeoForge) or Mobium's page in Sodium's video settings, with a switch
   for each module and every cached type.
-- **A/B key:** switches Mobium off and on live, to compare in the same spot. It is the key right of <kbd>P</kbd>:
-  <kbd>]</kbd> on a US keyboard, <kbd>+</kbd> on a German one.
+- **Toggle key:** switches Mobium off and on live, to compare in the same spot. It is the key right of <kbd>P</kbd>
+  (<kbd>]</kbd> on a US keyboard, <kbd>+</kbd> on a German one), listed as "Toggle Mobium" in the controls.
 - **F3:** the debug entries `mobium:modules` and `mobium:timings` show what Mobium does and where the frame time goes.
 - **`/mobium benchmark`:** measures Mobium off and on in a world made with the Mobium Benchmark data pack (see above).
 
 If something goes wrong inside Mobium, it switches the affected part off, shows one message and lets the game draw as
 usual.
 
----
-
-## 🧩 Compatibility
+## Compatibility
 
 | Mod | Status |
 | --- | --- |
-| Sodium | Works; Mobium adds a page to Sodium's video settings |
-| Iris with shader packs | Works, shadow pass included; tested with Complementary Reimagined. On Vulkan Iris draws no shader packs yet, and Mobium works as without Iris |
+| Sodium | Works, and Mobium adds a page to Sodium's video settings |
+| Iris with shader packs | Works, shadow pass included, tested with Complementary Reimagined. On Vulkan Iris draws no shader packs yet, and Mobium works as without Iris |
 | Entity Model Features / Entity Texture Features, Fresh Animations | Works |
 | Mod Menu | Opens Mobium's settings |
-| Enhanced Block Entities, Vanillate, Accelerated Rendering | These do the same job; Mobium switches off its overlapping part |
-| Vitrail (shader packs on Vulkan) | Partly: vertex offload works; the static cache stays off while Vitrail is installed |
+| Enhanced Block Entities, Vanillate, Accelerated Rendering | These do the same job, so Mobium switches off its overlapping part |
+| Vitrail (shader packs on Vulkan) | Partly: vertex offload works, the static cache stays off while Vitrail is installed |
 
 Details, tested versions and known limits:
 [docs/compat.md](https://github.com/btwonion/mobium/blob/master/docs/compat.md).
 
----
-
-## ❓ FAQ
+## FAQ
 
 **Do I need to install Mobium on the server?**
 
@@ -124,7 +112,7 @@ No. Mobium is client-side only and works in singleplayer and on any server.
 **Does Mobium change how things look?**
 
 It must not. Automated test scenes compare Mobium's picture pixel by pixel with the game's own. If you see a
-difference, press the A/B key to check whether it goes away with Mobium off, and please report it, ideally with a
+difference, press the toggle key to check whether it goes away with Mobium off, and please report it, ideally with a
 screenshot taken with Mobium on and one with it off.
 
 **Does Mobium work with Vulkan?**
@@ -133,16 +121,10 @@ Yes, on OpenGL and on Minecraft's Vulkan renderer alike. Two things differ on Vu
 
 - Iris's shader packs do not work on Vulkan yet: with Iris installed the game runs without them there, and Mobium
   works as it does without Iris.
-- Vitrail, a shader pack mod for the Vulkan renderer: Mobium's vertex offload works with it; its static cache stays
+- Vitrail, a shader pack mod for the Vulkan renderer: Mobium's vertex offload works with it, but its static cache stays
   off while Vitrail is installed.
 
-On Vulkan Mobium is tested on one graphics chip so far, an Intel Arc 140V on Linux. Graphics chips without 64-bit floats
-in shaders (Iris Xe, the Arc A-series, Snapdragon X) get vertex offload as well, computed another way with the
-same result; that way is checked on the Arc 140V, not yet on such a chip. F3 `mobium:modules` shows what runs on yours.
-
----
-
-## 💬 Support
+## Support
 
 If you need help with any of my mods, join my [Discord server](https://nyon.dev/discord), or open an issue on
 [GitHub](https://github.com/btwonion/mobium/issues).
