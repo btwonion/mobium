@@ -266,6 +266,34 @@ def panel(img, x0, y0, width):
     return height
 
 
+CARD_ROWS = ["dropped items", "chests and signs", "mobs with Fresh Animations"]  # same order as ROWS
+
+
+def card_panel(img, x0, y0, width):
+    """The gains alone, big: Modrinth's search card shows the featured image at about 750 px wide, where the banner's
+    bars and small numbers blur together."""
+    s = 5
+    pad = 8 * s
+    num, lab = 10, 5
+    row_h = 8 * num + 9 * lab + 6 * s
+    height = pad + 12 * 6 + row_h * len(ROWS) - 6 * s + pad
+    tooltip_box(img, (x0, y0, x0 + width, y0 + height), s)
+    x = x0 + pad
+    draw_runs(img, [("FPS ", (255, 255, 255)), ("with Mobium", GREEN)], x, y0 + pad, 6)
+    y = y0 + pad + 12 * 6
+    for (label, before, after), short in zip(ROWS, CARD_ROWS):
+        FONT.draw(img, f"+{round((after / before - 1) * 100)} %", x, y, scale=num, color=GREEN)
+        FONT.draw(img, short, x, y + 8 * num, scale=lab, color=(255, 255, 255))
+        y += row_h
+    return height
+
+
+def save_gif(img, path):
+    """A single-frame GIF: Modrinth serves GIFs as uploaded, where a PNG or WebP gets a 350 px wide copy for cards."""
+    img.convert("RGB").quantize(colors=256, method=Image.Quantize.LIBIMAGEQUANT, dither=Image.Dither.NONE).save(
+        path, optimize=True)
+
+
 # --------------------------------------------------------------------------------------------------- background
 def background():
     """A wall of chests seen head-on, far out of focus and dimmed, with a few warm torch glows."""
@@ -303,10 +331,15 @@ def main(out, featured=None):
     FONT.draw(img, tag, (W - FONT.width(tag) * 5) // 2, 232, scale=5)
     img.convert("RGB").save(out, optimize=True)
     if featured:
+        # Modrinth's card crops the picture to about 2:1, so everything stays inside y 70..1010
         img = bg.copy()
-        place_scene(img, scene_quads(), (70, 90, 1040, 1010))
-        panel(img, 1080, 312, 780)
+        place_scene(img, scene_quads(), (30, 90, 1090, 1000))
+        h = card_panel(img, 1130, 0, 750)
+        img = bg.copy()
+        place_scene(img, scene_quads(), (30, 90, 1090, 1000))
+        card_panel(img, 1130, (H - h) // 2, 750)
         img.convert("RGB").save(featured, optimize=True)
+        save_gif(img, os.path.splitext(featured)[0] + ".gif")
 
 
 def place_scene(img, quads, box):
