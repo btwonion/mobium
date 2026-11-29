@@ -46,7 +46,6 @@ class ItemFingerprint {
         return true
     }
 
-    /** True when [state] draws exactly what [store] kept. */
     fun matches(state: ItemStackRenderState): Boolean {
         val access = state as ItemStackRenderStateAccessor
         if (access.`mobium$activeLayerCount`() != layerCount || access.`mobium$displayContext`() !== displayContext) return false

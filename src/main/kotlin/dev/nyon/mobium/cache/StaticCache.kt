@@ -147,7 +147,6 @@ object StaticCache {
         }
     }
 
-    /** True if at least one type may be cached. */
     fun anyTypeAllowed(): Boolean =
         CachePolicy.all.any { it.enabled(config.cache.types) && !Fallback.isTypeDisabled(Module.STATIC_CACHE, it.key) }
 
@@ -623,7 +622,6 @@ object StaticCache {
         if (holder.`mobium$cacheEntry`() === entry) holder.`mobium$setCacheEntry`(null)
     }
 
-    /** Frees an entry's meshes and takes them out of their buckets. */
     private fun dropParts(entry: CachedObject) {
         for (part in entry.parts) {
             part.bucket.remove(part.member)
@@ -935,7 +933,6 @@ abstract class CachedObject {
     @JvmField
     var bytes = 0L
 
-    /** The frame the object was captured in. */
     @JvmField
     var capturedFrame = 0L
 

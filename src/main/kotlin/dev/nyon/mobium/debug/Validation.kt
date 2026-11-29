@@ -39,7 +39,6 @@ object Validation {
     /** A pair is taken again when a client tick fell between its two frames, at most this often. */
     const val PAIR_ATTEMPTS = 5
 
-    /** The result of the last `/mobium debug validate`. */
     var lastResult: FrameDiff? = null
         private set
 
@@ -63,7 +62,6 @@ object Validation {
         val done: Boolean
             get() = stage == 2 && pending == 0
 
-        /** True when no client tick fell between the two frames. */
         val sameTick: Boolean
             get() = firstTick == secondTick
     }
@@ -88,7 +86,6 @@ object Validation {
         if (pair.stage == 2) this.pair = null
     }
 
-    /** Called once per client tick: counts ticks and reports a finished `/mobium debug validate`. */
     @JvmStatic
     fun tick() {
         clientTicks++

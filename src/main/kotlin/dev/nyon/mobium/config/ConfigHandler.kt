@@ -26,9 +26,7 @@ fun applyConfig(value: Config) {
  * dropping its settings. No other format is converted: such a file gets the default config. A format change bumps
  * [CONFIG_VERSION] and adds a branch here for the version it replaces.
  *
- * @param json is the serializer configured by Konfig.
- * @param jsonTree is the config content supplied by Konfig.
- * @param version is the stored config version, or null for an unversioned file.
+ * @param version is null for an unversioned file.
  * @return the migrated config, or null if Konfig should apply its default config.
  */
 @Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant")

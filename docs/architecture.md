@@ -290,9 +290,11 @@ upload buffers of its own per frame in flight (`RingAllocator.FRAMES_IN_FLIGHT`)
 another format gets the defaults; a format change bumps `CONFIG_VERSION` and adds a migration branch; unknown keys keep
 failing). Contents (`config/Config.kt`): the global switch; the static cache's switch (`cache`), memory budget and eight
 type switches; vertex offload's switch (`offload`), its item switch and excluded entity types. One settings screen
-built from vanilla's option widgets (`config/screen/MobiumSettingsScreen.kt`) edits a copy and applies it on Done; it
-opens from Mod Menu (Fabric), the NeoForge mod list, and Mobium's page in Sodium's video settings
-(`config/SodiumOptions.kt`, Sodium Config API). `en_us` and `de_de` keep identical keys (`LangKeysTest`).
+built from vanilla's option widgets (`config/screen/MobiumSettingsScreen.kt`) edits a copy and applies it on Done and
+Escape, as vanilla's options screens keep their changes; Cancel drops it. It opens from Mod Menu (Fabric) and the
+NeoForge mod list; with Sodium, Mobium's page in its video settings (`config/SodiumOptions.kt`, Sodium Config API) has
+the same options. On both, a module switch's tooltip adds why the module draws vanilla when it is switched on
+(`ModuleStates.statusIfSwitchedOn`: another mod, the GPU, a failure, the A/B key). `en_us` and `de_de` keep identical keys (`LangKeysTest`).
 
 ## Package map
 

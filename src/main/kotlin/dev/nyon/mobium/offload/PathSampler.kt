@@ -39,7 +39,6 @@ class PathSampler(private val paths: Int, private val perPath: Int, private val 
         touchedCount = 0
     }
 
-    /** Every path starts over. */
     fun reset() {
         taken.fill(0)
         takenThisFrame.fill(0)

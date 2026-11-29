@@ -41,7 +41,6 @@ abstract class EntityRule(key: String) : TypeRule(key) {
     /** Keeps what [state] draws besides position and light; false when the cache cannot take it. Once per capture. */
     abstract fun store(entry: EntityEntry, state: EntityRenderState): Boolean
 
-    /** Compares this frame's state with what [store] kept. */
     abstract fun same(entry: EntityEntry, state: EntityRenderState): Boolean
 }
 

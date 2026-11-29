@@ -14,7 +14,6 @@ class RingAllocator(initialCapacity: Long, val alignment: Long = DEFAULT_ALIGNME
         require(slots > 0) { "need at least one slot" }
     }
 
-    /** The slot of the current frame. */
     var slot = 0
         private set
 

@@ -36,7 +36,6 @@ class BlockModelFingerprint {
         return true
     }
 
-    /** True when [state] draws exactly what [store] kept. */
     fun matches(state: BlockModelRenderState): Boolean {
         val access = state as BlockModelRenderStateAccessor
         if (access.`mobium$specialRenderer`() != null || state.blockLightCoords != blockLight ||

@@ -176,7 +176,6 @@ object Sections {
         inShadowPass = false
     }
 
-    /** True while a prepare stage whose models are timed runs: the level's own or the shadow pass's. */
     @JvmStatic
     fun inTimedPrepare(): Boolean = inLevelPrepare || inShadowPrepare
 

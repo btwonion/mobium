@@ -28,7 +28,7 @@ enum class OverlappingMod(val modId: String, val displayName: String, val module
     /** CrankShaft's Vanillate draws chests, minecarts and other vanilla visuals through instancing. */
     VANILLATE("vanillate", "Vanillate (CrankShaft)", setOf(Module.STATIC_CACHE, Module.VERTEX_OFFLOAD)),
 
-    /** Accelerated Rendering transforms and caches entity vertices on the GPU (no 26.x build as of Oct 2026). */
+    /** Accelerated Rendering transforms and caches entity vertices on the GPU. */
     ACCELERATED_RENDERING(
         "acceleratedrendering", "Accelerated Rendering",
         setOf(Module.STATIC_CACHE, Module.VERTEX_OFFLOAD)
@@ -51,7 +51,6 @@ enum class UntestedMod(val modId: String, val displayName: String, val modules: 
 
 /** Detects the installed compat, overlapping and untested mods once at startup. */
 object Compat {
-    /** The loader this jar was built for. */
     /*? if fabric {*/
     const val LOADER = "fabric"
     /*?} else {*/
@@ -86,14 +85,12 @@ object Compat {
 
     fun isLoaded(mod: CompatMod): Boolean = mod in versions
 
-    /** Per module, the first installed mod that overlaps it. */
     fun overlaps(): Map<Module, String> {
         val result = HashMap<Module, String>()
         for (mod in overlapping) for (module in mod.modules) result.putIfAbsent(module, mod.displayName)
         return result
     }
 
-    /** Per module, the first installed mod that is untested with it. */
     fun untested(): Map<Module, String> {
         val result = HashMap<Module, String>()
         for (mod in untestedMods) for (module in mod.modules) result.putIfAbsent(module, mod.displayName)
@@ -123,7 +120,6 @@ object Compat {
         *//*?}*/
     }
 
-    /** The installed version of [modId], or null if it is not loaded. */
     fun modVersion(modId: String): String? {
         /*? if fabric {*/
         return FabricLoader.getInstance().getModContainer(modId).map { it.metadata.version.friendlyString }.orElse(null)

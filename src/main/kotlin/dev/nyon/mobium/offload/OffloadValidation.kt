@@ -158,7 +158,6 @@ object OffloadValidation {
     var lastUnmatched = 0
         private set
 
-    /** Whether parts of [staged] wait for [check]. */
     fun pending(staged: StagedVertexBuffer): Boolean {
         for (i in 0 until entries.size) if (entries[i].staged === staged) return true
         return false

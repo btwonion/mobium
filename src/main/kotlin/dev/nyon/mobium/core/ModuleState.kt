@@ -23,13 +23,10 @@ enum class OffReason(val key: String) {
     /** An exception or GPU error switched the module off for this session ([Fallback]). */
     FAILED("failed"),
 
-    /** The global switch in the settings is off. */
     GLOBAL_SWITCH("global_switch"),
 
-    /** The A/B key switched Mobium off until it is pressed again. */
     AB_TOGGLE("ab_toggle"),
 
-    /** The module's own switch is off. */
     CONFIG("config"),
 
     /** A mod that does the same job is installed ([Compat.overlaps]). */
@@ -52,8 +49,6 @@ enum class OffReason(val key: String) {
 }
 
 /**
- * The resolved state of one module.
- *
  * @param reason is null exactly when [active].
  * @param detail adds context to the reason (the overlapping mod, the failure message); may be empty.
  */

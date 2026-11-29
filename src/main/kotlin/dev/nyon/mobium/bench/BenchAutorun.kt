@@ -69,7 +69,6 @@ object BenchAutorun {
     private var focused = true
     private var minimized = false
 
-    /** Reads the request file, if there is one; called once when the client has started. */
     fun startIfRequested(minecraft: Minecraft) {
         directory = minecraft.gameDirectory.toPath().resolve("mobium-bench")
         val request = directory.resolve(REQUEST)

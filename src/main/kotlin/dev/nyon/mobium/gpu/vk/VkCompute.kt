@@ -162,13 +162,11 @@ object VkCompute {
         return handle.get(0)
     }
 
-    /** A global memory barrier from [srcStage]'s [srcAccess] to [dstStage]'s [dstAccess]. */
     fun barrier(commandBuffer: VkCommandBuffer, srcStage: Int, srcAccess: Int, dstStage: Int, dstAccess: Int, stack: MemoryStack) {
         val barrier = VkMemoryBarrier.calloc(1, stack).`sType$Default`().srcAccessMask(srcAccess).dstAccessMask(dstAccess)
         VK10.vkCmdPipelineBarrier(commandBuffer, srcStage, dstStage, 0, barrier, null, null)
     }
 
-    /** Throws when a Vulkan or VMA [call] did not return `VK_SUCCESS`. */
     fun vkCheck(result: Int, call: String) {
         if (result != VK10.VK_SUCCESS) throw IllegalStateException("$call failed: $result")
     }

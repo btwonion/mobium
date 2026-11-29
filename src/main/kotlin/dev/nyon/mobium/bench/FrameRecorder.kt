@@ -28,7 +28,6 @@ import java.util.Locale
  * window that is minimized or not focused runs at 10 FPS (`FramerateLimitTracker`), and a run with such frames does not
  * count.
  */
-/** The result of one finished benchmark run. */
 class BenchResult(
     @JvmField val scene: String,
     @JvmField val setup: String,
@@ -351,7 +350,6 @@ object FrameRecorder {
 
     private fun fmt(value: Double, decimals: Int) = String.format(Locale.ROOT, "%.${decimals}f", value)
 
-    /** Quotes a CSV field that contains a comma, a quote or a line break. */
     fun csv(value: String) = if (value.any { it == ',' || it == '"' || it == '\n' }) {
         "\"" + value.replace("\"", "\"\"") + "\""
     } else value

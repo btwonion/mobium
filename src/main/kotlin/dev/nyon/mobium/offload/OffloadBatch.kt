@@ -60,7 +60,6 @@ class OffloadBatch {
         return added
     }
 
-    /** The reserved ranges of the draw in [slot]. */
     fun reserved(slot: Int): ReservedRanges = reserved[slot]
 
     /** The slot of [draw] if it has one in this batch this frame, else -1. */

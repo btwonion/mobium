@@ -24,7 +24,6 @@ class LightStamps {
         stamps.put(sectionKey, epoch)
     }
 
-    /** True if the section had a light update after [checkedAt]. */
     fun changedSince(sectionKey: Long, checkedAt: Long): Boolean = stamps.get(sectionKey) > checkedAt
 
     /**

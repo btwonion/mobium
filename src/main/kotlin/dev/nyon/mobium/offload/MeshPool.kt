@@ -74,7 +74,6 @@ object MeshPool {
     /** The number of quads of [cube]'s mesh; only valid after [firstQuad] returned a quad. */
     fun quads(cube: ModelPart.Cube): Int = (cube as PartMeshHolder).`mobium$meshQuads`()
 
-    /** Called after the pending quads were uploaded. */
     fun uploaded() {
         uploadedQuads = quadCount
     }

@@ -118,7 +118,6 @@ internal object Capture {
         extended.clear()
     }
 
-    /** Collects a loader API's submit for the feature renderer the game registered for its type. */
     private fun collectExtended(submit: SubmitNode) {
         val dispatcher = Minecraft.getInstance().gameRenderer.featureRenderDispatcher() as FeatureRenderDispatcherAccessor
         val renderer = dispatcher.`mobium$featureRenderers`().get(submit.featureType())

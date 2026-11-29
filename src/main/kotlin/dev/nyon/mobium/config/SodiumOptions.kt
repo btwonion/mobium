@@ -2,20 +2,18 @@ package dev.nyon.mobium.config
 
 import dev.nyon.mobium.Mobium
 import dev.nyon.mobium.config.screen.MobiumSettingsScreen
+import dev.nyon.mobium.core.Module
 import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint
 import net.caffeinemc.mods.sodium.api.config.ConfigEntryPointForge
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder
 import net.caffeinemc.mods.sodium.api.config.structure.OptionGroupBuilder
-import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 
 /**
- * Mobium's page in Sodium's video settings (Sodium Config API), with the same options as [MobiumSettingsScreen],
- * which a button on the page opens. Found through the `sodium:config_api_user` entrypoint on Fabric and the
- * annotation on NeoForge; only Sodium loads this class. The bindings read and write the live config, and Sodium's
- * Apply saves it and re-resolves the modules once.
+ * Mobium's page in Sodium's video settings. Only Sodium loads this class (Fabric entrypoint `sodium:config_api_user`,
+ * the annotation on NeoForge). The bindings read and write the live config; Sodium's Apply saves it once.
  */
 @ConfigEntryPointForge(Mobium.MOD_ID)
 class SodiumOptions : ConfigEntryPoint {
@@ -33,19 +31,13 @@ class SodiumOptions : ConfigEntryPoint {
                     .setDefaultValue(defaults.enabled)
                     .setBinding({ config.enabled = it }, { config.enabled })
             )
-            .addOption(
-                builder.createExternalButtonOption(id("all_settings"))
-                    .setName(Component.translatable("mobium.sodium.all_settings"))
-                    .setTooltip(Component.translatable("mobium.sodium.all_settings.tooltip"))
-                    .setScreenConsumer { parent -> Minecraft.getInstance().gui.setScreen(MobiumSettingsScreen(parent)) }
-            )
 
         val cache = builder.createOptionGroup()
             .setName(Component.translatable("mobium.module.static_cache"))
             .addOption(
                 builder.createBooleanOption(id("cache_enabled"))
                     .setName(Component.translatable("mobium.settings.module_enabled"))
-                    .setTooltip(Component.translatable("mobium.settings.module_enabled.tooltip"))
+                    .setTooltip { _: Boolean -> moduleTooltip(Module.STATIC_CACHE) }
                     .setStorageHandler(save)
                     .setDefaultValue(defaults.cache.enabled)
                     .setBinding({ config.cache.enabled = it }, { config.cache.enabled })
@@ -67,7 +59,7 @@ class SodiumOptions : ConfigEntryPoint {
             .addOption(
                 builder.createBooleanOption(id("parts_enabled"))
                     .setName(Component.translatable("mobium.settings.module_enabled"))
-                    .setTooltip(Component.translatable("mobium.settings.module_enabled.tooltip"))
+                    .setTooltip { _: Boolean -> moduleTooltip(Module.VERTEX_OFFLOAD) }
                     .setStorageHandler(save)
                     .setDefaultValue(defaults.offload.enabled)
                     .setBinding({ config.offload.enabled = it }, { config.offload.enabled })
@@ -109,6 +101,9 @@ class SodiumOptions : ConfigEntryPoint {
             )
         }
     }
+
+    private fun moduleTooltip(module: Module): Component =
+        MobiumSettingsScreen.withModuleState(Component.translatable("mobium.settings.module_enabled.tooltip"), module)
 
     private fun id(path: String): Identifier = Identifier.fromNamespaceAndPath(Mobium.MOD_ID, path)
 }

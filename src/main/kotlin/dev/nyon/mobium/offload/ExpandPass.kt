@@ -118,7 +118,6 @@ object ExpandPass {
     @JvmField
     var lastArithmetic = ARITHMETIC_DOUBLE
 
-    /** Name of [stage] and [arithmetic], for F3 and the log. */
     val stageName: String
         get() = stageName(stage, arithmetic)
 
@@ -171,7 +170,6 @@ object ExpandPass {
         }
     }
 
-    /** Expands [batch] into the vertex buffer with GL name [vertexBuffer]. */
     private fun dispatchGl(batch: OffloadBatch, vertexBuffer: Int, arithmetic: Int) {
         val profiling = ExpandProfile.enabled
         var lap = if (profiling) System.nanoTime() else 0L
@@ -279,6 +277,5 @@ object ExpandPass {
         return source.substring(0, versionEnd) + defines + source.substring(versionEnd)
     }
 
-    /** The shader define that selects the integer arithmetic. */
     const val INTEGER_DEFINE = "MOBIUM_INTEGER"
 }

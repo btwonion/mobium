@@ -1,7 +1,10 @@
 - The GPU part transform is now called vertex offload, in the settings and everywhere else
 - Settings reset to their defaults once: the settings file has a new format
 - Settings: the module status list is gone (F3 `mobium:modules` shows it), and so is the unfinished Animation LOD preset
-- The A/B key is called "Toggle Mobium" and shows just "Mobium: ON" or "Mobium: OFF" above the hotbar
+- The A/B key is called "Toggle Mobium", shows "Mobium: ON" or "Mobium: OFF", and says why when it cannot switch
 - Vertex offload now also draws items: dropped items, items in hands, frames and displays
 - Mobium now works on Minecraft's Vulkan renderer
 - New build for the Minecraft 26.4 snapshot (26.4-snapshot-10), Fabric only
+- Settings: Escape keeps your changes, as in the game's own options screens; Cancel drops them
+- Settings: a module's switch tells why the module stays off when another mod, the GPU or an error keeps it off
+- Sodium's Mobium page no longer has a button to Mobium's own settings screen

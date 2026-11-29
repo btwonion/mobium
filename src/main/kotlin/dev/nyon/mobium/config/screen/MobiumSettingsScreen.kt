@@ -4,10 +4,13 @@ import dev.nyon.mobium.config.CacheConfig
 import dev.nyon.mobium.config.Config
 import dev.nyon.mobium.config.applyConfig
 import dev.nyon.mobium.config.config
+import dev.nyon.mobium.core.Module
+import dev.nyon.mobium.core.ModuleStates
 import net.minecraft.client.Minecraft
 import net.minecraft.client.OptionInstance
 import net.minecraft.client.Options
 import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.layouts.LinearLayout
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.options.OptionsSubScreen
@@ -15,12 +18,7 @@ import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 import kotlin.reflect.KMutableProperty0
 
-/**
- * Mobium's settings, built from vanilla's option widgets so it looks like the video settings. It edits a copy of the
- * config: Done saves it and applies it at once ([applyConfig] logs every module that changes state), Cancel and
- * Escape discard it. The same screen opens from Mod Menu (Fabric), the mod list (NeoForge) and the button on
- * Mobium's page in Sodium's video settings.
- */
+/** Edits a copy of the config: Done and Escape apply it ([applyConfig]), Cancel discards it. */
 class MobiumSettingsScreen(parent: Screen) :
     OptionsSubScreen(parent, Minecraft.getInstance().options, Component.translatable("mobium.settings.title")) {
     private val draft: Config = config.deepCopy()
@@ -32,34 +30,39 @@ class MobiumSettingsScreen(parent: Screen) :
 
         val cache = draft.cache
         list.addHeader(Component.translatable("mobium.module.static_cache"))
-        list.addSmall(toggle("mobium.settings.module_enabled", cache::enabled), memoryBudget(cache))
+        list.addSmall(moduleToggle(Module.STATIC_CACHE, cache::enabled), memoryBudget(cache))
         val types = cache.types
         val switches = types.switches().map { (key, property) -> toggle("mobium.settings.type.$key", property) }
         list.addSmall(*switches.toTypedArray())
 
         list.addHeader(Component.translatable("mobium.module.vertex_offload"))
         list.addSmall(
-            toggle("mobium.settings.module_enabled", draft.offload::enabled),
+            moduleToggle(Module.VERTEX_OFFLOAD, draft.offload::enabled),
             toggle("mobium.settings.offload_items", draft.offload::items)
         )
     }
 
     override fun addFooter() {
         val footer = layout.addToFooter(LinearLayout.horizontal().spacing(8))
-        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL) { onClose() }.build())
-        footer.addChild(Button.builder(CommonComponents.GUI_DONE) {
-            if (draft != config) applyConfig(draft)
-            onClose()
-        }.build())
+        footer.addChild(Button.builder(CommonComponents.GUI_DONE) { onClose() }.build())
+        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL) { minecraft.gui.setScreen(lastScreen) }.build())
     }
 
     override fun onClose() {
+        list?.applyUnsavedChanges()
+        if (draft != config) applyConfig(draft)
         minecraft.gui.setScreen(lastScreen)
     }
 
-    /** A vanilla on/off button bound to a draft property; the tooltip key is the caption key plus `.tooltip`. */
     private fun toggle(key: String, property: KMutableProperty0<Boolean>): OptionInstance<Boolean> =
         OptionInstance.createBoolean(key, tooltip(key), property.get()) { property.set(it) }
+
+    private fun moduleToggle(module: Module, property: KMutableProperty0<Boolean>): OptionInstance<Boolean> {
+        val key = "mobium.settings.module_enabled"
+        val text = withModuleState(Component.translatable("$key.tooltip"), module)
+        val tooltip = OptionInstance.TooltipSupplier<Boolean> { Tooltip.create(text) }
+        return OptionInstance.createBoolean(key, tooltip, property.get()) { property.set(it) }
+    }
 
     private fun memoryBudget(cache: CacheConfig): OptionInstance<Int> {
         val key = "mobium.settings.memory_budget"
@@ -76,7 +79,14 @@ class MobiumSettingsScreen(parent: Screen) :
         OptionInstance.cachedConstantTooltip(Component.translatable("$key.tooltip"))
 
     companion object {
-        /** The memory budget slider moves in steps of this many megabytes. */
         const val MB_STEP = 16
+
+        fun withModuleState(tooltip: Component, module: Module): Component {
+            val status = ModuleStates.statusIfSwitchedOn(module)
+            val reason = status.reason ?: return tooltip
+            val state = Component.translatable(reason.translationKey, status.detail)
+            return Component.empty().append(tooltip).append("\n\n")
+                .append(Component.translatable("mobium.settings.module_state", state))
+        }
     }
 }

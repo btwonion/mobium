@@ -40,7 +40,6 @@ abstract class TypeRule(@JvmField val key: String) {
     @JvmField
     var allowed = false
 
-    /** The per-type switch in [CacheTypes]. */
     abstract fun enabled(types: CacheTypes): Boolean
 }
 
@@ -81,7 +80,6 @@ abstract class CacheRule(key: String) : TypeRule(key) {
     /** Keeps what [state] draws, when the object is first seen; false when it cannot be cached. */
     open fun storeState(entry: CacheEntry, state: BlockEntityRenderState): Boolean = true
 
-    /** Compares this frame's extracted state with what [storeState] kept. */
     open fun sameState(entry: CacheEntry, state: BlockEntityRenderState): Boolean = true
 
     /** Points [out] at a second block whose light and state belong to this object's picture (double chests). */
