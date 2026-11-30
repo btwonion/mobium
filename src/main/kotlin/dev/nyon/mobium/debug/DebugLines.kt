@@ -61,7 +61,6 @@ object DebugLines : DebugScreenEntry {
                     " | prepare ${ms(Sections.SHADOW_PREPARE)} | draw ${ms(Sections.SHADOW_DRAW)} ms"
             )
         }
-        // One column for all of them, as for mobium:modules.
         displayer.addToGroup(GROUP, lines)
     }
 

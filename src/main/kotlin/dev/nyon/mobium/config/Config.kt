@@ -6,10 +6,6 @@ import kotlin.reflect.KMutableProperty0
 /**
  * The persisted settings (`config/mobium.json`). Every module has its own switch and its own per-type switches, and
  * every switch only ever selects between Mobium's path and vanilla's: nothing here changes what is drawn.
- *
- * @param enabled is the global switch; when false every module uses the vanilla path.
- * @param cache holds the static cache settings.
- * @param offload holds the vertex offload settings.
  */
 @Serializable
 data class Config(
@@ -23,7 +19,6 @@ data class Config(
 /**
  * The static cache: block entities and static entities drawn from GPU buffers until they change.
  *
- * @param enabled switches the module.
  * @param memoryBudgetMb is the memory the cached vertex data may use (it is held once on the GPU and once in system
  * memory); the farthest objects are evicted first above it.
  * @param types are the per-type switches (docs/architecture.md, `CachePolicy`).

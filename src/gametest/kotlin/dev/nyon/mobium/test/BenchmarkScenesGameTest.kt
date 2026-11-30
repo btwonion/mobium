@@ -217,7 +217,6 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
         context.runOnClient<RuntimeException> { check(ExpandPass.forcedStage == -1) { "/mobium stages did not restore the stage" } }
     }
 
-    /** Shows the `mobium:timings` F3 entry on the live mob scene and checks that it is drawn. */
     private fun checkDebugEntry(context: ClientGameTestContext) {
         context.runOnClient<RuntimeException> {
             //? if >=26.4 {

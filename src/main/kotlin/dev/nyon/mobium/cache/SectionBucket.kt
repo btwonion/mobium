@@ -75,7 +75,6 @@ class SectionBucket(@JvmField val sectionKey: Long, @JvmField val type: CachedRe
     val memberCount: Int
         get() = members.size
 
-    /** GPU bytes held by this bucket. */
     val gpuBytes: Long
         get() = buffer?.size() ?: 0L
 

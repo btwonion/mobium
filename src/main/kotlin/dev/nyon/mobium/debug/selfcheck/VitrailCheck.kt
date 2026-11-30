@@ -19,7 +19,6 @@ internal object VitrailCheck {
 
     private fun packs(): Path = gameDirectory().resolve("shaderpacks")
 
-    /** The first shader pack zip in the game's `shaderpacks` folder, or null. */
     fun firstPack(): String? {
         val directory = packs()
         if (!Files.isDirectory(directory)) return null

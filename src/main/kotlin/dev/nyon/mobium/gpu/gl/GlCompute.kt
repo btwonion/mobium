@@ -57,7 +57,6 @@ object GlCompute {
         GL15C.glBindBuffer(GL43C.GL_SHADER_STORAGE_BUFFER, 0)
     }
 
-    /** Copies [bytes] bytes at [address] into [buffer] at [offset]. */
     fun upload(buffer: Int, offset: Long, bytes: Long, address: Long) {
         if (bytes == 0L) return
         GL15C.glBindBuffer(GL43C.GL_SHADER_STORAGE_BUFFER, buffer)
@@ -65,7 +64,6 @@ object GlCompute {
         GL15C.glBindBuffer(GL43C.GL_SHADER_STORAGE_BUFFER, 0)
     }
 
-    /** Copies the first [bytes] bytes of [source] into [target] on the GPU. */
     fun copy(source: Int, target: Int, bytes: Long) {
         if (bytes == 0L) return
         GL15C.glBindBuffer(GL31C.GL_COPY_READ_BUFFER, source)

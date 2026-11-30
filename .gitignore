@@ -4,3 +4,4 @@ build/
 run/
 .kotlin
 __pycache__/
+.unslop-anything/

@@ -79,7 +79,6 @@ object ExpandProfile {
         return now
     }
 
-    /** Called at the start of each frame (`Minecraft.runTick`). */
     @JvmStatic
     fun frameStart() {
         if (!enabled) return
@@ -113,7 +112,6 @@ object ExpandProfile {
         passesInFrame[slot]++
     }
 
-    /** Called right before the frame's commands are submitted (`Minecraft.renderFrame`). */
     @JvmStatic
     fun frameEnd() {
         if (!frameOpen) return

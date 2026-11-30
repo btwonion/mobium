@@ -22,7 +22,6 @@ interface GpuBackend {
 
     fun createBuffer(label: String, usage: Int, data: ByteBuffer): GpuBuffer
 
-    /** Closes a buffer created by this backend. */
     fun release(buffer: GpuBuffer)
 
     fun write(target: GpuBufferSlice, data: ByteBuffer)

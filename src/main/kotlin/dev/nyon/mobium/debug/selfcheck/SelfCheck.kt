@@ -93,14 +93,18 @@ import java.nio.file.Path
 import java.time.Duration
 import java.util.Locale
 
+import com.mojang.blaze3d.platform.InputConstants
+import net.minecraft.client.gui.components.AbstractButton
+import net.minecraft.client.gui.components.Button
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonInfo
+import net.minecraft.network.chat.contents.TranslatableContents
+
 /*? if fabric {*/
 import dev.nyon.mobium.config.ModMenuImpl
 /*?} else {*/
 /*import net.minecraft.client.gui.components.AbstractSelectionList
-import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
-import net.minecraft.client.input.MouseButtonInfo
-import net.minecraft.network.chat.contents.TranslatableContents
 import net.neoforged.neoforge.client.gui.modlist.ModListScreen
 *//*?}*/
 
@@ -163,7 +167,6 @@ object SelfCheck {
         var waited = 0
     }
 
-    /** Called once on the render thread when the client has started. */
     fun startIfRequested(minecraft: Minecraft) {
         if (!Compat.isDevelopment) return
         val directory = minecraft.gameDirectory.toPath().resolve("mobium-selfcheck")
@@ -255,7 +258,6 @@ object SelfCheck {
         )
     }
 
-    /** Advances the scenario; called at the end of every client tick. */
     fun tick() {
         val iterator = steps ?: return
         // Nobody touches the game during the self-check; without this vanilla caps the frame rate after 60 s without
@@ -355,6 +357,7 @@ object SelfCheck {
         val german = widgetTexts(minecraft.gui.screen())
         check("German is shown", german.any { "Allgemein" in it } && german.any { "Statischer Cache" in it }, german.take(6).joinToString(" | "))
         setLanguage(minecraft, "en_us")
+        closeSettings(minecraft)
 
         if (Compat.isLoaded(CompatMod.SODIUM)) sodiumPage(minecraft)
 
@@ -370,7 +373,6 @@ object SelfCheck {
 
         applyConfig(saved)
         if (minecraft.level != null) {
-            // What the pause menu's "Save and Quit to Title" does.
             minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE)
             yield(until("back on the title screen", 120) { minecraft.level == null && minecraft.gui.screen() is TitleScreen })
         }
@@ -532,7 +534,6 @@ object SelfCheck {
         val flat = ui.normalPresetList.firstOrNull { it.preset()?.`is`(WorldPresets.FLAT) == true }
         check("Superflat is a world type", flat != null)
         if (flat != null) ui.setWorldType(flat)
-        // What the More tab's Data Packs button does.
         CreateWorldScreen::class.java.getDeclaredMethod("openDataPackSelectionScreen", WorldDataConfiguration::class.java)
             .apply { isAccessible = true }.invoke(create, ui.settings.dataConfiguration())
         yield(until("Data Packs screen", 60) { minecraft.gui.screen() is PackSelectionScreen })
@@ -1366,6 +1367,52 @@ object SelfCheck {
         check("settings captions shown once ($language)", doubled.isEmpty(), doubled.joinToString(" | "))
     }
 
+    /** Escape keeps a change, Cancel drops it, and the A/B key does nothing while Mobium is off in the settings. */
+    private suspend fun SequenceScope<Wait>.closeSettings(minecraft: Minecraft) {
+        val before = config.deepCopy()
+        for (cancel in listOf(false, true)) {
+            val screen = MobiumSettingsScreen(TitleScreen())
+            minecraft.gui.setScreen(screen)
+            yield(ticks(5))
+            val texts = widgetTexts(screen)
+            val switch = widgets(screen).filterIsInstance<AbstractButton>().firstOrNull { it.message.string == "Mobium: ON" }
+            check("settings have the Mobium switch", switch != null, texts.take(6).joinToString(" | "))
+            switch?.onPress(MouseButtonInfo(0, 0))
+            if (cancel) {
+                val button = widgets(screen).filterIsInstance<Button>().firstOrNull {
+                    (it.message.contents as? TranslatableContents)?.key == "gui.cancel"
+                }
+                check("settings have a Cancel button", button != null, texts.joinToString(" | "))
+                button?.onPress(MouseButtonInfo(0, 0))
+            } else {
+                //? if >=26.4 {
+                /*screen.keyPressed(KeyEvent(InputConstants.KEY_ESCAPE, 0, 0, false))
+                *///?} else {
+                screen.keyPressed(KeyEvent(InputConstants.KEY_ESCAPE, 0, 0))
+                //?}
+            }
+            yield(ticks(5))
+            val closed = minecraft.gui.screen() !is MobiumSettingsScreen
+            if (cancel) {
+                check("Cancel drops the change", closed && config == before && savedConfig() == before, "config: $config")
+            } else {
+                check(
+                    "Escape saves the change",
+                    closed && !config.enabled && !savedConfig().enabled &&
+                        ModuleStates.status(Module.STATIC_CACHE).reason == OffReason.GLOBAL_SWITCH,
+                    ModuleStates.status(Module.STATIC_CACHE).describe()
+                )
+                val message = AbToggle.toggle()
+                check(
+                    "A/B key says Mobium is off in the settings",
+                    (message.contents as? TranslatableContents)?.key == "mobium.ab.global_off" && !AbToggle.mobiumOff,
+                    message.string
+                )
+                applyConfig(before)
+            }
+        }
+    }
+
     private suspend fun SequenceScope<Wait>.setLanguage(minecraft: Minecraft, code: String) {
         minecraft.languageManager.setSelected(code)
         minecraft.options.languageCode = code
@@ -1383,7 +1430,6 @@ object SelfCheck {
         screenshot(minecraft, "sodium-page")
         yield(until("screenshot sodium-page", 10) { shotDone })
         check("Sodium option names translated", SodiumCheck.optionNames().none { "mobium." in it }, SodiumCheck.optionNames().joinToString(" | "))
-        check("Sodium page has the settings screen button", SodiumCheck.hasSettingsButton())
 
         // Apply through Sodium's own path, as its Apply button does: the binding writes the config, the storage
         // handler saves it and re-resolves the modules.

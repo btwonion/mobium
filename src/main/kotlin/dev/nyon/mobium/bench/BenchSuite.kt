@@ -121,7 +121,6 @@ object BenchSuite {
     val decidesModules: Boolean
         get() = isActive && kind != Kind.BENCHMARK
 
-    /** Starts `/mobium suite`; returns an error message or null. */
     fun startSuite(seconds: Int, runs: Int, scenes: List<String>): Component? {
         val unknown = scenes.firstOrNull { it !in SCENES }
         if (unknown != null) return Component.translatable("mobium.suite.unknown_scene", unknown)
@@ -152,7 +151,6 @@ object BenchSuite {
         return null
     }
 
-    /** Starts `/mobium cachecost`; returns an error message or null. */
     fun startCacheCost(seconds: Int, runs: Int): Component? {
         val plan = (1..runs).flatMap {
             listOf(
@@ -167,7 +165,6 @@ object BenchSuite {
         return null
     }
 
-    /** Starts `/mobium stages`; returns an error message or null. */
     fun startStages(seconds: Int, runs: Int, scene: String): Component? {
         if (scene !in SCENES) return Component.translatable("mobium.suite.unknown_scene", scene)
         if (!ExpandPass.vertexStores) return Component.translatable("mobium.suite.stages_no_vertex")
@@ -265,8 +262,7 @@ object BenchSuite {
         if (!status.active && status.reason != OffReason.AB_TOGGLE) {
             restoreCache()
             return Component.translatable(
-                "mobium.suite.module_unavailable", Component.translatable(module.translationKey),
-                Component.translatable(status.reason!!.translationKey)
+                "mobium.suite.module_unavailable", Component.translatable(module.translationKey), reason(status)
             )
         }
         start(plan, seconds, kind)?.let { error ->

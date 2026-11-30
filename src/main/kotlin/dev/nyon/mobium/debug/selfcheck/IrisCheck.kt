@@ -16,7 +16,6 @@ internal object IrisCheck {
      */
     fun running(): Boolean = Iris.getIrisConfig() != null
 
-    /** The first shader pack zip in the game's `shaderpacks` folder, or null. */
     fun firstPack(): String? {
         val directory = Iris.getShaderpacksDirectory()
         if (!Files.isDirectory(directory)) return null

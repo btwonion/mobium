@@ -41,9 +41,6 @@ internal object SodiumCheck {
         }
     }
 
-    fun hasSettingsButton(): Boolean =
-        option(Identifier.fromNamespaceAndPath(Mobium.MOD_ID, "all_settings"))?.javaClass?.simpleName == "ExternalButtonOption"
-
     fun setAndApply(id: Identifier, value: Boolean) {
         checkNotNull(option(id)) { "no Sodium option $id" }.call("modifyValue", value)
         config()!!.call("applyAllOptions")

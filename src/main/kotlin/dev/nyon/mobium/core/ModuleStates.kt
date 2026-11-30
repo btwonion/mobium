@@ -27,19 +27,9 @@ object ModuleStates {
 
     fun all(): List<ModuleStatus> = Module.entries.map(::status)
 
-    /** Re-resolves every module; [cause] goes into the log line of each module that changes state. */
     fun refresh(cause: String) {
         shaderPack = shaderPackInUse()
-        val environment = ModuleEnvironment(
-            backend = Capabilities.current?.backend,
-            compute = Capabilities.current?.compute ?: false,
-            shaderPack = shaderPack,
-            abOff = AbToggle.mobiumOff,
-            overlaps = Compat.overlaps(),
-            untested = Compat.untested(),
-            failures = Fallback.failures
-        )
-        val next = ModuleRules.resolve(config, environment)
+        val next = ModuleRules.resolve(config, environment())
         for (module in Module.entries) {
             val before = statuses[module]
             val after = next.getValue(module)
@@ -55,7 +45,25 @@ object ModuleStates {
         apply()
     }
 
-    /** Polls what has no event of its own; called once per client tick. */
+    fun statusIfSwitchedOn(module: Module): ModuleStatus {
+        val switchedOn = config.deepCopy().apply {
+            enabled = true
+            cache.enabled = true
+            offload.enabled = true
+        }
+        return ModuleRules.resolve(module, switchedOn, environment())
+    }
+
+    private fun environment() = ModuleEnvironment(
+        backend = Capabilities.current?.backend,
+        compute = Capabilities.current?.compute ?: false,
+        shaderPack = shaderPack,
+        abOff = AbToggle.mobiumOff,
+        overlaps = Compat.overlaps(),
+        untested = Compat.untested(),
+        failures = Fallback.failures
+    )
+
     fun tick() {
         if (statuses.isEmpty() || ++ticks < SHADER_PACK_POLL_TICKS) return
         ticks = 0

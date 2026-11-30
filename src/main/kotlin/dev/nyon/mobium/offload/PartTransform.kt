@@ -48,7 +48,6 @@ import kotlin.math.abs
  * only.
  */
 object PartTransform {
-    /** Set from the module state ([setActive]). */
     @JvmField
     var active = false
 
@@ -485,7 +484,6 @@ object PartTransform {
         VulkanExpand.blank(vertexBuffer as VulkanGpuBuffer, starts, ends, count)
     }
 
-    /** Closes the frame's counters; called once per frame. */
     @JvmStatic
     fun endFrame() {
         failedThisFrame = false
@@ -546,7 +544,6 @@ object PartTransform {
     private const val PROPERTY_IDENTITY = 1 shl 2
     private const val PROPERTY_TRANSLATION = 1 shl 3
 
-    // Direction ordinals.
     private const val DIRECTION_DOWN = 0
     private const val DIRECTION_UP = 1
     private const val DIRECTION_NORTH = 2

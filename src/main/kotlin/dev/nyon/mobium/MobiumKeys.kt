@@ -9,12 +9,10 @@ import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.resources.Identifier
 
-/** Mobium's key bindings; registered by the loader entrypoints and polled once per client tick. */
 object MobiumKeys {
     @JvmField
     val CATEGORY = KeyMapping.Category(Identifier.fromNamespaceAndPath(Mobium.MOD_ID, "main"))
 
-    /** Switches all of Mobium to the vanilla path and back, for A/B comparisons in the same spot ([AbToggle]). */
     @JvmField
     val AB_TOGGLE = KeyMapping("key.mobium.ab_toggle", InputConstants.KEY_RBRACKET, CATEGORY)
 

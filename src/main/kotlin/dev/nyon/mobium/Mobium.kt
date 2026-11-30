@@ -32,7 +32,6 @@ object Mobium {
         properties.getProperty("commit") ?: "unknown"
     }
 
-    /** Loads the config and detects the installed compat mods. Runs once, from the loader entrypoint. */
     fun bootstrap(configPath: Path) {
         config(configPath, CONFIG_VERSION, Config()) { json, jsonTree, version -> migrate(json, jsonTree, version) }
         config = loadConfig<Config>()

@@ -5,7 +5,6 @@ import kotlin.math.ceil
 /**
  * Summary of a benchmark run.
  *
- * @param frames is the number of recorded frames.
  * @param avgFps is frames per second over the whole run (frames / total time).
  * @param low1Fps is the "1% low": 1000 / the mean frame time of the slowest 1% of frames (at least one frame).
  * @param avgMs is the mean frame time.

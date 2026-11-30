@@ -18,7 +18,6 @@ import java.util.Locale
  * run starts, because the first round of baselines lost a third of its data to exactly these conditions.
  */
 object BenchEnvironment {
-    /** Window size the protocol asks for. */
     const val PROTOCOL_WIDTH = 1920
     const val PROTOCOL_HEIGHT = 1080
 

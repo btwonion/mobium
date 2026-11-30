@@ -73,7 +73,6 @@ object CaptureConsumer {
         return meshes
     }
 
-    /** Drops what a failed capture wrote so far. */
     fun abort() {
         active = false
         for (builder in builders.values) builder.build()?.close()
