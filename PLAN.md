@@ -17,8 +17,9 @@ sections of `docs/vanilla-notes.md`.
 - The `26.4-fabric` target builds against `26.4-pre-2` with Fabric API `0.167.1+26.4`, Fabric API's pre-1 build.
   Gametests and self-check pass there on OpenGL and Vulkan. NeoForge has no 26.4 build yet (`docs/vanilla-notes.md`
   §28).
-- Next: step 6, `python3 benchmark/bench_full.py` on `master`: the round on Vulkan (setups A and C) and a round A–D
-  on OpenGL in one unattended run, with the release bar's benchmark numbers at the end.
+- Step 6's rounds ran on a desktop (Ryzen 7 7800X3D, RTX 4070 Ti, Windows 11) with `master`'s rendering: every
+  `/mobium compare` on Vulkan (A, C) and OpenGL (A–D) holds the release bar, at most 1.012× (`docs/benchmarks.md`,
+  *Latest results*). Next: the release checklist (`docs/releasing.md`).
 - The config format is 1 on `master`: settings files of released versions do not decode and reset to the defaults
   once.
 
@@ -37,7 +38,7 @@ vertex offload, the same vertex bytes as the game's own path.
 5. **Checks on Vulkan.** Done: self-check `--mode offload` on both loaders, the gametests on lavapipe in CI, vertex
    offload allowed on Vulkan by `ModuleRules`.
 6. **Measure and document.**
-   - [ ] Benchmark rounds in the Prism instances on Vulkan for setups A and C and on OpenGL for A–D
+   - [x] Benchmark rounds in the Prism instances on Vulkan for setups A and C and on OpenGL for A–D
          (`bench_full.py` runs both). B and D need Iris and stay on OpenGL.
    - [x] `docs/compat.md`, README, `changelog.md`.
 
