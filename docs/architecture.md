@@ -1,6 +1,6 @@
 # Architecture
 
-How Mobium works (Minecraft 26.3, Fabric/Quilt and NeoForge; the 26.4 snapshots on Fabric, `docs/vanilla-notes.md`
+How Mobium works (Minecraft 26.3 on Fabric/Quilt and NeoForge, the 26.4 pre-release on Fabric, `docs/vanilla-notes.md`
 §28). Every vanilla, Sodium, Iris and EMF detail below is documented with its class and method in
 `docs/vanilla-notes.md`; what is planned next is in `PLAN.md`.
 
@@ -264,7 +264,7 @@ upload buffers of its own per frame in flight (`RingAllocator.FRAMES_IN_FLIGHT`)
   `debug/selfcheck/`): starts each dev client with a request file; inside the game it walks through the checks
   (screens opened the loader's way, both languages, the Sodium page, and in the benchmark world key presses, commands
   and pixel comparisons against vanilla), writes `<game dir>/mobium-selfcheck/report.txt` plus screenshots, restores
-  every option it touched and closes the game. `--minecraft 26.4` runs the snapshot target (its world from `./gradlew :26.4-fabric:runBenchWorld`), where the steps for
+  every option it touched and closes the game. `--minecraft 26.4` runs the pre-release target (its world from `./gradlew :26.4-fabric:runBenchWorld`), where the steps for
   Sodium, Iris and EMF are skipped (none has a 26.4 build). On Vulkan it runs with the validation layer and fails on any message Mobium's objects or calls raise.
   `--from-options` chooses the API in `options.txt` as players do instead of by launch argument, which keeps Iris
   installed on Vulkan, where it does not run (`docs/vanilla-notes.md` §21); the shader pack steps are skipped while
@@ -341,7 +341,7 @@ Vulkan backend in `vulkan/`), shaders in
 | Author, repository | `btwonion`, `btwonion/mobium`; Modrinth `mobium`, CurseForge `mobium-perf` |
 | License | GPL-3.0 |
 | Loaders | Fabric (and Quilt) and NeoForge from one source tree (Stonecutter, modstitch); client only |
-| Targets | `26.3-fabric`, `26.3-neoforge`, and `26.4-fabric` for the 26.4 snapshots (`settings.gradle.kts`) |
+| Targets | `26.3-fabric`, `26.3-neoforge`, and `26.4-fabric` for the 26.4 pre-release (`settings.gradle.kts`) |
 | Languages | Kotlin for all logic, Java for mixins; Java 25 |
 | Config | konfig, `config/mobium.json` |
 | Translations | `en_us.json`, `de_de.json` with identical keys |

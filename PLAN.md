@@ -14,8 +14,9 @@ sections of `docs/vanilla-notes.md`.
 - Vertex offload on Vulkan writes 0 differing vertices (self-check on both loaders, gametests on lavapipe in CI).
 - Vertex offload for items (dropped items, items in hands, frames and displays) is on `master`, not released yet
   (`docs/benchmarks.md`, *Dropped items*, *Latest results*).
-- The `26.4-fabric` target builds against `26.4-snapshot-10` with Fabric API `0.166.3+26.4`; gametests and self-check
-  pass there on OpenGL and Vulkan (`docs/vanilla-notes.md` §28).
+- The `26.4-fabric` target builds against `26.4-pre-2` with Fabric API `0.167.1+26.4`, Fabric API's pre-1 build.
+  Gametests and self-check pass there on OpenGL and Vulkan. NeoForge has no 26.4 build yet (`docs/vanilla-notes.md`
+  §28).
 - Step 6's rounds ran on a desktop (Ryzen 7 7800X3D, RTX 4070 Ti, Windows 11) with `master`'s rendering: every
   `/mobium compare` on Vulkan (A, C) and OpenGL (A–D) holds the release bar, at most 1.012× (`docs/benchmarks.md`,
   *Latest results*). Next: the release checklist (`docs/releasing.md`).
@@ -29,7 +30,8 @@ sections of `docs/vanilla-notes.md`.
 **Goal:** both modules on Minecraft's Vulkan backend, with the same guarantee as on OpenGL: the same pixels and, for
 vertex offload, the same vertex bytes as the game's own path.
 
-1. **26.4.** The `26.4-fabric` target follows the snapshots; check every hook again with each new one (§20, §28).
+1. **26.4.** The `26.4-fabric` target follows the pre-releases and release candidates. Check every hook again with each
+   new one (§20, §28). A `26.4-neoforge` target follows once NeoForge publishes a 26.4 build (§28).
 2. **Tooling.** Done (§21).
 3. **The static cache on Vulkan.** Done (§22).
 4. **Vertex offload's dispatch on Vulkan.** Done (§23).

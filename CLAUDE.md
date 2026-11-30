@@ -82,9 +82,9 @@ opens and closes by itself. Self-check modes and tests: `docs/architecture.md` (
   the dev classpath on Vulkan chosen by launch argument; `--from-options` keeps it (§21).
 - **Iris on NeoForge** crashes with Complementary Reimagined, Mobium or not (`docs/compat.md`); the self-check skips
   the pack there.
-- **26.4 target** (`26.4-fabric`, Fabric only): builds against one snapshot and runs without the compat mods; name the
-  API in every run, and lavapipe needs `-Pmobium.vulkanCpuDevice`. For a new snapshot follow §28 and bring §20 and §28
-  up to it: they describe the snapshot the target builds against, never earlier ones.
+- **26.4 target** (`26.4-fabric`, Fabric only): builds against one 26.4 pre-release and runs without the compat mods.
+  Name the API in every run, and lavapipe needs `-Pmobium.vulkanCpuDevice`. For a new pre-release or release candidate
+  follow §28 and bring §20 and §28 up to it: they describe the version the target builds against, never earlier ones.
 - **Benchmark data** lives in `../mobium-benchmarks` (`btwonion/mobium-benchmarks`).
 
 ## Config and translations
