@@ -394,8 +394,9 @@ publishMods {
     curseforge {
         projectId = "1759818"
         accessToken = providers.environmentVariable("CURSEFORGE_API_KEY")
-        // CurseForge has one game version for all of a version's snapshots: 26.4-snapshot-8 goes up as 26.4-snapshot
-        minecraftVersions.addAll(supportedMcVersions.map { it.replace(Regex("-snapshot-\\d+$"), "-snapshot") })
+        // CurseForge has one game version for a version's snapshots, pre-releases and release candidates together:
+        // 26.4-pre-2 goes up as 26.4-snapshot (docs/vanilla-notes.md §28)
+        minecraftVersions.addAll(supportedMcVersions.map { it.replace(Regex("-(snapshot|pre|rc)-\\d+$"), "-snapshot") })
         client = true
         server = false
 

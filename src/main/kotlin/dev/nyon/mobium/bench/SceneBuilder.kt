@@ -1,6 +1,7 @@
 package dev.nyon.mobium.bench
 
 import net.minecraft.client.Minecraft
+import net.minecraft.commands.CommandSourceStack
 import net.minecraft.resources.Identifier
 import net.minecraft.server.MinecraftServer
 import net.minecraft.world.scores.ScoreHolder
@@ -29,10 +30,8 @@ class SceneBuilder {
                 missingPack.set(true)
                 return@execute
             }
-            server.commands.performPrefixedCommand(
-                server.createCommandSourceStack().withSuppressedOutput(),
-                "execute as $uuid at @s run function $NAMESPACE:$scene"
-            )
+            val source = silentSource(server) ?: return@execute
+            server.commands.performPrefixedCommand(source, "execute as $uuid at @s run function $NAMESPACE:$scene")
         }
         return true
     }
@@ -59,6 +58,17 @@ class SceneBuilder {
          */
         fun hasScene(server: MinecraftServer, scene: String): Boolean =
             server.functions.get(Identifier.fromNamespaceAndPath(NAMESPACE, scene)).isPresent
+
+        /**
+         * The server's own command source with its output suppressed, or null while the server has no level, which
+         * 26.4's `createCommandSourceStack` reports as null (docs/vanilla-notes.md §28). Server thread only.
+         */
+        fun silentSource(server: MinecraftServer): CommandSourceStack? =
+            //? if >=26.4 {
+            /*server.createCommandSourceStack()?.withSuppressedOutput()
+            *///?} else {
+            server.createCommandSourceStack().withSuppressedOutput()
+            //?}
 
         /**
          * A freshly built scene keeps the game busy for a while (section rebuilds, client light updates, server
