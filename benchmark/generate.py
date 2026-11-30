@@ -2,7 +2,7 @@
 """Generates the mobium-bench datapack (benchmark/mobium-bench).
 
 Run from anywhere: python3 benchmark/generate.py. The output is committed, so nobody needs to run this to use the
-pack; edit this script and regenerate instead of editing the .mcfunction files by hand.
+pack. Edit this script and regenerate instead of editing the .mcfunction files by hand.
 
 Every scene is built at the same spot, ORIGIN, in a classic superflat world with the seed "mobium" (structures on).
 ORIGIN was chosen so that the nearest village is about 600 blocks away (the gametest checks this). Villages must stay
@@ -16,11 +16,11 @@ PACK = Path(__file__).resolve().parent / "mobium-bench"
 NAMESPACE = "mobium-bench"
 DATA_FORMAT = 121  # Minecraft 26.3 data pack format (version.json: pack_version.data_major)
 
-X0, Z0 = -3840, -2816  # scene origin; camera stands here and looks south (+z)
+X0, Z0 = -3840, -2816  # scene origin, where the camera stands and looks south (+z)
 FLOOR = -61  # top of the classic superflat grass layer
 GROUND = FLOOR + 1  # first air block
 
-# The region every scene may use; reset clears it.
+# The region every scene may use. Reset clears it.
 MIN_X, MAX_X = X0 - 40, X0 + 39
 MIN_Z, MAX_Z = Z0 - 16, Z0 + 63
 TOP = GROUND + 40
@@ -114,7 +114,7 @@ def mob(kind: str, x: int, z: int, ai: bool) -> str:
     if not ai:
         nbt.insert(0, "NoAI:1b")
     if kind == "minecraft:zombie":
-        # A helmet keeps zombies from burning at noon; it must be unbreakable, or the sun wears it out within about
+        # A helmet keeps zombies from burning at noon. It must be unbreakable, or the sun wears it out within about
         # two minutes and a third of the mobs burn to death during the second run (Mob.burnUndead).
         nbt.append('equipment:{head:{id:"minecraft:leather_helmet",count:1,components:{"minecraft:unbreakable":{}}}}')
     return f"summon {kind} {center(x)} {GROUND} {center(z)} {{{','.join(nbt)}}}"
@@ -196,7 +196,7 @@ def map_wall() -> list[str]:
         f"execute as @e[type=minecraft:item_frame,tag=mobium_map] at @s "
         f"run loot replace entity @s contents loot {NAMESPACE}:map"
     )
-    # 120 shelves (40 x 3) below the maps, three items each; compasses and clocks animate.
+    # 120 shelves (40 x 3) below the maps, three items each. Compasses and clocks animate.
     for row in range(3):
         items = SHELF_ITEMS[row]
         stacks = ",".join(f'{{Slot:{slot}b,id:"{item}",count:1}}' for slot, item in enumerate(items))
@@ -280,7 +280,7 @@ GALLERY_CHESTS = [
     (6, "blue_shulker_box[facing=up]"),
 ]
 GALLERY_SIGNS = [
-    # (x offset, front text messages, extra front_text fields); obfuscated and sprite text stay on vanilla
+    # (x offset, front text messages, extra front_text fields). Obfuscated and sprite text stay on vanilla
     (-8, '"Plain","oak","wall","sign"', ""),
     (-6, '"Black","glow","ink",""', ',color:"black",has_glowing_text:1b'),
     (-4, '"Yellow","glow","ink","outline"', ',color:"yellow",has_glowing_text:1b'),
@@ -302,7 +302,7 @@ GALLERY_SHELVES = [
 GALLERY_TAG = "mobium_gallery"
 
 GALLERY_FRAMES = [
-    # (x offset, height above the ground, entity type, extra NBT, name); frames hang on the wall's north face
+    # (x offset, height above the ground, entity type, extra NBT, name). Frames hang on the wall's north face
     (9, 2, "item_frame", 'Item:{id:"minecraft:diamond",count:1}', "frame_plain"),
     (10, 2, "item_frame", 'Item:{id:"minecraft:compass",count:1}', "frame_compass"),
     (11, 2, "item_frame", "", "frame_map"),  # gets an exploration map below: vanilla (maps are translucent)
@@ -313,7 +313,7 @@ GALLERY_FRAMES = [
 ]
 
 GALLERY_STANDS = [
-    # (x offset, extra NBT, name); the last three stay vanilla: armor (its layers are drawn in submit orders, one after
+    # (x offset, extra NBT, name). The last three stay vanilla: armor (its layers are drawn in submit orders, one after
     # another), a name tag, a glowing outline
     (-14, "ShowArms:1b", "stand_plain"),
     (-13, 'ShowArms:1b,Pose:{Head:[0f,20f,0f],RightArm:[-60f,0f,10f]},'
@@ -327,8 +327,8 @@ GALLERY_STANDS = [
 ]
 
 GALLERY_DISPLAYS = [
-    # (x offset, entity type, extra NBT, name); floating above the chest row. Billboard "center" turns with the
-    # camera and stays vanilla; stained glass is translucent and stays vanilla.
+    # (x offset, entity type, extra NBT, name). Floating above the chest row. Billboard "center" turns with the
+    # camera and stays vanilla. Stained glass is translucent and stays vanilla.
     (-6, "block_display", f'block_state:"minecraft:stone_bricks",transformation:{{left_rotation:{IDENTITY},'
                           f'right_rotation:{IDENTITY},translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}', "display_block"),
     (-4, "block_display", f'block_state:"minecraft:oak_planks",transformation:{{left_rotation:{IDENTITY},'
@@ -471,7 +471,7 @@ def part_gallery() -> list[str]:
         (-2, "pig", 'equipment:{saddle:{id:"minecraft:saddle",count:1}}'),
         (0, "iron_golem", ""),
         (2, "wolf", 'equipment:{body:{id:"minecraft:wolf_armor",count:1}}'),
-        # Armour keeps the stand off the static cache; its hands hold items whose models are built from parts.
+        # Armour keeps the stand off the static cache. Its hands hold items whose models are built from parts.
         (4, "armor_stand", f'ShowArms:1b,equipment:{{head:{{id:"minecraft:golden_helmet",count:1}},chest:{trimmed},'
                            f'mainhand:{{id:"minecraft:trident",count:1}},offhand:{{id:"minecraft:shield",count:1}}}}'),
         (6, "creeper", ""),
@@ -529,7 +529,7 @@ def item_drops(camera: tuple[float, float, float, float, float]) -> list[str]:
 
 
 def main() -> None:
-    # Mobium ships this pack as the built-in data pack "Mobium Benchmark"; its language files translate the description.
+    # Mobium ships this pack as the built-in data pack "Mobium Benchmark". Its language files translate the description.
     write("pack.mcmeta", [
         "{",
         '    "pack": {',

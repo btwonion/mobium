@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Static cache: holds the block entity's cache entry ({@link CachedBlockEntity}), and a block entity removed
  * from the client level (block broken or replaced, chunk unloaded) drops its cached picture right away instead of
- * waiting for the eviction sweep. Adds a field; no behaviour change. Server-side block entities are ignored.
+ * waiting for the eviction sweep. Adds a field. No behaviour change. Server-side block entities are ignored.
  */
 @Mixin(BlockEntity.class)
 public class BlockEntityMixin implements CachedBlockEntity {

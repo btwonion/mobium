@@ -21,15 +21,15 @@ import java.util.Locale
  * Compares vertex offload's GPU vertices with the CPU's, for the parts [PartTransform] picks: every part while the dev
  * validation runs ([PartTransform.validating]: self-check and gametests), a few per path in normal play
  * ([OffloadCheck]). Such a part is also compiled the vanilla way (the same `compile`, into a builder of the same
- * format, through the same sprite; Iris extends it as it would the staged one), and after the expand pass the GPU's
+ * format, through the same sprite, extended by Iris as it would the staged one), and after the expand pass the GPU's
  * vertices are read back and compared with those byte for byte. Left out are the bytes the CPU path never writes, so
  * that they hold whatever the memory held before: byte 35, the normal's padding, and in Iris's format bytes 42 and 43,
  * the fourth short of `iris_Entity`, which Iris's Sodium serializer leaves alone (its per-vertex path writes 0, as the
- * expand pass does). Slow (a GPU read per staged buffer with compared parts); render thread only.
+ * expand pass does). Slow (a GPU read per staged buffer with compared parts). Render thread only.
  *
  * On OpenGL the read waits for the GPU. Vulkan cannot wait inside a frame for commands it has not submitted, so there
  * the span is copied into a read-back buffer and compared once the frame's fence has signalled ([poll], a few frames
- * later); in normal play the CPU's bytes are written over every compared part in the same frame, so that no compared
+ * later). In normal play the CPU's bytes are written over every compared part in the same frame, so that no compared
  * part is drawn from the GPU, and the verdict switches vertex offload off as on OpenGL.
  */
 object OffloadValidation {
@@ -164,8 +164,8 @@ object OffloadValidation {
     }
 
     /**
-     * After [staged]'s expand pass in [stage]: compares its compared parts with the GPU's vertices in [vertexBuffer];
-     * with [repair] (normal play, [OffloadCheck]) a difference switches vertex offload off and the frame draws the
+     * After [staged]'s expand pass in [stage]: compares its compared parts with the GPU's vertices in [vertexBuffer].
+     * With [repair] (normal play, [OffloadCheck]) a difference switches vertex offload off and the frame draws the
      * CPU's bytes.
      */
     fun check(staged: StagedVertexBuffer, vertexBuffer: GpuBuffer, repair: Boolean, stage: String) {
@@ -183,7 +183,7 @@ object OffloadValidation {
     }
 
     /**
-     * OpenGL: reads back the span of [staged]'s vertex buffer that holds compared parts and compares each part; with
+     * OpenGL: reads back the span of [staged]'s vertex buffer that holds compared parts and compares each part. With
      * [repair], writes the CPU's bytes over a part whose vertices differ and reads it again, so that this frame draws
      * the CPU's vertices. Sets [lastDiffering] and [lastUnmatched].
      */
@@ -235,7 +235,7 @@ object OffloadValidation {
 
     /**
      * Vulkan: records a copy of the span holding [staged]'s compared parts and, with [repair], the CPU's bytes written
-     * over all of them; the comparison follows in [poll].
+     * over all of them. The comparison follows in [poll].
      */
     private fun checkVulkan(staged: StagedVertexBuffer, vertexBuffer: VulkanGpuBuffer, repair: Boolean, stage: String) {
         poll()
@@ -275,7 +275,7 @@ object OffloadValidation {
         pendingChecks += Pending(readback, start, taken, unmatched, repair, forced, stage)
     }
 
-    /** Compares the Vulkan read-backs the GPU has finished; called every frame and before each check. */
+    /** Compares the Vulkan read-backs the GPU has finished. Called every frame and before each check. */
     fun poll() {
         if (pendingChecks.isEmpty()) return
         val iterator = pendingChecks.iterator()
@@ -313,7 +313,7 @@ object OffloadValidation {
     private fun base(entry: Entry): Long =
         (entry.draw as PartDraw).`mobium$vertexOffset`().toLong() + entry.firstVertex.toLong() * entry.vertexSize
 
-    /** The vertices of [entry] that differ from those at [actual] (CPU against GPU); [report] describes the first. */
+    /** The vertices of [entry] that differ from those at [actual] (CPU against GPU). [report] describes the first. */
     private fun differing(entry: Entry, actual: Long, report: Boolean): Long {
         var count = 0L
         for (v in 0 until entry.vertexCount) {
@@ -341,7 +341,7 @@ object OffloadValidation {
         MemoryUtil.nmemFree(scratch)
     }
 
-    /** Drops the parts of [staged] that were not compared; per staged buffer per frame, allocates nothing if none. */
+    /** Drops the parts of [staged] that were not compared. Per staged buffer per frame, allocates nothing if none. */
     fun discard(staged: StagedVertexBuffer) {
         if (entries.isEmpty()) return
         val iterator = entries.iterator()
@@ -381,7 +381,7 @@ object OffloadValidation {
                 }
             }
         }
-        val line = "vertex $vertex of a part (${vertexSize} bytes): ${parts.joinToString("; ")}"
+        val line = "vertex $vertex of a part (${vertexSize} bytes): ${parts.joinToString(" | ")}"
         Mobium.LOGGER.warn("Mobium vertex_offload validation: {}", line)
         return line
     }

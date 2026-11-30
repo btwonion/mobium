@@ -9,7 +9,7 @@ import org.lwjgl.system.MemoryUtil
  * normal matrix, colour, overlay, light, flags, draw slot, sprite or tint colours, Iris's ids), per cube or quad run
  * one cube record of [CUBE_WORDS] words (first quad in the dispatch, first quad of its mesh, its part, its first vertex
  * in the draw), and per draw that got records a slot with the byte ranges reserved in it, which the upload leaves out
- * ([ReservedRanges]). Off-heap and reused from frame to frame; grows by doubling. Render thread only.
+ * ([ReservedRanges]). Off-heap and reused from frame to frame. Grows by doubling. Render thread only.
  */
 class OffloadBatch {
     @JvmField
@@ -26,11 +26,11 @@ class OffloadBatch {
     private var cubes = MemoryUtil.nmemAlloc(INITIAL_CUBES.toLong() * CUBE_BYTES)
     private var cubeCapacity = INITIAL_CUBES
 
-    /** The draws by slot; [slots] holds their first vertex once uploaded. */
+    /** The draws by slot. [slots] holds their first vertex once uploaded. */
     @JvmField
     val draws = ArrayList<StagedVertexBuffer.Draw>()
 
-    /** Per slot, the byte ranges of the draw that vertex offload reserved; kept across frames and reused by slot. */
+    /** Per slot, the byte ranges of the draw that vertex offload reserved. Kept across frames and reused by slot. */
     private val reserved = ArrayList<ReservedRanges>()
     private var slots = MemoryUtil.nmemAlloc(INITIAL_SLOTS.toLong() * 4)
     private var slotCapacity = INITIAL_SLOTS
@@ -68,7 +68,7 @@ class OffloadBatch {
         return if (slot >= 0 && slot < draws.size && draws[slot] === draw) slot else -1
     }
 
-    /** Address of a new part record; the caller fills all [PART_WORDS] words. */
+    /** Address of a new part record. The caller fills all [PART_WORDS] words. */
     fun addPart(): Long {
         if (partCount == partCapacity) {
             partCapacity *= 2

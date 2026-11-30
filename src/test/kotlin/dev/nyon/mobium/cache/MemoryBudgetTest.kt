@@ -21,7 +21,7 @@ class MemoryBudgetTest {
         budget.add(1200)
         val distances = doubleArrayOf(4.0, 100.0, 1.0, 50.0)
         val bytes = longArrayOf(300, 300, 300, 300)
-        // 1200 -> 900 after the farthest (index 1); 900 is the target (90 % of 1000).
+        // 1200 -> 900 after the farthest (index 1). 900 is the target (90 % of 1000).
         assertArrayEquals(intArrayOf(1), budget.evictions(distances, bytes, 4))
     }
 

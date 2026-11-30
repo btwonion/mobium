@@ -49,10 +49,10 @@ abstract class TypeRule(@JvmField val key: String) {
  * per frame, so they must not allocate. Anything a rule does not accept takes the vanilla path for that frame.
  */
 abstract class CacheRule(key: String) : TypeRule(key) {
-    /** False while the object animates or is being edited; vanilla draws it this frame. */
+    /** False while the object animates or is being edited. Vanilla draws it this frame. */
     abstract fun isStatic(blockEntity: BlockEntity, level: Level, state: BlockState, partialTicks: Float): Boolean
 
-    /** [isStatic] for an object with an entry whose block state is unchanged; may use what the entry knows. */
+    /** [isStatic] for an object with an entry whose block state is unchanged. May use what the entry knows. */
     open fun isStaticCached(entry: CacheEntry, blockEntity: BlockEntity, partialTicks: Float): Boolean {
         val level = blockEntity.level ?: return false
         return isStatic(blockEntity, level, entry.blockState, partialTicks)
@@ -77,7 +77,7 @@ abstract class CacheRule(key: String) : TypeRule(key) {
     open val checksState: Boolean
         get() = false
 
-    /** Keeps what [state] draws, when the object is first seen; false when it cannot be cached. */
+    /** Keeps what [state] draws, when the object is first seen. False when it cannot be cached. */
     open fun storeState(entry: CacheEntry, state: BlockEntityRenderState): Boolean = true
 
     open fun sameState(entry: CacheEntry, state: BlockEntityRenderState): Boolean = true
@@ -86,7 +86,7 @@ abstract class CacheRule(key: String) : TypeRule(key) {
     open fun neighbour(pos: BlockPos, state: BlockState, out: BlockPos.MutableBlockPos): Boolean = false
 }
 
-/** The per-type rules by vanilla block entity type; modded block entities, even subclasses, stay on vanilla. */
+/** The per-type rules by vanilla block entity type. Modded block entities, even subclasses, stay on vanilla. */
 object CachePolicy {
     private val rules = IdentityHashMap<BlockEntityType<*>, CacheRule>()
 
@@ -111,7 +111,7 @@ object CachePolicy {
 
 /**
  * Chests (also trapped, copper and ender chests) and shulker boxes: cached while closed, vanilla while the lid opens,
- * is open or closes. A double chest is two block entities, each drawing its own half; the lid and the light of the
+ * is open or closes. A double chest is two block entities, each drawing its own half. The lid and the light of the
  * other half count too (`ChestRenderer.extractRenderState` combines both).
  */
 object Lids : CacheRule("chests") {
@@ -151,7 +151,7 @@ object Lids : CacheRule("chests") {
  * (`AbstractSignRenderer.submit`), which vanilla puts into the solid phase: sign text is opaque and has no background
  * (`SubmitNodeCollection.canRenderAsSolid`). The picture depends on both sides' [SignText] (immutable, replaced on
  * every change), the text filter and, for glowing text, whether the camera is close enough for the outline
- * (`AbstractSignRenderer.isOutlineVisible`). Vanilla while the sign is being edited; obfuscated text, sprites and
+ * (`AbstractSignRenderer.isOutlineVisible`). Vanilla while the sign is being edited. Obfuscated text, sprites and
  * player heads always stay vanilla.
  */
 object Signs : CacheRule("signs") {
@@ -188,7 +188,7 @@ object Signs : CacheRule("signs") {
 
     private fun flags(sign: SignBlockEntity, front: SignText, back: SignText): Int {
         var flags = if (StaticCache.textFiltering) FILTERED else 0
-        // The outline of glowing text depends on the camera; black glowing text always has one.
+        // The outline of glowing text depends on the camera. Black glowing text always has one.
         if (needsOutlineCheck(front) || needsOutlineCheck(back)) {
             if (AbstractSignRendererInvoker.`mobium$isOutlineVisible`(sign.blockPos)) flags = flags or OUTLINE
         }
@@ -200,12 +200,12 @@ object Signs : CacheRule("signs") {
 
     /**
      * No obfuscated glyphs (random every frame) and no sprite or player-head glyphs (`ObjectContents` switch the
-     * style's font; skins load later). Visits the components instead of `getRenderMessages`, which caches the first
+     * style's font, and skins load later). Visits the components instead of `getRenderMessages`, which caches the first
      * caller's line splitting.
      */
     private fun isPlain(text: SignText, filtered: Boolean): Boolean {
         for (message in text.getMessages(filtered)) {
-            // 26.4's visit stops after a number of steps; visitUnbounded is 26.3's visit.
+            // 26.4's visit stops after a number of steps. visitUnbounded is 26.3's visit.
             //? if >=26.4 {
             /*if (message.visitUnbounded(PlainCheck, Style.EMPTY).isPresent) return false
             *///?} else
@@ -274,7 +274,7 @@ object Pots : CacheRule("decorated_pots") {
 /**
  * Shelves and the items on them. The items are resolved again every frame (`ShelfRenderer.extractRenderState`), and an
  * item may pick another model each time (a compass), so vanilla extracts every frame and the shelf is drawn from the
- * cache while every item still draws the same ([ItemFingerprint]); a change is captured again. Items with translucent
+ * cache while every item still draws the same ([ItemFingerprint]). A change is captured again. Items with translucent
  * quads (glass) or a special renderer (heads, banners) keep the shelf on vanilla.
  */
 object Shelves : CacheRule("shelves") {

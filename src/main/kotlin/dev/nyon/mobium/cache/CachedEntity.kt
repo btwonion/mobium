@@ -15,7 +15,7 @@ interface CachedEntity {
 
 /**
  * The entity a render state was extracted from (`EntityRenderStateMixin`, set by `EntityRenderDispatcherMixin` after
- * `extractEntity`); vanilla's render states carry no reference to it. Null for states made elsewhere.
+ * `extractEntity`). Vanilla's render states carry no reference to it. Null for states made elsewhere.
  */
 @Suppress("FunctionName")
 interface EntityStateSource {

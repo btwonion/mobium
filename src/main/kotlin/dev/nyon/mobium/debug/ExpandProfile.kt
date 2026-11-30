@@ -5,11 +5,11 @@ import com.mojang.renderpearl.api.commands.GpuQueryPool
 
 /**
  * Dev measurement for vertex offload's fixed cost per frame (self-check `--mode expand-cost`): CPU time of each step of
- * `StagedVertexBuffer.upload()` and the expand pass, summed over all staged buffers until [reset]; the GPU time of
- * each frame from timestamps at its start (`runTick`) and right before its submit; and the GPU time of each expand
+ * `StagedVertexBuffer.upload()` and the expand pass, summed over all staged buffers until [reset], the GPU time of
+ * each frame from timestamps at its start (`runTick`) and right before its submit, and the GPU time of each expand
  * pass from timestamps right before it and after its barrier, which for a compute dispatch on a driver that records it
  * in a batch of its own includes the hand-over between the batches. Timestamps are Renderpearl's
- * (docs/vanilla-notes.md §21), read [FRAMES_IN_FLIGHT] frames later, so that nothing waits for the GPU. Only runs while [enabled]; otherwise the callers
+ * (docs/vanilla-notes.md §21), read [FRAMES_IN_FLIGHT] frames later, so that nothing waits for the GPU. Only runs while [enabled]. Otherwise the callers
  * skip it. Reading a result allocates (Renderpearl returns `OptionalLong`s), a few objects per frame while measuring.
  * Render thread only.
  */

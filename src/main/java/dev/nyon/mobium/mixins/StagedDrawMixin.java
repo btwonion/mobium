@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Unique;
 
 /**
  * Vertex offload: exposes a staged draw's format, sorting and layout, and gives it a slot in the expand pass's table of
- * draws. Read-only for vanilla's fields; no behaviour change.
+ * draws. Read-only for vanilla's fields. No behaviour change.
  */
 @Mixin(StagedVertexBuffer.Draw.class)
 public class StagedDrawMixin implements PartDraw {

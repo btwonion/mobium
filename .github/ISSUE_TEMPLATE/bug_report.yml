@@ -65,7 +65,7 @@ body:
     id: modules
     attributes:
       label: F3 debug screen
-      description: The `mobium:modules` lines from the F3 screen (each module's state and why it is off; enable the entry in the debug options).
+      description: The `mobium:modules` lines from the F3 screen (each module's state and why it is off). Enable the entry in the debug options first.
       render: text
   - type: textarea
     id: log

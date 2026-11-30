@@ -5,8 +5,8 @@ import java.nio.ByteBuffer
 
 /**
  * The byte ranges of one staged draw that vertex offload reserved, in the order they were reserved (which is their
- * order in the draw; adjacent ones merged). `StagedVertexBuffer.upload()` copies every builder slice of a draw into the
- * staging buffer; [copyWithout] copies a slice without these ranges, whose bytes are junk until the expand pass writes
+ * order in the draw, adjacent ones merged). `StagedVertexBuffer.upload()` copies every builder slice of a draw into the
+ * staging buffer. [copyWithout] copies a slice without these ranges, whose bytes are junk until the expand pass writes
  * them. Render thread only.
  */
 class ReservedRanges {
@@ -25,7 +25,7 @@ class ReservedRanges {
         cursor = 0
     }
 
-    /** Adds `[start, end)`, in bytes from the draw's start; ranges come in increasing order. */
+    /** Adds `[start, end)`, in bytes from the draw's start. Ranges come in increasing order. */
     fun add(start: Int, end: Int) {
         if (count > 0 && bounds[count * 2 - 1] == start) {
             bounds[count * 2 - 1] = end

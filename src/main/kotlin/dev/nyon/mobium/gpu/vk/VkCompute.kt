@@ -30,7 +30,7 @@ import java.nio.ByteBuffer
  * `gpu/gl/GlCompute`. Render thread only.
  */
 object VkCompute {
-    /** A buffer of Mobium's own; [mapped] is the persistent mapping of a host-visible one, else 0. */
+    /** A buffer of Mobium's own. [mapped] is the persistent mapping of a host-visible one, else 0. */
     class Buffer(@JvmField val handle: Long, @JvmField val allocation: Long, @JvmField val size: Long, @JvmField val mapped: Long)
 
     /** A compute pipeline with one descriptor set of storage buffers and a push constant range. */
@@ -42,8 +42,8 @@ object VkCompute {
     const val READBACK = 2
 
     /**
-     * Compiles compute shader GLSL to SPIR-V for Vulkan 1.2 without optimisation, with each of [defines] defined as 1;
-     * throws with shaderc's message if that fails. Returns a native buffer the caller frees ([MemoryUtil.memFree]).
+     * Compiles compute shader GLSL to SPIR-V for Vulkan 1.2 without optimisation, with each of [defines] defined as 1.
+     * Throws with shaderc's message if that fails. Returns a native buffer the caller frees ([MemoryUtil.memFree]).
      */
     fun compile(name: String, source: String, defines: List<String>): ByteBuffer {
         val compiler = Shaderc.shaderc_compiler_initialize()
@@ -71,7 +71,7 @@ object VkCompute {
         }
     }
 
-    /** A buffer of [size] bytes with Vulkan [usage]; [access] is [DEVICE], [UPLOAD] or [READBACK]. */
+    /** A buffer of [size] bytes with Vulkan [usage]. [access] is [DEVICE], [UPLOAD] or [READBACK]. */
     fun createBuffer(vma: Long, size: Long, usage: Int, access: Int): Buffer = MemoryStack.stackPush().use { stack ->
         val bufferInfo = VkBufferCreateInfo.calloc(stack).`sType$Default`()
             .size(size)
@@ -152,7 +152,7 @@ object VkCompute {
         handle.get(0)
     }
 
-    /** A set of [setLayout] from [pool]; throws when the pool is exhausted. */
+    /** A set of [setLayout] from [pool]. Throws when the pool is exhausted. */
     fun allocateSet(device: VkDevice, pool: Long, setLayout: Long, stack: MemoryStack): Long {
         val info = VkDescriptorSetAllocateInfo.calloc(stack).`sType$Default`()
             .descriptorPool(pool)

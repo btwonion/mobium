@@ -13,7 +13,7 @@ import java.util.Set;
  * Vertex offload on Vulkan uses 64-bit floats in shaders where the GPU has them, which Renderpearl does not enable:
  * offers an optional feature set with {@code shaderFloat64}, which {@code VulkanBackend} enables where the GPU has it,
  * like its own optional sets ({@code docs/vanilla-notes.md} §18). Not while an installed mod keeps vertex offload on
- * the vanilla path ({@code VulkanSupport}); then the sets are vanilla's. {@code require = 0}: without the hook the
+ * the vanilla path ({@code VulkanSupport}). Then the sets are vanilla's. {@code require = 0}: without the hook the
  * feature stays off and vertex offload's expand pass computes in integers, as on a GPU without the feature ({@code
  * docs/vanilla-notes.md} §26).
  */

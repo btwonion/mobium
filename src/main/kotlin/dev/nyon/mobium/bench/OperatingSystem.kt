@@ -43,7 +43,7 @@ class OperatingSystem(private val root: Path) {
             )
         }
 
-        /** The `PRETTY_NAME` value of an os-release file, without its quotes and backslash escapes; empty if unset. */
+        /** The `PRETTY_NAME` value of an os-release file, without its quotes and backslash escapes. Empty if unset. */
         fun prettyName(osRelease: String): String {
             for (line in osRelease.lines()) {
                 if (!line.startsWith("PRETTY_NAME=")) continue

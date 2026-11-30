@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Remembers whether a model submit came from the block entity submit loop, so that the prepare-stage timers can split
  * posing and tessellation by entities and block entities, and whether it came from an entity type excluded from vertex
- * offload (config {@code offload.excludedEntities}). Adds fields only; no behaviour change.
+ * offload (config {@code offload.excludedEntities}). Adds fields only. No behaviour change.
  */
 @Mixin(ModelFeatureRenderer.Submit.class)
 public class ModelSubmitMixin implements TimedSubmit, PartSubmit {

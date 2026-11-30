@@ -17,7 +17,7 @@ class SceneBuilder {
     /** Set on the server thread when the world has no `mobium-bench` datapack. */
     val missingPack = AtomicBoolean(false)
 
-    /** Queues the scene's function for the player; false without a singleplayer world. */
+    /** Queues the scene's function for the player. False without a singleplayer world. */
     fun build(minecraft: Minecraft, scene: String): Boolean {
         val server = minecraft.singleplayerServer ?: return false
         val player = minecraft.player ?: return false
@@ -37,7 +37,7 @@ class SceneBuilder {
         return true
     }
 
-    /** Asks the server whether the datapack set `#ready` to 1; runs after the build command in the server's queue. */
+    /** Asks the server whether the datapack set `#ready` to 1. Runs after the build command in the server's queue. */
     fun poll(minecraft: Minecraft) {
         val server = minecraft.singleplayerServer ?: return
         server.execute { ready.set(isReady(server)) }
@@ -55,14 +55,14 @@ class SceneBuilder {
 
         /**
          * Whether the world has the datapack's function for [scene]. Read on the render thread before a plan starts,
-         * so that it can refuse at once; the server only replaces the function map on `/reload`.
+         * so that it can refuse at once. The server only replaces the function map on `/reload`.
          */
         fun hasScene(server: MinecraftServer, scene: String): Boolean =
             server.functions.get(Identifier.fromNamespaceAndPath(NAMESPACE, scene)).isPresent
 
         /**
          * A freshly built scene keeps the game busy for a while (section rebuilds, client light updates, server
-         * lighting); measuring before that ends would penalise whichever run comes first.
+         * lighting). Measuring before that ends would penalise whichever run comes first.
          */
         fun isQuiet(minecraft: Minecraft): Boolean {
             val level = minecraft.level ?: return false

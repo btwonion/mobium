@@ -21,9 +21,9 @@ import java.util.Locale
 /**
  * Records frame times and [Sections] timers for `/mobium bench`, then writes
  * `<game dir>/mobium-bench/<scene>-<setup>-<timestamp>.csv`, appends one row to `mobium-bench/summary.csv` and prints a
- * summary in chat. A run is [WARMUP_SECONDS] of warm-up followed by the requested number of seconds; the HUD is hidden
+ * summary in chat. A run is [WARMUP_SECONDS] of warm-up followed by the requested number of seconds. The HUD is hidden
  * while it runs. [onFrameStart] is called once per game-loop iteration on the render thread and does not allocate
- * unless a run outgrows its preallocated arrays; once per second it reads the GPU's clock and throttle reasons from
+ * unless a run outgrows its preallocated arrays. Once per second it reads the GPU's clock and throttle reasons from
  * sysfs (a few bytes each). It also counts the frames vanilla throttled ([throttledFrames]): an exclusive-fullscreen
  * window that is minimized or not focused runs at 10 FPS (`FramerateLimitTracker`), and a run with such frames does not
  * count.
@@ -69,7 +69,7 @@ object FrameRecorder {
     val isActive: Boolean
         get() = phase != Phase.IDLE
 
-    /** Increments when a run finishes and its results are written; [lastResult] then holds them. */
+    /** Increments when a run finishes and its results are written. [lastResult] then holds them. */
     var completedRuns = 0
         private set
 
@@ -83,7 +83,7 @@ object FrameRecorder {
         val previous = lastFrameStart
         lastFrameStart = now
         if (phase == Phase.IDLE) return
-        // Nobody touches the game during a run; without this vanilla caps the frame rate after 60 s of inactivity.
+        // Nobody touches the game during a run. Without this vanilla caps the frame rate after 60 s of inactivity.
         val limiter = Minecraft.getInstance().framerateLimitTracker
         limiter.onInputReceived()
         if (previous == 0L) return
@@ -103,7 +103,7 @@ object FrameRecorder {
     }
 
     /**
-     * Starts a run; returns false if one is already running. [quiet] skips the protocol warnings, which
+     * Starts a run. Returns false if one is already running. [quiet] skips the protocol warnings, which
      * [BenchSuite] prints once for the whole plan instead of once per run.
      */
     fun start(scene: String, seconds: Int, setup: String?, quiet: Boolean = false): Boolean {
@@ -250,7 +250,7 @@ object FrameRecorder {
             chat(Component.translatable("mobium.bench.throttled", throttledFrames, summary.frames))
             Mobium.LOGGER.warn(
                 "Benchmark {} ({}): {} of {} frames ran under the game's own frame cap (window minimized or not " +
-                    "focused); this run does not count",
+                    "focused), so this run does not count",
                 scene, setup, throttledFrames, summary.frames
             )
         }
@@ -329,7 +329,7 @@ object FrameRecorder {
             append(",${csv(environment?.os ?: "")},${csv(environment?.driver ?: "")},$throttledFrames\n")
         }
         if (Files.exists(file) && Files.newBufferedReader(file).use { it.readLine() } + "\n" != header) {
-            // Older Mobium versions wrote fewer columns; keep their rows in a file of their own.
+            // Older Mobium versions wrote fewer columns. Keep their rows in a file of their own.
             Files.move(file, file.resolveSibling("summary-before-$stamp.csv"))
         }
         if (Files.notExists(file)) Files.writeString(file, header)

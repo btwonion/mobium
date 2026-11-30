@@ -37,10 +37,10 @@ import kotlin.math.abs
 
 /**
  * Vertex offload (docs/architecture.md): a model part's cubes are not written vertex by vertex on the
- * CPU; [compile] reserves their vertices in the staged buffer instead and writes one part record and one record per
+ * CPU. [compile] reserves their vertices in the staged buffer instead and writes one part record and one record per
  * cube, and after the staged buffer's upload [ExpandPass] writes the vertices on the GPU, exactly as the CPU path would
- * have (`expand.comp`, docs/vanilla-notes.md §16). Posing, the part walk and EMF's and ETF's hooks run as before;
- * vanilla's draws draw the vertices.
+ * have (`expand.comp`, docs/vanilla-notes.md §16). Posing, the part walk and EMF's and ETF's hooks run as before.
+ * Vanilla's draws draw the vertices.
  *
  * Taken over: parts whose cubes are vanilla cubes (as vanilla or, with Sodium, as Sodium's cube path writes them) or
  * EMF's `EMFCube`s (Fresh Animations), written to a staged draw in the entity format or Iris's extended one, unsorted
@@ -115,11 +115,11 @@ object PartTransform {
     private val normal = Vector3f()
     private val normals = IntArray(6)
 
-    /** A valid address for the empty push's source; nothing is read from it. */
+    /** A valid address for the empty push's source. Nothing is read from it. */
     private val emptyPush = MemoryUtil.nmemAlloc(64)
 
     /**
-     * Reads the excluded entity types and the item switch from the config; called whenever the module states are
+     * Reads the excluded entity types and the item switch from the config. Called whenever the module states are
      * resolved.
      */
     fun configure(excludedEntities: List<String>, items: Boolean) {
@@ -132,7 +132,7 @@ object PartTransform {
         ItemTransform.enabled = items
     }
 
-    /** Whether vertex offload leaves [type]'s models on the CPU path; per entity per frame, no allocation. */
+    /** Whether vertex offload leaves [type]'s models on the CPU path. Per entity per frame, no allocation. */
     @JvmStatic
     fun excludes(type: EntityType<*>?): Boolean = type != null && excludedTypes.isNotEmpty() && type in excludedTypes
 
@@ -143,7 +143,7 @@ object PartTransform {
     }
 
     /**
-     * Takes over one part's cubes if it can; false means the caller compiles them as vanilla would. Called by the
+     * Takes over one part's cubes if it can. False means the caller compiles them as vanilla would. Called by the
      * wrappers of `ModelPart.compile` and EMF's `EMFModelPart.compile`.
      */
     @JvmStatic
@@ -168,7 +168,7 @@ object PartTransform {
 
     /**
      * Vertex offload fails: vertices reserved this frame may be left without records, so the upload hook blanks them
-     * ([afterUpload]) instead of expanding; the caller writes its own vertices the vanilla way.
+     * ([afterUpload]) instead of expanding. The caller writes its own vertices the vanilla way.
      */
     internal fun failed(e: Throwable) {
         failedThisFrame = true
@@ -213,7 +213,7 @@ object PartTransform {
         for (i in 0 until cubes.size) {
             val cube = cubes[i]
             val type = cube.javaClass
-            // EMF's cubes write vanilla-style; vanilla cubes take Sodium's path when Sodium is there.
+            // EMF's cubes write vanilla-style. Vanilla cubes take Sodium's path when Sodium is there.
             val sodiumLayout = if (type === emfCube) false else if (type === ModelPart.Cube::class.java) sodiumCubes else return false
             if (MeshPool.firstQuad(cube, sodiumLayout) < 0) return false
             quadTotal += MeshPool.quads(cube)
@@ -249,12 +249,12 @@ object PartTransform {
     }
 
     /**
-     * Reserves [quads] quads' vertices in [builder] (checked to be a staged builder that may take them); returns the
+     * Reserves [quads] quads' vertices in [builder] (checked to be a staged builder that may take them). Returns the
      * byte offset of the first in the builder.
      */
     internal fun reserve(builder: BufferBuilder, quads: Int, iris: Boolean): Int {
         val offset = (builder as PartTarget).`mobium$reserve`(quads * 4)
-        // Iris counts each vertex at the next endLastVertex to extend it, except after a Sodium push; an empty push
+        // Iris counts each vertex at the next endLastVertex to extend it, except after a Sodium push. An empty push
         // marks the reserved vertices as pushed (Iris's push TAIL hook), as Sodium's cube path would have. Neither has a
         // build for 26.4, where the target compiles against their 26.3 builds.
         //? if <26.4
@@ -265,7 +265,7 @@ object PartTransform {
     /** Whether [vertices] more fit into [target]'s builder (vanilla's limit for one mesh). */
     internal fun fits(target: PartTarget, vertices: Int): Boolean = target.`mobium$vertexCount`() + vertices <= MAX_VERTICES
 
-    /** Writes the part record at [address], with [extraFlags] (`OffloadBatch.FLAG_ITEM`, …); returns its flags. */
+    /** Writes the part record at [address], with [extraFlags] (`OffloadBatch.FLAG_ITEM`, …). Returns its flags. */
     internal fun writePart(
         address: Long,
         pose: PoseStack.Pose,
@@ -292,9 +292,9 @@ object PartTransform {
         MemoryUtil.memPutFloat(address + 44, matrix.m32())
 
         // Cube.compile's normals (pose.transformNormal per polygon, packed by BufferBuilder) and Sodium's (the same math)
-        // come from the normal matrix on the GPU; a matrix the GPU's math is not written for (not finite, or so large
+        // come from the normal matrix on the GPU. A matrix the GPU's math is not written for (not finite, or so large
         // that squares overflow) is done here instead. Iris replaces vanilla-style quads' normals with the face normal
-        // while it renders the level; Sodium-style quads keep theirs.
+        // while it renders the level. Sodium-style quads keep theirs.
         var flags = extraFlags
         val faceNormalOnly = iris && IrisCompat.isRenderingLevel()
         val n = pose.normal()
@@ -363,7 +363,7 @@ object PartTransform {
         normals[negative] = packNormal(-normal.x, -normal.y, -normal.z)
     }
 
-    // BufferBuilder.normalIntValue per component; the fourth byte stays 0. Its Mth.clamp (26.3) and Math.clamp (26.4)
+    // BufferBuilder.normalIntValue per component. The fourth byte stays 0. Its Mth.clamp (26.3) and Math.clamp (26.4)
     // return the same float for every input, NaN and -0.0 included.
     private fun packNormal(x: Float, y: Float, z: Float): Int =
         normalByte(x) or (normalByte(y) shl 8) or (normalByte(z) shl 16)
@@ -392,7 +392,7 @@ object PartTransform {
         if (ExpandProfile.enabled) ExpandProfile.uploadStart = System.nanoTime()
     }
 
-    /** Runs the expand pass for what [staged] collected; called right after its `upload()`. */
+    /** Runs the expand pass for what [staged] collected. Called right after its `upload()`. */
     @JvmStatic
     fun afterUpload(staged: StagedVertexBuffer) {
         if (ExpandProfile.enabled) ExpandProfile.lap(ExpandProfile.UPLOAD, ExpandProfile.uploadStart)
@@ -419,7 +419,7 @@ object PartTransform {
 
     /**
      * Compares the parts of [staged] that were compiled on the CPU as well. In normal play ([OffloadCheck]) a differing
-     * part gets the CPU's bytes in this frame and vertex offload switches off; the dev validation ([validating]) only
+     * part gets the CPU's bytes in this frame and vertex offload switches off. The dev validation ([validating]) only
      * counts differences, for the self-check's and the gametests' reports.
      */
     private fun compareWithCpu(staged: StagedVertexBuffer, vertexBuffer: GpuBuffer) {
@@ -454,7 +454,7 @@ object PartTransform {
     /**
      * After a failure: zeroes the vertices reserved in [batch], which the upload left out, so that this one frame draws
      * nothing for them (all at the origin, without area) instead of whatever the memory held. The parts that failed
-     * were compiled by vanilla as well; from the next frame on the module is off.
+     * were compiled by vanilla as well. From the next frame on the module is off.
      */
     private fun blank(batch: OffloadBatch, vertexBuffer: GpuBuffer) {
         if (vertexBuffer is GlBufferHandle) {
@@ -505,7 +505,7 @@ object PartTransform {
      */
     fun debugLine(): String = String.format(
         java.util.Locale.ROOT,
-        "Mobium vertex offload: %d parts, %d quads, %d items, %d item quads last frame; meshes %d quads; GPU %.1f MB, %s",
+        "Mobium vertex offload: %d parts, %d quads, %d items, %d item quads last frame, meshes %d quads, GPU %.1f MB, %s",
         lastParts, lastQuads, lastItems, lastItemQuads, MeshPool.quadCount, ExpandPass.bytesAllocated / 1048576.0,
         ExpandPass.stageName
     )

@@ -8,9 +8,9 @@ import net.minecraft.network.chat.Component
 
 /**
  * Bookkeeping of the fallback ladder (docs/architecture.md, *Core*) without Minecraft classes, unit-tested:
- * - a module failure switches the module off for the session; only its first failure is reported;
+ * - a module failure switches the module off for the session. Only its first failure is reported.
  * - a type that fails [TYPE_FAILURE_LIMIT] times takes the vanilla path for the session.
- * Per-submit fallbacks (an unknown vertex consumer, an unsupported object) are not failures; the caller just takes
+ * Per-submit fallbacks (an unknown vertex consumer, an unsupported object) are not failures. The caller just takes
  * the vanilla path.
  */
 class FailureLedger {
@@ -21,14 +21,14 @@ class FailureLedger {
     val failures: Map<Module, String>
         get() = moduleFailures
 
-    /** Records a module failure; returns true if it is the module's first, which is the one to log and show. */
+    /** Records a module failure. Returns true if it is the module's first, which is the one to log and show. */
     fun moduleFailed(module: Module, message: String): Boolean {
         if (module in moduleFailures) return false
         moduleFailures[module] = message
         return true
     }
 
-    /** Records a failure of one type; returns true when this failure switches the type off. */
+    /** Records a failure of one type. Returns true when this failure switches the type off. */
     fun typeFailed(module: Module, type: String): Boolean {
         val key = module to type
         if (key in disabledTypes) return false
@@ -58,7 +58,7 @@ class FailureLedger {
 /**
  * Where modules report failures. A module catches its own exceptions at its entry points, falls back to vanilla for
  * the current object, and calls [moduleFailed] (or [typeFailed] for errors that only concern one type). The first
- * failure of a module is logged with its stack trace and shown as one toast; the module then stays on vanilla until
+ * failure of a module is logged with its stack trace and shown as one toast. The module then stays on vanilla until
  * the game restarts. Render thread only.
  */
 object Fallback {
@@ -74,7 +74,7 @@ object Fallback {
     fun moduleFailed(module: Module, error: Throwable) {
         val message = error.message ?: error.javaClass.simpleName
         if (!ledger.moduleFailed(module, message)) return
-        Mobium.LOGGER.error("Mobium module {} failed and is off until restart; vanilla draws instead", module.key, error)
+        Mobium.LOGGER.error("Mobium module {} failed and is off until restart. Vanilla draws instead", module.key, error)
         ModuleStates.refresh("${module.key} failed")
         SystemToast.add(
             Minecraft.getInstance().gui.toastManager(),

@@ -22,7 +22,7 @@ def in_block(pos, facing):
 
 
 def chest(pos, facing="south", texture="entity/chest/normal", bias=0.0):
-    """ChestModel: bottom (0,19) box(1,0,1,14,10,14); lid (0,0) box(1,0,0,14,5,14) at (0,9,1);
+    """ChestModel: bottom (0,19) box(1,0,1,14,10,14), lid (0,0) box(1,0,0,14,5,14) at (0,9,1),
     lock (0,0) box(7,-2,14,2,4,1) at (0,9,1). The model is built y-up, front (lock) at +z."""
     img = tex(texture)
     xf = in_block(pos, facing)
@@ -35,7 +35,7 @@ def chest(pos, facing="south", texture="entity/chest/normal", bias=0.0):
 
 def wall_sign(pos, facing, text_img=None, wood="oak"):
     """template_wall_sign: from (0, 4.33, 0.33) to (16, 12.33, 1.67) in the sign's block, attached to the block
-    behind it (north for a south-facing sign); south face uv (0,1)-(12,7) of a 32x32 texture (x2 for texels)."""
+    behind it (north for a south-facing sign). South face uv (0,1)-(12,7) of a 32x32 texture (x2 for texels)."""
     img = tex(f"block/{wood}_sign")
     xf = in_block(pos, facing)
     y0, y1, z0, z1 = 4.33333, 12.33333, 0.33333, 1.66667
@@ -59,7 +59,7 @@ def wall_sign(pos, facing, text_img=None, wood="oak"):
 
 
 def creeper(pos, yaw=0.0, head_yaw=0.0, leg_swing=0.0):
-    """CreeperModel (64x32): head (0,0) box(-4,-8,-4,8,8,8) at (0,6,0); body (16,16) box(-4,0,-2,8,12,4) at (0,6,0);
+    """CreeperModel (64x32): head (0,0) box(-4,-8,-4,8,8,8) at (0,6,0), body (16,16) box(-4,0,-2,8,12,4) at (0,6,0),
     legs (0,16) box(-2,0,-2,4,6,4) at (±2,18,±4)."""
     img = tex("entity/creeper/creeper")
     xf = entity_xf(pos, yaw)
@@ -76,7 +76,7 @@ def creeper(pos, yaw=0.0, head_yaw=0.0, leg_swing=0.0):
 
 
 def zombie(pos, yaw=0.0, head_yaw=0.0, walk=0.0, texture="entity/zombie/zombie"):
-    """HumanoidModel.createMesh (64x64; left limbs mirror the right ones) with the zombie's raised arms."""
+    """HumanoidModel.createMesh (64x64, the left limbs mirroring the right ones) with the zombie's raised arms."""
     img = tex(texture)
     xf = entity_xf(pos, yaw)
     hy = math.radians(head_yaw)
@@ -164,8 +164,8 @@ def item_frame(pos, facing, item=None):
 
 def pig(pos, yaw=0.0, head_yaw=0.0, walk=0.0):
     """QuadrupedModel.createBodyMesh(6) as PigModel builds it (64x64, classic layout in the upper half): head (0,0)
-    box(-4,-4,-8,8,8,8) with snout (16,16) box(-2,0,-9,4,3,1) at (0,12,-6); body (28,8) box(-5,-10,-7,10,16,8) at
-    (0,11,2) turned xRot pi/2; legs (0,16) box(-2,0,-2,4,6,4) at (±3,18,7) and (±3,18,-5)."""
+    box(-4,-4,-8,8,8,8) with snout (16,16) box(-2,0,-9,4,3,1) at (0,12,-6), body (28,8) box(-5,-10,-7,10,16,8) at
+    (0,11,2) turned xRot pi/2, legs (0,16) box(-2,0,-2,4,6,4) at (±3,18,7) and (±3,18,-5)."""
     img = tex("entity/pig/pig_temperate")
     xf = entity_xf(pos, yaw)
     leg = [dict(uv=(0, 16), box=(-2, 0, -2, 4, 6, 4))]

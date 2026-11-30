@@ -26,7 +26,7 @@ object CaptureConsumer {
     private val storage = HashMap<RenderType, ByteBufferBuilder>()
     private val builders = LinkedHashMap<RenderType, BufferBuilder>()
 
-    /** The format each builder writes in; 26.4's `MeshData` no longer names it. */
+    /** The format each builder writes in. 26.4's `MeshData` no longer names it. */
     private val formats = HashMap<RenderType, VertexFormat>()
 
     @JvmStatic

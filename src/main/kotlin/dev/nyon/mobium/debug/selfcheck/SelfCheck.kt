@@ -111,11 +111,11 @@ import net.neoforged.neoforge.client.gui.modlist.ModListScreen
 /**
  * Dev-only self-check that walks through a PR's *How to verify* inside the running game, so the same scenario runs on
  * both loaders without anyone at the keyboard. Started by the file `<game dir>/mobium-selfcheck/request` (deleted
- * when read) in a development environment only; writes `report.txt` and screenshots to `<game dir>/mobium-selfcheck/`
+ * when read) in a development environment only. Writes `report.txt` and screenshots to `<game dir>/mobium-selfcheck/`
  * and closes the game when done.
  *
  * The regular scenario: the settings screen opened the loader's way (Mod Menu's factory on Fabric, the NeoForge mod
- * list's Config button), in English and German without untranslated keys; Mobium's Sodium page and its Apply path; and
+ * list's Config button), in English and German without untranslated keys, Mobium's Sodium page and its Apply path, and
  * in the benchmark world's `storage_room` the A/B key, F3 `mobium:modules` and `/mobium debug fail` with pixel
  * comparisons against the vanilla picture. The world "Mobium Bench" has to be in `saves/`.
  */
@@ -162,7 +162,7 @@ object SelfCheck {
     private var restoreOptions: (() -> Unit)? = null
     private var renderDistanceBefore = 12
 
-    /** One thing the scenario waits for; checked once per client tick. A timeout fails the check if [required]. */
+    /** One thing the scenario waits for. Checked once per client tick. A timeout fails the check if [required]. */
     private class Wait(val description: String, val timeoutTicks: Int, val required: Boolean, val condition: () -> Boolean) {
         var waited = 0
     }
@@ -223,17 +223,17 @@ object SelfCheck {
         }
     }
 
-    /** Iris installed and running; the shader pack checks need both. */
+    /** Iris installed and running. The shader pack checks need both. */
     private fun irisRuns(): Boolean = Compat.isLoaded(CompatMod.IRIS) && IrisCheck.running()
 
     /**
      * With Iris installed, whether it runs. Iris 1.11.7 switches its own mixins off when options.txt chooses Vulkan
-     * (`self_check.py --from-options`, docs/vanilla-notes.md §21) and then never initialises; Mobium still finds it by
+     * (`self_check.py --from-options`, docs/vanilla-notes.md §21) and then never initialises. Mobium still finds it by
      * mod id, so its calls into Iris have to answer "no shader pack" there.
      */
     private fun irisState() {
         if (IrisCheck.running()) return
-        results += "NOTE Iris is installed but does not run (its mixins are off on Vulkan); the shader pack checks are skipped"
+        results += "NOTE Iris is installed but does not run (its mixins are off on Vulkan), so the shader pack checks are skipped"
         // The pipeline is Iris's vanilla one, which its PipelineManager creates on first use and no reload replaces.
         val answers = "shader pack ${IrisCompat.isShaderPackInUse()}, shadow pass ${IrisCompat.isRenderingShadowPass()}, " +
             "pipeline ${IrisCompat.pipeline()?.javaClass?.simpleName}, rendering level ${IrisCompat.isRenderingLevel()}"
@@ -245,7 +245,7 @@ object SelfCheck {
         )
     }
 
-    /** Mobium's validation messages fail the check; the others are noted and listed in `validation.txt`. */
+    /** Mobium's validation messages fail the check. The others are noted and listed in `validation.txt`. */
     private fun validationMessages() {
         if (!VulkanValidation.installed) return
         val mobium = VulkanValidation.keptMobium
@@ -260,7 +260,7 @@ object SelfCheck {
 
     fun tick() {
         val iterator = steps ?: return
-        // Nobody touches the game during the self-check; without this vanilla caps the frame rate after 60 s without
+        // Nobody touches the game during the self-check. Without this vanilla caps the frame rate after 60 s without
         // input (FramerateLimitTracker), and waits counted in frames (the cache's pauses, its sweep) take far longer.
         Minecraft.getInstance().framerateLimitTracker.onInputReceived()
         val wait = current
@@ -330,7 +330,7 @@ object SelfCheck {
             options.fov().set(fov)
             options.glintSpeed().set(glintSpeed)
             options.renderDistance().set(renderDistanceBefore)
-            // Changing the clouds or the render distance turns the preset to "custom"; setting the old preset again
+            // Changing the clouds or the render distance turns the preset to "custom". Setting the old preset again
             // restores it.
             options.graphicsPreset().set(preset)
             if (options.languageCode != language) {
@@ -368,7 +368,7 @@ object SelfCheck {
         if (Files.isDirectory(minecraft.gameDirectory.toPath().resolve("saves").resolve(WORLD))) {
             inWorld(minecraft)
         } else {
-            check("world", false, "saves/$WORLD is missing; copy versions/26.3-fabric/build/bench-world/$WORLD")
+            check("world", false, "saves/$WORLD is missing. Copy versions/26.3-fabric/build/bench-world/$WORLD")
         }
 
         applyConfig(saved)
@@ -399,7 +399,7 @@ object SelfCheck {
         var handled: Screen? = null
         yield(until("title screen", 120) {
             val screen = minecraft.gui.screen()
-            // Each start screen is handled once; closing it takes a few ticks.
+            // Each start screen is handled once. Closing it takes a few ticks.
             if (screen != null && screen !== handled) {
                 if (screen.javaClass.simpleName == "LoadingErrorScreen") {
                     handled = screen
@@ -452,7 +452,7 @@ object SelfCheck {
 
     /**
      * `--mode cachecost`: `/mobium cachecost 20 2` in the dev client's window (not the protocol's 1920×1080 or the
-     * benchmark machine, so only a hint), including its run with the cache's draw calls skipped; the medians file is
+     * benchmark machine, so only a hint), including its run with the cache's draw calls skipped. The medians file is
      * copied into `mobium-selfcheck/`. Then `display_build` and `map_wall` with the cache off and on, 15 s each, twice.
      */
     private fun cacheCost(minecraft: Minecraft) = sequence {
@@ -477,7 +477,7 @@ object SelfCheck {
             Files.copy(file, directory.resolve(file.fileName))
             val lines = Files.readAllLines(file)
             val window = minecraft.window
-            results += "NOTE window ${window.width}x${window.height}: " + lines.filter { it.startsWith("#") }.joinToString("; ")
+            results += "NOTE window ${window.width}x${window.height}: " + lines.filter { it.startsWith("#") }.joinToString(" | ")
             for (line in lines.drop(1).filter { !it.startsWith("#") }) results += "NOTE " + line.split(',').take(4).joinToString(" ")
             check("cachecost medians written", true, file.toString())
         }
@@ -497,7 +497,7 @@ object SelfCheck {
                 })
                 val row = Files.readAllLines(summary).let { lines -> lines.first().split(',').zip(lines.last().split(',')).toMap() }
                 results += "NOTE $scene, cache ${if (cache) "on" else "off"}: ${row["avg_ms"]} ms, extract " +
-                    "${row["extract_entities_ms"]}, submit ${row["submit_entities_ms"]}, prepare ${row["prepare_ms"]}; " +
+                    "${row["extract_entities_ms"]}, submit ${row["submit_entities_ms"]}, prepare ${row["prepare_ms"]} | " +
                     StaticCache.debugLine()
             }
         }
@@ -511,7 +511,7 @@ object SelfCheck {
      * `--mode benchmark`: the players' `/mobium benchmark`, reached as a player reaches it. Creates a world through Create
      * New World (Superflat, seed mobium, the built-in pack selected in its Data Packs screen, where it must be listed and
      * off), runs `/mobium benchmark 5` (dev-only short runs) and checks the options and modules while it runs, the CSV
-     * and the chat result, and that every option and the A/B state are back afterwards; then `/mobium stop` and leaving
+     * and the chat result, and that every option and the A/B state are back afterwards. Then `/mobium stop` and leaving
      * the world during a run, the refusal without the pack, and that a world which has never seen the pack does not
      * switch it on. Deletes the world it made.
      */
@@ -564,7 +564,7 @@ object SelfCheck {
         val server = checkNotNull(minecraft.singleplayerServer)
         check("pack on in the world made with it", BenchPack.ID in server.packRepository.selectedIds, server.packRepository.selectedIds.toString())
 
-        // The player's values before the benchmark; FOV, frame cap and VSync set apart from the benchmark's own.
+        // The player's values before the benchmark. FOV, frame cap and VSync set apart from the benchmark's own.
         val options = minecraft.options
         options.fov().set(80)
         options.framerateLimit().set(120)
@@ -610,7 +610,7 @@ object SelfCheck {
             val lines = Files.readAllLines(file)
             val rows = lines.drop(1).filter { !it.startsWith("#") }
             val notes = lines.filter { it.startsWith("#") }.associate { it.removePrefix("# ").substringBefore(',') to it.substringAfter(',') }
-            results += "NOTE ${file.fileName}: " + notes.entries.joinToString("; ") { "${it.key} ${it.value}" }
+            results += "NOTE ${file.fileName}: " + notes.entries.joinToString(", ") { "${it.key} ${it.value}" }
             check(
                 "benchmark CSV: two scenes, Mobium off and on, two runs each",
                 rows.size == 4 && rows.all { it.split(',')[2] == "2" } && BenchSuite.BENCHMARK_SCENES.all { scene -> rows.count { it.startsWith("$scene,") } == 2 },
@@ -667,7 +667,7 @@ object SelfCheck {
         finish(minecraft)
     }
 
-    /** The options `/mobium benchmark` sets, the graphics preset last; equal lists mean equal options. */
+    /** The options `/mobium benchmark` sets, the graphics preset last. Equal lists mean equal options. */
     private fun optionValues(minecraft: Minecraft): List<String> {
         val options = minecraft.options
         return optionValues(
@@ -762,9 +762,9 @@ object SelfCheck {
     }
 
     /**
-     * `--mode profile-mobs`: `mob_pen_live` with vanilla models (no packs; the dev client still has EMF, ETF and Iris),
+     * `--mode profile-mobs`: `mob_pen_live` with vanilla models (no packs, though the dev client still has EMF, ETF and Iris),
      * with Fresh Animations (setup C), then also with the first shader pack (setup D), each with vertex offload off and
-     * on and with the models' vertex writes skipped ([recordMobs]); one JFR recording per setup goes to
+     * on and with the models' vertex writes skipped ([recordMobs]). One JFR recording per setup goes to
      * `mobium-selfcheck/mob_pen_live-{plain,c,d}.jfr`. The measurement basis for vertex offload: how much of the model
      * tessellation is the vertex work it replaces.
      */
@@ -837,7 +837,7 @@ object SelfCheck {
         val frameMs = DoubleArray(names.size)
         val partsBefore = config.offload.enabled
         for (round in 0 until 7) {
-            // Rounds 0 to 5 alternate the three conditions; round 6 is Java Flight Recorder's, with vertex offload.
+            // Rounds 0 to 5 alternate the three conditions. Round 6 is Java Flight Recorder's, with vertex offload.
             val condition = if (round == 6) 1 else round % names.size
             config.offload.enabled = condition == 1
             ModuleStates.refresh("self-check")
@@ -869,7 +869,7 @@ object SelfCheck {
         ModuleStates.refresh("self-check")
         val window = minecraft.window
         for ((index, name) in names.withIndex()) {
-            results += String.format(Locale.ROOT, "NOTE %s, setup %s, %s, window %dx%d: frame %.2f ms; ", scene, setup, name, window.width, window.height, frameMs[index]) +
+            results += String.format(Locale.ROOT, "NOTE %s, setup %s, %s, window %dx%d: frame %.2f ms: ", scene, setup, name, window.width, window.height, frameMs[index]) +
                 Sections.NAMES.indices.filter { sums[index][it] > 0.0005 }
                     .joinToString { String.format(Locale.ROOT, "%s %.3f", Sections.NAMES[it], sums[index][it]) }
         }
@@ -878,9 +878,9 @@ object SelfCheck {
     /**
      * `--mode expand-cost`: vertex offload's fixed cost per frame (docs/benchmarks.md, *Vertex offload's fixed cost*)
      * in [scene] (default `display_build`, where vertex offload takes only the 17 shields) with the default config, the
-     * static cache on as in the benchmark; `mob_pen_live` also with Fresh Animations (setup C) and with the first
+     * static cache on as in the benchmark. `mob_pen_live` also with Fresh Animations (setup C) and with the first
      * shader pack on top (setup D). Each setup is measured by [recordExpand]. With [only] set, only those conditions:
-     * [STAGES] (`--scene "mob_pen_live stages"`) compute against the vertex stage, in all four setups; [ITEMS]
+     * [STAGES] (`--scene "mob_pen_live stages"`) compute against the vertex stage, in all four setups. [ITEMS]
      * (`--scene "display_build items"`) vertex offload off and on with and without its items, with vanilla models only.
      */
     private fun expandCost(minecraft: Minecraft, scene: String, only: List<ExpandCondition>?) = sequence {
@@ -1030,14 +1030,14 @@ object SelfCheck {
         for ((index, name) in names.withIndex()) {
             results += String.format(
                 Locale.ROOT, "NOTE %s, setup %s, %s, window %dx%d: frame %.3f ms (rounds %s), GPU %.3f ms at %.0f MHz, " +
-                    "expand passes on the GPU %.1f µs; vertex offload took %.0f parts and %.0f item runs per frame; ",
+                    "expand passes on the GPU %.1f µs, vertex offload took %.0f parts and %.0f item runs per frame | ",
                 scene, setup, name, window.width, window.height, frameMs[index],
                 runFrames[index].joinToString(" ") { String.format(Locale.ROOT, "%.3f", it) }, gpuMs[index], mhz[index],
                 passUs[index], taken[index][0], taken[index][1]
             ) +
                 Sections.NAMES.indices.filter { sums[index][it] > 0.0005 }
                     .joinToString { String.format(Locale.ROOT, "%s %.3f", Sections.NAMES[it], sums[index][it]) } +
-                String.format(Locale.ROOT, "; µs per frame: %.2f expand passes, ", passes[index]) +
+                String.format(Locale.ROOT, " | µs per frame: %.2f expand passes, ", passes[index]) +
                 ExpandProfile.NAMES.indices.joinToString { String.format(Locale.ROOT, "%s %.1f", ExpandProfile.NAMES[it], steps[index][it]) }
         }
         check("expand-cost, setup $setup: every condition measured", frameMs.all { it > 0.0 })
@@ -1089,7 +1089,7 @@ object SelfCheck {
         minecraft.options.framerateLimit().set(Options.UNLIMITED_FRAMERATE_CUTOFF)
         minecraft.options.enableVsync().set(false)
         // The enchantment glint scrolls with the wall clock (TextureTransform.setupGlintTexturing), also while paused,
-        // so two frames differ on the gallery's enchanted items whoever draws them; at speed 0 it stands still.
+        // so two frames differ on the gallery's enchanted items whoever draws them. At speed 0 it stands still.
         minecraft.options.glintSpeed().set(0.0)
         minecraft.createWorldOpenFlows().openWorld(WORLD) { }
         yield(until("world loaded", 180) { minecraft.level != null && minecraft.player != null && minecraft.gui.screen() == null })
@@ -1098,7 +1098,7 @@ object SelfCheck {
         if (!minecraft.gui.hud.isHidden) minecraft.gui.hud.toggle()
         check("Vertex offload active", ModuleStates.isActive(Module.VERTEX_OFFLOAD), ModuleStates.status(Module.VERTEX_OFFLOAD).describe())
         val vulkan = Capabilities.current?.backend == GraphicsBackend.VULKAN
-        results += "NOTE expand pass: ${ExpandPass.describeChoice()}" + if (vulkan) "; Vulkan: ${VulkanSupport.describe()}" else ""
+        results += "NOTE expand pass: ${ExpandPass.describeChoice()}" + if (vulkan) " | Vulkan: ${VulkanSupport.describe()}" else ""
         // -Pmobium.offloadArithmetic=integer (self_check.py --arithmetic integer): as on a GPU without 64-bit floats.
         if (ExpandPass.integerOnly) {
             check(
@@ -1110,12 +1110,12 @@ object SelfCheck {
         repository.reload()
         val fresh = repository.availableIds.firstOrNull { "fresh" in it.lowercase(Locale.ROOT) }
         // The four benchmark setups' models in turn: A (vanilla models), B (with the shader pack), D (and Fresh
-        // Animations), C (Fresh Animations without the pack); in each the mob pens and the part gallery.
+        // Animations), C (Fresh Animations without the pack). In each the mob pens and the part gallery.
         partsScenes(minecraft, "vanilla models")
         /*? if fabric {*/
         val pack = if (ShaderPackCheck.available) ShaderPackCheck.firstPack() else null
         /*?} else {*/
-        /*// Iris 1.11.7 on NeoForge crashes with Complementary Reimagined r5.9.3 (see inWorld); Vitrail loads it.
+        /*// Iris 1.11.7 on NeoForge crashes with Complementary Reimagined r5.9.3 (see inWorld). Vitrail loads it.
         val pack: String? = if (ShaderPackCheck.vitrail) ShaderPackCheck.firstPack() else null
         *//*?}*/
         var restorePack: (() -> Unit)? = null
@@ -1160,9 +1160,9 @@ object SelfCheck {
      * Mobium's picture against vanilla's like [comparePair], but with the game paused behind a screen that draws
      * nothing ([StillScreen]): Fresh Animations' animations run on EMF's frame time, which only stops while the game is
      * paused (docs/vanilla-notes.md §16, *Where EMF animates*). First two vanilla frames show
-     * what changes on its own; where nothing does, Mobium's picture must match exactly. A shader pack can still change
+     * what changes on its own. Where nothing does, Mobium's picture must match exactly. A shader pack can still change
      * a few thousand pixels from frame to frame in some scenes (Complementary in the part gallery, with identical
-     * vertices); there Mobium's picture may differ from vanilla's by at most twice that floor.
+     * vertices). There Mobium's picture may differ from vanilla's by at most twice that floor.
      */
     private suspend fun SequenceScope<Wait>.comparePaused(minecraft: Minecraft, name: String, file: String) {
         minecraft.gui.setScreen(StillScreen())
@@ -1198,7 +1198,7 @@ object SelfCheck {
                 check("$name: Mobium and vanilla pictures match", diff.identical, "$diff")
             } else {
                 val withinNoise = diff.changed <= 2 * floor.changed && diff.differing <= 2 * floor.differing + 10
-                check("$name: Mobium and vanilla pictures match within the frame-to-frame noise", withinNoise, "$diff; noise $floor")
+                check("$name: Mobium and vanilla pictures match within the frame-to-frame noise", withinNoise, "$diff, noise $floor")
             }
             mobium.close()
             vanilla.close()
@@ -1228,8 +1228,8 @@ object SelfCheck {
             // While a pack draws through Vitrail, builders have its entity format, which vertex offload leaves to the
             // CPU (docs/vanilla-notes.md §27): no part may be taken there.
             val vitrailPack = ShaderPackCheck.vitrail && ShaderPackCheck.inUse()
-            // Both stages where the GPU has the vertex stage (which one runs depends on the shader pack), compute else;
-            // each with both arithmetics where shaders have 64-bit floats (which one runs depends on the GPU), with
+            // Both stages where the GPU has the vertex stage (which one runs depends on the shader pack), compute else.
+            // Each with both arithmetics where shaders have 64-bit floats (which one runs depends on the GPU), with
             // integers else.
             for (stage in intArrayOf(ExpandPass.STAGE_VERTEX, ExpandPass.STAGE_COMPUTE)) {
                 if (stage == ExpandPass.STAGE_VERTEX && !ExpandPass.vertexStores) continue
@@ -1246,7 +1246,7 @@ object SelfCheck {
                 }
             }
             if (vitrailPack) {
-                check("parts, $name: no part taken in Vitrail's vertex format", OffloadValidation.compared == 0L, OffloadValidation.summary() + "; " + PartTransform.debugLine())
+                check("parts, $name: no part taken in Vitrail's vertex format", OffloadValidation.compared == 0L, OffloadValidation.summary() + " | " + PartTransform.debugLine())
             }
             ExpandPass.forcedStage = -1
             ExpandPass.forcedArithmetic = -1
@@ -1295,12 +1295,12 @@ object SelfCheck {
         yield(upTo("validation read-backs", 5) { OffloadValidation.settled })
         val passed = OffloadValidation.mismatched == 0L && OffloadValidation.unmatchedParts == 0 &&
             (OffloadValidation.compared > 0 || !expectParts)
-        check("parts, $name: GPU vertices equal the CPU's", passed, OffloadValidation.summary() + "; " + PartTransform.debugLine() +
+        check("parts, $name: GPU vertices equal the CPU's", passed, OffloadValidation.summary() + " | " + PartTransform.debugLine() +
             OffloadValidation.reports.joinToString("") { " | $it" })
     }
 
     /**
-     * NeoForge stops on "Mods loaded with warnings" until someone presses "Proceed to main menu"; this presses it
+     * NeoForge stops on "Mods loaded with warnings" until someone presses "Proceed to main menu". This presses it
      * (through the screen's private task) and notes it in the report. The warnings themselves are in the log.
      */
     private fun continueAfterLoadingWarnings(screen: Screen) {
@@ -1326,7 +1326,7 @@ object SelfCheck {
         val list = widgets(modList).filterIsInstance<AbstractSelectionList<*>>().firstOrNull()
         val entry = list?.children()?.firstOrNull()
         if (list != null && entry != null) {
-            // Entry is protected; select through the public setSelected(E), as a click on the row does.
+            // Entry is protected, so select through the public setSelected(E), as a click on the row does.
             AbstractSelectionList::class.java.methods.first { it.name == "setSelected" && it.parameterCount == 1 }.invoke(list, entry)
         }
         yield(ticks(5))
@@ -1359,7 +1359,7 @@ object SelfCheck {
         }
         val raw = texts.filter { "mobium." in it || "key.mobium" in it }
         check("settings texts translated ($language)", raw.isEmpty() && texts.size > 20, "${texts.size} texts, raw keys: $raw")
-        // A cycle button adds its caption itself; a label that adds it too reads "Preset: Preset: Off".
+        // A cycle button adds its caption itself. A label that adds it too reads "Preset: Preset: Off".
         val doubled = texts.filter { text ->
             val caption = text.substringBefore(": ", "")
             caption.isNotEmpty() && text.removePrefix("$caption: ").startsWith("$caption: ")
@@ -1445,11 +1445,17 @@ object SelfCheck {
 
     /** What the settings screens saved is what the next start loads. */
     private fun persistence() {
-        val changed = config.deepCopy().also { it.cache.memoryBudgetMb = 256; it.cache.types.signs = false }
+        val changed = config.deepCopy().also {
+            it.cache.memoryBudgetMb = 256
+            it.cache.types.signs = false
+        }
         applyConfig(changed)
         val loaded = savedConfig()
         check("settings are saved", loaded == changed, "loaded: $loaded")
-        applyConfig(changed.deepCopy().also { it.cache.memoryBudgetMb = CacheConfig.DEFAULT_MEMORY_BUDGET_MB; it.cache.types.signs = true })
+        applyConfig(changed.deepCopy().also {
+            it.cache.memoryBudgetMb = CacheConfig.DEFAULT_MEMORY_BUDGET_MB
+            it.cache.types.signs = true
+        })
     }
 
     private fun savedConfig(): Config = loadConfig<Config>()
@@ -1462,10 +1468,10 @@ object SelfCheck {
         minecraft.createWorldOpenFlows().openWorld(WORLD) { }
         yield(until("world loaded", 180) { minecraft.level != null && minecraft.player != null && minecraft.gui.screen() == null })
         yield(ticks(40))
-        // Drifting clouds move in every scene; without them two pictures of the same frame state match. Restored with
+        // Drifting clouds move in every scene. Without them two pictures of the same frame state match. Restored with
         // the other options at the end.
         minecraft.options.cloudStatus().set(CloudStatus.OFF)
-        // Particles (the ender chest's) move between two pictures; restored at the end too.
+        // Particles (the ender chest's) move between two pictures. Restored at the end too.
         minecraft.options.particles().set(ParticleStatus.MINIMAL)
         // With vsync each swap waits for the compositor, which throttles a window behind others (Wayland: ~17 FPS), and
         // waits counted in frames (the cache's pauses, its sweep) and same-tick picture pairs need the frame rate.
@@ -1485,7 +1491,7 @@ object SelfCheck {
         check(
             "chests and signs cached",
             StaticCache.cachedCount(Lids.key) == CHESTS && StaticCache.cachedCount(Signs.key) == SIGNS,
-            StaticCache.debugLine() + if (StaticCache.cachedCount(Lids.key) == CHESTS) "" else "; " + StaticCache.describeEntries(Pots.key, 2)
+            StaticCache.debugLine() + if (StaticCache.cachedCount(Lids.key) == CHESTS) "" else " | " + StaticCache.describeEntries(Pots.key, 2)
         )
         capture(minecraft)
         yield(until("capture Mobium picture", 10) { captured != null })
@@ -1581,7 +1587,7 @@ object SelfCheck {
         vanillaImage.close()
     }
 
-    /** Builds a scene of the benchmark datapack and waits until the world has settled; false if that failed. */
+    /** Builds a scene of the benchmark datapack and waits until the world has settled. False if that failed. */
     private suspend fun SequenceScope<Wait>.buildScene(minecraft: Minecraft, scene: String): Boolean {
         val scenes = SceneBuilder()
         check("scene $scene build started", scenes.build(minecraft, scene))
@@ -1606,20 +1612,20 @@ object SelfCheck {
      */
     private suspend fun SequenceScope<Wait>.gallery(minecraft: Minecraft) {
         yield(ticks(TICKS_PER_SECOND))
-        // 10 lid blocks; 7 skulls (the powered dragon head moves and stays vanilla); 2 pots; 12 signs of which the
-        // obfuscated and the sprite one stay vanilla; 3 shelves, of which the compass one may pause while its needle
+        // 10 lid blocks, 7 skulls (the powered dragon head moves and stays vanilla), 2 pots, 12 signs of which the
+        // obfuscated and the sprite one stay vanilla, 3 shelves, of which the compass one may pause while its needle
         // settles.
         val counts = "${StaticCache.cachedCount(Lids.key)} ${StaticCache.cachedCount(Skulls.key)} " +
             "${StaticCache.cachedCount(Pots.key)} ${StaticCache.cachedCount(Signs.key)}"
-        check("gallery: chests, skulls, pots, signs cached", counts == "10 7 2 10", "$counts; ${StaticCache.debugLine()}")
+        check("gallery: chests, skulls, pots, signs cached", counts == "10 7 2 10", "$counts | ${StaticCache.debugLine()}")
         check("gallery: shelves cached", StaticCache.cachedCount(Shelves.key) >= 2, StaticCache.debugLine())
         // The compass in its frame settles for a moment and may pause on vanilla meanwhile.
         yield(upTo("gallery: entities cached", 30) { entityCounts() == GALLERY_ENTITIES })
         check(
             "gallery: item frames, armor stands, displays cached",
             entityCounts() == GALLERY_ENTITIES,
-            "${entityCounts()}; ${StaticCache.debugLine()}; " + StaticCache.describeEntries(ItemFrames.key, 7) + "; " +
-                StaticCache.describeEntries(ArmorStands.key, 5) + "; " + StaticCache.describeEntries(Displays.key, 6)
+            "${entityCounts()} | ${StaticCache.debugLine()} | " + StaticCache.describeEntries(ItemFrames.key, 7) + " | " +
+                StaticCache.describeEntries(ArmorStands.key, 5) + " | " + StaticCache.describeEntries(Displays.key, 6)
         )
         compareView(minecraft, "gallery") { }
 
@@ -1655,7 +1661,7 @@ object SelfCheck {
             serverCommand(minecraft, "data merge entity @e[tag=mobium_gallery_stand_holding,limit=1] {Pose:{Head:[-20f,-30f,0f]}}")
         }
         yield(upTo("gallery: entities cached again", 30) { entityCounts() == GALLERY_ENTITIES })
-        check("gallery: changed entities cached again", entityCounts() == GALLERY_ENTITIES, "${entityCounts()}; ${StaticCache.debugLine()}")
+        check("gallery: changed entities cached again", entityCounts() == GALLERY_ENTITIES, "${entityCounts()} | ${StaticCache.debugLine()}")
         lightElsewhere(minecraft)
         entityLinks(minecraft)
 
@@ -1695,7 +1701,10 @@ object SelfCheck {
         var kept = 0
         for (i in 0 until 10) {
             serverCommand(minecraft, "setblock $far minecraft:${if (i % 2 == 0) "glowstone" else "air"}")
-            yield(Wait("light toggle $i", 4, required = false) { kept = maxOf(kept, StaticCache.lightSectionsKept); false })
+            yield(Wait("light toggle $i", 4, required = false) {
+                kept = maxOf(kept, StaticCache.lightSectionsKept)
+                false
+            })
         }
         yield(Wait("light toggles settle", TICKS_PER_SECOND, required = false) {
             kept = maxOf(kept, StaticCache.lightSectionsKept)
@@ -1760,7 +1769,7 @@ object SelfCheck {
         yield(until("world settled (Fresh Animations)", 60) { SceneBuilder.isQuiet(minecraft) })
         val counts = "${StaticCache.cachedCount(Lids.key)} ${StaticCache.cachedCount(Skulls.key)} " +
             "${StaticCache.cachedCount(Pots.key)} ${StaticCache.cachedCount(Signs.key)}"
-        check("Fresh Animations: cache active", StaticCache.active && StaticCache.lastDrawn > 0, "$pack; $counts; ${StaticCache.debugLine()}")
+        check("Fresh Animations: cache active", StaticCache.active && StaticCache.lastDrawn > 0, "$pack | $counts | ${StaticCache.debugLine()}")
         comparePair(minecraft, "Fresh Animations: gallery", "fresh-gallery")
         repository.removePack(pack)
         minecraft.options.updateResourcePacks(repository)
@@ -1787,9 +1796,9 @@ object SelfCheck {
         yield(ticks(TICKS_PER_SECOND))
         val counts = "${StaticCache.cachedCount(Lids.key)} ${StaticCache.cachedCount(Skulls.key)} " +
             "${StaticCache.cachedCount(Pots.key)} ${StaticCache.cachedCount(Signs.key)}"
-        check("shader pack: cache active", StaticCache.active && counts == "10 7 2 10", "$pack; $counts; ${StaticCache.debugLine()}")
+        check("shader pack: cache active", StaticCache.active && counts == "10 7 2 10", "$pack | $counts | ${StaticCache.debugLine()}")
         yield(upTo("shader pack: entities cached", 30) { entityCounts() == GALLERY_ENTITIES })
-        check("shader pack: entities cached", entityCounts() == GALLERY_ENTITIES, "${entityCounts()}; ${StaticCache.debugLine()}")
+        check("shader pack: entities cached", entityCounts() == GALLERY_ENTITIES, "${entityCounts()} | ${StaticCache.debugLine()}")
         val sizes = StaticCache.vertexSizes()
         // Iris extends the entity and the text format (36 and 28 bytes), Vitrail the entity format only (§27).
         check(
@@ -1797,7 +1806,7 @@ object SelfCheck {
             sizes.isNotEmpty() && 36 !in sizes && (ShaderPackCheck.vitrail || 28 !in sizes), "vertex sizes $sizes"
         )
         if (!ShaderPackCheck.vitrail) {
-            // Iris's shadow pass has timers of its own; its stages run inside it, so they add up to at most its total.
+            // Iris's shadow pass has timers of its own. Its stages run inside it, so they add up to at most its total.
             Sections.forceTimers = true
             yield(ticks(3 * TICKS_PER_SECOND))
             val shadow = Sections.averageMillis(Sections.SHADOW)
@@ -1813,7 +1822,7 @@ object SelfCheck {
             Sections.forceTimers = false
         }
         comparePair(minecraft, "shader pack: gallery", "shaderpack-gallery")
-        // Shader packs add noise of their own from frame to frame (dithering); two vanilla frames show how much.
+        // Shader packs add noise of their own from frame to frame (dithering). Two vanilla frames show how much.
         KeyMapping.click(MobiumKeys.AB_TOGGLE.defaultKey)
         yield(ticks(TICKS_PER_SECOND))
         val floor = Validation.capturePair(toggle = false)

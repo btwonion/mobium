@@ -17,14 +17,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Times the extract stage: vanilla's entity and block entity culling plus render-state extraction (or Sodium's
- * replacement of the block entity loop, which runs inside the wrapped method); with timers off the wrappers only call
+ * replacement of the block entity loop, which runs inside the wrapped method). With timers off the wrappers only call
  * through. Also clears the static cache and vertex offload's meshes when the level, the render distance or Iris's
  * pipeline changes.
  */
 @Mixin(LevelExtractor.class)
 public class LevelExtractorMixin {
     // Static cache: a new level, a resource reload or a render distance change drops every cached object,
-    // which is then captured again from vanilla; vertex offload writes its cube meshes again (a reload rebuilds the
+    // which is then captured again from vanilla. Vertex offload writes its cube meshes again (a reload rebuilds the
     // models). Nothing changes while the modules are off.
     @Inject(method = {"setLevel", "allChanged"}, at = @At("RETURN"))
     private void mobium$clearCache(CallbackInfo ci) {

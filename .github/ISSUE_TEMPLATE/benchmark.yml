@@ -13,14 +13,14 @@ body:
         2. Type `/mobium benchmark` and leave the game alone until the result shows in chat (about six minutes).
 
         It measures a storage room and mob pens with Mobium off, on, on and off, so the game slowing down as it warms
-        up favours neither. Chat notes about battery power or the power profile are fine; the file records both.
+        up favours neither. Chat notes about battery power or the power profile are fine: the file records both.
   - type: textarea
     id: result
     attributes:
       label: Benchmark file
       description: >-
-        Drag the file chat names (`mobium-bench/benchmark-<date>.csv` in your game folder; clicking its name in chat
-        opens the folder) into this box, or paste its content. It names your CPU, GPU and driver, operating system,
+        Drag the file chat names (`mobium-bench/benchmark-<date>.csv` in your game folder, which clicking its name in
+        chat opens) into this box, or paste its content. It names your CPU, GPU and driver, operating system,
         mods and screen.
     validations:
       required: true

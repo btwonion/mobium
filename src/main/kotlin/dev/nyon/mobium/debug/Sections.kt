@@ -4,11 +4,11 @@ import net.minecraft.util.profiling.Profiler
 
 /**
  * Per-frame CPU timers around the stages of entity and block entity rendering (docs/vanilla-notes.md §0), split by
- * entities and block entities where vanilla allows it. Mixins call [begin]/[end] around a stage; [endFrame] closes the
+ * entities and block entities where vanilla allows it. Mixins call [begin]/[end] around a stage. [endFrame] closes the
  * frame. The coarse stages are also pushed onto the vanilla profiler so they show up in the F3 pie chart and in
  * Tracy, and spark sees the `mobium$` handlers in its call tree.
  *
- * Timing only runs while [enabled] (a benchmark is recording or the F3 entry is visible); otherwise [begin] returns 0
+ * Timing only runs while [enabled] (a benchmark is recording or the F3 entry is visible). Otherwise [begin] returns 0
  * and [end] does nothing. Render thread only.
  */
 object Sections {
@@ -24,12 +24,12 @@ object Sections {
     /** The level's whole prepare stage: every feature renderer's vertex writing plus the upload. */
     const val PREPARE = 8
 
-    /** CPU time spent issuing the level's feature draws (all phases, including OIT stages; not Iris's shadow pass). */
+    /** CPU time spent issuing the level's feature draws (all phases, including OIT stages, but not Iris's shadow pass). */
     const val DRAW = 9
 
     /**
      * Iris's shadow pass as a whole (`ShadowRenderer.renderShadows`: shadow terrain, entities, block entities and their
-     * draws), which runs inside the level render but outside the stages above; 0 without a shader pack. The next
+     * draws), which runs inside the level render but outside the stages above. 0 without a shader pack. The next
      * sections split its entity and block entity work the same way as the level's.
      */
     const val SHADOW = 10
@@ -76,7 +76,7 @@ object Sections {
     @JvmField
     var forceTimers = false
 
-    /** True while vanilla's level submit loop runs over block entities; read by model submits to tag their origin. */
+    /** True while vanilla's level submit loop runs over block entities. Read by model submits to tag their origin. */
     @JvmField
     var submittingBlockEntities = false
 
@@ -92,11 +92,11 @@ object Sections {
     @JvmField
     var skipModelVertices = false
 
-    /** True while Iris's shadow pass runs; its feature draws count as [SHADOW_DRAW], not [DRAW]. */
+    /** True while Iris's shadow pass runs. Its feature draws count as [SHADOW_DRAW], not [DRAW]. */
     @JvmField
     var inShadowPass = false
 
-    /** True while the shadow pass's prepare stage runs; its models count as [SHADOW_POSE] and shadow tessellation. */
+    /** True while the shadow pass's prepare stage runs. Its models count as [SHADOW_POSE] and shadow tessellation. */
     @JvmField
     var inShadowPrepare = false
 
@@ -211,7 +211,7 @@ object Sections {
         entities = 0
         blockEntities = 0
         if (historySize < HISTORY) historySize++
-        // A shadow pass that ended with an exception left its flags set; they never outlast the frame.
+        // A shadow pass that ended with an exception left its flags set. They never outlast the frame.
         inShadowPass = false
         inShadowPrepare = false
         openStarts.fill(0L)

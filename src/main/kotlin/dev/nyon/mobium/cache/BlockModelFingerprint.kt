@@ -7,7 +7,7 @@ import org.joml.Matrix4f
 /**
  * What a block model state draws (`BlockModelRenderState.submit`), kept so that the state vanilla extracts in a later
  * frame can be compared with it without allocating: the model parts, the transformation, the render type, the tints and
- * the block light. Block models are resolved again every frame (`BlockModelResolver.update`); the parts come from the
+ * the block light. Block models are resolved again every frame (`BlockModelResolver.update`). The parts come from the
  * baked model, so they stay the same objects until a resource reload. Special renderers (a block display of a chest,
  * a head or a banner) are not supported, like in [ItemFingerprint].
  */
@@ -20,7 +20,7 @@ class BlockModelFingerprint {
     private var tints = IntArray(0)
     private var blockLight = 0
 
-    /** Copies what [state] draws; false when it uses a special renderer, which the cache does not take. */
+    /** Copies what [state] draws. False when it uses a special renderer, which the cache does not take. */
     fun store(state: BlockModelRenderState): Boolean {
         val access = state as BlockModelRenderStateAccessor
         if (access.`mobium$specialRenderer`() != null) return false

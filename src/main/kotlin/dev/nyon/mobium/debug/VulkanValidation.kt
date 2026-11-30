@@ -23,7 +23,7 @@ import org.lwjgl.vulkan.VkLayerProperties
  * and the layer passes labels on as object names), or when the call that raised it came from Mobium's code, i.e. a
  * frame of `dev.nyon.mobium` or a mixin handler `mobium$…` among the first [CALLER_FRAMES] frames outside LWJGL and
  * Renderpearl, up to the self-check or gametest driving the game. The self-check fails on Mobium's messages and notes
- * the others. Render thread for install and uninstall; the layer calls back on the thread of the failing call.
+ * the others. Render thread for install and uninstall. The layer calls back on the thread of the failing call.
  */
 object VulkanValidation {
     const val LAYER = "VK_LAYER_KHRONOS_validation"
@@ -41,7 +41,7 @@ object VulkanValidation {
     val requested: Boolean
         get() = System.getProperty("mobium.vulkanValidation").toBoolean()
 
-    /** Whether the layer is installed; Minecraft enables it when [requested] (`VulkanInstance`). */
+    /** Whether the layer is installed. Minecraft enables it when [requested] (`VulkanInstance`). */
     var layerPresent = false
         private set
 
@@ -66,7 +66,7 @@ object VulkanValidation {
     private var probing = false
     private var probeSorted: Boolean? = null
 
-    /** Called once after the GPU device exists; does nothing outside dev environments, on OpenGL or unasked. */
+    /** Called once after the GPU device exists. Does nothing outside dev environments, on OpenGL or unasked. */
     fun installIfRequested() {
         if (!Compat.isDevelopment || !requested || installed) return
         val device = (RenderSystem.getDevice() as? FrontendGpuDeviceAccessor)?.`mobium$backend`() as? VulkanDevice ?: return
@@ -171,7 +171,7 @@ object VulkanValidation {
 
     /**
      * The first Mobium frame among the callers of the Vulkan call, or null. Skips this callback's own frames and the
-     * LWJGL frames that called it; [probe] is the caller after those when it runs.
+     * LWJGL frames that called it. [probe] is the caller after those when it runs.
      */
     private fun mobiumCaller(): String? = walker.walk { frames ->
         frames.dropWhile { it.className.startsWith(OWN_CLASS) }

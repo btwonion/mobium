@@ -8,8 +8,8 @@ import java.lang.reflect.Method
  * Sodium's own description of a vanilla cube (`ModelCuboid`: corner origin and sizes divided by 16, its UVs, faces and
  * normals), which Sodium's `CubeMixin` keeps in a field it adds to every `ModelPart.Cube` and draws from instead of the
  * cube's polygons (docs/vanilla-notes.md §16). Read by reflection: on NeoForge Sodium's classes are inside a nested
- * jar and only its API is on Mobium's compile classpath. The field is found by type, so a renamed one still works;
- * without it, vanilla cubes stay on Sodium's path. [read] fills the fields below; only call it with Sodium installed,
+ * jar and only its API is on Mobium's compile classpath. The field is found by type, so a renamed one still works.
+ * Without it, vanilla cubes stay on Sodium's path. [read] fills the fields below. Only call it with Sodium installed,
  * on the render thread, once per cube (the mesh pool keeps the result).
  */
 object SodiumCubes {
@@ -58,7 +58,7 @@ object SodiumCubes {
     @JvmField
     val textures = LongArray(24)
 
-    /** Reads [cube]'s `ModelCuboid` into the fields above; false if it has none. */
+    /** Reads [cube]'s `ModelCuboid` into the fields above. False if it has none. */
     fun read(cube: ModelPart.Cube): Boolean {
         val access = access ?: return false
         val cuboid = access.cuboid.get(cube) ?: return false

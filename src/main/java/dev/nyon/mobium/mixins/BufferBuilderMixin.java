@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.Unique;
 
 /**
  * Vertex offload: remembers which staged draw a builder writes for, and reserves vertices for the GPU expand pass.
- * Changes nothing by itself; a reservation only happens for model parts vertex offload takes over, otherwise vanilla
+ * Changes nothing by itself. A reservation only happens for model parts vertex offload takes over, otherwise vanilla
  * writes as before.
  */
 @Mixin(BufferBuilder.class)

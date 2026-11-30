@@ -18,7 +18,7 @@ enum class CompatMod(val modId: String, val displayName: String) {
 }
 
 /**
- * Mods that do one of Mobium's jobs; while one is installed, the modules it overlaps take the vanilla path
+ * Mods that do one of Mobium's jobs. While one is installed, the modules it overlaps take the vanilla path
  * (docs/compat.md). Mod ids as the mods' own sources declare them.
  */
 enum class OverlappingMod(val modId: String, val displayName: String, val modules: Set<Module>) {
@@ -36,7 +36,7 @@ enum class OverlappingMod(val modId: String, val displayName: String, val module
 }
 
 /**
- * Mods that hook the same rendering paths as Mobium in a way not tested with it; while one is installed, the modules
+ * Mods that hook the same rendering paths as Mobium in a way not tested with it. While one is installed, the modules
  * it may break take the vanilla path until a test shows otherwise (docs/compat.md).
  */
 enum class UntestedMod(val modId: String, val displayName: String, val modules: Set<Module>) {
@@ -61,7 +61,7 @@ object Compat {
     private val overlapping = ArrayList<OverlappingMod>()
     private val untestedMods = ArrayList<UntestedMod>()
 
-    /** Whether [detect] has run; the loaders' mod threads run it, the render thread asks. */
+    /** Whether [detect] has run. The loaders' mod threads run it, the render thread asks. */
     @Volatile
     var detected = false
         private set

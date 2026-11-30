@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Remembers whether an item submit came from an entity type excluded from vertex offload (config
- * {@code offload.excludedEntities}, e.g. {@code minecraft:item} for dropped items). Adds a field only; no behaviour
+ * {@code offload.excludedEntities}, e.g. {@code minecraft:item} for dropped items). Adds a field only. No behaviour
  * change.
  */
 @Mixin(ItemFeatureRenderer.Submit.class)

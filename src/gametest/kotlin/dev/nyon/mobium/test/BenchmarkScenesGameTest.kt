@@ -73,10 +73,10 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
                 // screenshots on their own.
                 it.options.particles().set(ParticleStatus.MINIMAL)
                 // The enchantment glint scrolls with the wall clock, also with ticks frozen (the part gallery's
-                // enchanted items); at speed 0 it stands still.
+                // enchanted items). At speed 0 it stands still.
                 it.options.glintSpeed().set(0.0)
             }
-            // The baselines are vanilla's pictures; each static scene is then compared with the cache on.
+            // The baselines are vanilla's pictures. Each static scene is then compared with the cache on.
             setCache(context, false)
 
             // The galleries come before the mob pens: the smoke of 500 removed mobs would still be in their pictures.
@@ -86,7 +86,7 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
                 singleplayer.connection.waitForChunksRender()
                 if (scene == "map_wall") context.waitFor({ mapsSynced(it) }, MAP_SYNC_TIMEOUT_TICKS)
                 context.waitTicks(SETTLE_TICKS)
-                // The gallery's powered dragon head moves its mouth every tick; frozen ticks keep it still.
+                // The gallery's powered dragon head moves its mouth every tick. Frozen ticks keep it still.
                 if (scene == GALLERY) singleplayer.server.runCommand("tick freeze")
                 val vanilla = context.takeScreenshot("scene_$scene")
                 if (scene in COMPARED_SCENES) compareWithCache(context, scene, vanilla)
@@ -123,7 +123,7 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
 
     /**
      * Vertex offload in [scene] with ticks frozen: the GPU's vertices against the CPU's for every part it takes over
-     * ([OffloadValidation], byte for byte; CI runs Mesa's llvmpipe), with each expand stage and arithmetic the GPU has,
+     * ([OffloadValidation], byte for byte, on Mesa's llvmpipe in CI), with each expand stage and arithmetic the GPU has,
      * then its picture against the picture with vertex offload off.
      */
     private fun checkParts(context: ClientGameTestContext, singleplayer: TestSingleplayerContext, scene: String) {
@@ -155,7 +155,7 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
                 // On Vulkan the last frames' comparisons arrive once the GPU is done with them.
                 context.waitFor({ OffloadValidation.settled }, SETTLE_TICKS)
                 context.runOnClient<RuntimeException> {
-                    LOGGER.info("Vertex offload validation ({}, {}): {}; {}", scene, ExpandPass.stageName(stage, arithmetic), OffloadValidation.summary(), PartTransform.debugLine())
+                    LOGGER.info("Vertex offload validation ({}, {}): {} | {}", scene, ExpandPass.stageName(stage, arithmetic), OffloadValidation.summary(), PartTransform.debugLine())
                     check(ExpandPass.lastStage == stage && ExpandPass.lastArithmetic == arithmetic) {
                         "The expand pass ran as ${ExpandPass.stageName(ExpandPass.lastStage, ExpandPass.lastArithmetic)}, not as ${ExpandPass.stageName(stage, arithmetic)}"
                     }
@@ -256,14 +256,14 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
                     val counts = listOf(Lids, Skulls, Pots, Signs).map { rule -> StaticCache.cachedCount(rule.key) }
                     check(counts == listOf(10, 7, 2, 10)) { "Unexpected gallery counts $counts: ${StaticCache.debugLine()}" }
                     check(StaticCache.cachedCount(Shelves.key) >= 2) { "Shelves not cached: ${StaticCache.debugLine()}" }
-                    // 7 frames (the map stays vanilla; the compass may pause while its needle settles), 6 armor
+                    // 7 frames (the map stays vanilla, the compass may pause while its needle settles), 6 armor
                     // stands (armor, name tag and glowing stay vanilla), 6 displays (billboard and stained glass stay
                     // vanilla).
                     check(StaticCache.cachedCount(ItemFrames.key) >= 5) { "Item frames not cached: ${StaticCache.debugLine()}" }
                     check(StaticCache.cachedCount(ArmorStands.key) == 3) { "Expected 3 cached armor stands: ${StaticCache.debugLine()}" }
                     check(StaticCache.cachedCount(Displays.key) == 4) { "Expected 4 cached displays: ${StaticCache.debugLine()}" }
                 }
-                // 400 block displays and 100 item displays; shields (a special item renderer) stay vanilla.
+                // 400 block displays and 100 item displays. Shields (a special item renderer) stay vanilla.
                 "display_build" -> {
                     check(StaticCache.cachedCount(Displays.key) >= 400) { "Displays not cached: ${StaticCache.debugLine()}" }
                 }
@@ -330,7 +330,7 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
         return splitCsv(lines.first()).zip(splitCsv(lines.last())).toMap()
     }
 
-    /** Splits one CSV line; quoted fields may contain commas (GPU names such as "llvmpipe (LLVM 20.1.8, 256 bits)"). */
+    /** Splits one CSV line. Quoted fields may contain commas (GPU names such as "llvmpipe (LLVM 20.1.8, 256 bits)"). */
     private fun splitCsv(line: String): List<String> {
         val fields = ArrayList<String>()
         val field = StringBuilder()
@@ -339,9 +339,15 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
         while (index < line.length) {
             val char = line[index]
             when {
-                quoted && char == '"' && line.getOrNull(index + 1) == '"' -> { field.append('"'); index++ }
+                quoted && char == '"' && line.getOrNull(index + 1) == '"' -> {
+                    field.append('"')
+                    index++
+                }
                 char == '"' -> quoted = !quoted
-                char == ',' && !quoted -> { fields += field.toString(); field.setLength(0) }
+                char == ',' && !quoted -> {
+                    fields += field.toString()
+                    field.setLength(0)
+                }
                 else -> field.append(char)
             }
             index++
@@ -379,7 +385,7 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
     }
 
     /**
-     * Runs `/mobium suite` on the control scene and checks its medians file; the window is not minimized, so vanilla
+     * Runs `/mobium suite` on the control scene and checks its medians file. The window is not minimized, so vanilla
      * did not cap the run.
      */
     private fun checkSuiteCommand(context: ClientGameTestContext) {
@@ -401,7 +407,7 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
         check(row.getValue("resolution").matches(Regex("\\d+x\\d+"))) { "Window size not recorded: $row" }
         check(row.getValue("os").isNotBlank() && row.getValue("driver").isNotBlank()) { "OS or driver not recorded: $row" }
         check(row.getValue("throttled_frames") == "0") { "Frames counted as capped in a visible window: $row" }
-        // Empty where the driver has no throttle files (other GPUs, CI); otherwise `pl1 92%; none 8%`.
+        // Empty where the driver has no throttle files (other GPUs, CI). Otherwise `pl1 92%; none 8%`.
         check(row.getValue("gpu_throttle").matches(Regex("([a-z0-9_]+ (<1|\\d{1,3})%(; |$))*"))) {
             "Unexpected gpu_throttle: $row"
         }
@@ -443,7 +449,7 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
             sqrt(dx * dx + dz * dz)
         }
         check(distance >= MIN_VILLAGE_DISTANCE) {
-            "A village is $distance blocks from the scene origin $ORIGIN; benchmark scenes need $MIN_VILLAGE_DISTANCE"
+            "A village is $distance blocks from the scene origin $ORIGIN. Benchmark scenes need $MIN_VILLAGE_DISTANCE"
         }
     }
 
@@ -482,7 +488,7 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
         const val PLAN_TIMEOUT_TICKS = 20 * 120
 
         // Cached objects are drawn from camera-relative vertices computed as local position + (origin - camera), so
-        // positions differ from vanilla's by float rounding at most; allow a handful of edge pixels.
+        // positions differ from vanilla's by float rounding at most. Allow a handful of edge pixels.
         const val MAX_DIFFERING_FRACTION = 0.001
 
         val LOGGER: Logger = LoggerFactory.getLogger("Mobium")

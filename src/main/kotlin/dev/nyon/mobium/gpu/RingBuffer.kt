@@ -6,10 +6,10 @@ import com.mojang.renderpearl.api.commands.GpuFence
 import java.nio.ByteBuffer
 
 /**
- * Per-frame GPU data (meant for vertex offload's part records; unused) in [RingAllocator.FRAMES_IN_FLIGHT] buffers
- * used round-robin. At [beginFrame] the slot of three frames ago is reused once its fence says the GPU is done with it;
+ * Per-frame GPU data (meant for vertex offload's part records, unused) in [RingAllocator.FRAMES_IN_FLIGHT] buffers
+ * used round-robin. At [beginFrame] the slot of three frames ago is reused once its fence says the GPU is done with it.
  * [upload] places data in the current slot and grows it by doubling when needed (copying what this frame already
- * uploaded); [endFrame] fences the slot. Render thread only, no allocation per upload unless the slot grows.
+ * uploaded). [endFrame] fences the slot. Render thread only, no allocation per upload unless the slot grows.
  *
  * @param usage is ORed with `USAGE_COPY_SRC | USAGE_COPY_DST` (growing copies on the GPU).
  */
@@ -24,7 +24,7 @@ class RingBuffer(
     private val buffers = arrayOfNulls<GpuBuffer>(allocator.slots)
     private val fences = arrayOfNulls<GpuFence>(allocator.slots)
 
-    /** The current frame's buffer; valid until the slot grows. */
+    /** The current frame's buffer. Valid until the slot grows. */
     val currentBuffer: GpuBuffer
         get() = buffer(allocator.slot)
 

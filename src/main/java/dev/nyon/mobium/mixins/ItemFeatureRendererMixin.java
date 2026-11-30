@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Shadow;
  * on the CPU ({@code ItemFeatureRenderer.prepareMainSubmit}: per quad {@code VertexConsumer.putBakedQuad}, or Sodium's
  * {@code BakedModelEncoder}). Iris's ids are set around it in {@code prepareSubmit}, outline submits are not touched.
  * Fallback: {@code ItemTransform.prepare} returns false for anything it does not take (module or switch off, excluded
- * entity types, the special glint, quads it cannot reproduce) and vanilla writes the submit; runs of quads it cannot
+ * entity types, the special glint, quads it cannot reproduce) and vanilla writes the submit. Runs of quads it cannot
  * take inside a submit it writes with vanilla's {@code putBakedQuad} itself.
  */
 @Mixin(ItemFeatureRenderer.class)

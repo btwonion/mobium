@@ -14,13 +14,13 @@ import java.util.Locale
 
 /**
  * F3 entry `mobium:timings`: the [Sections] timers averaged over the last [Sections.HISTORY] frames. Enable it in the
- * debug options screen; while it is shown, the timers run.
+ * debug options screen. While it is shown, the timers run.
  */
 object DebugLines : DebugScreenEntry {
     @JvmField
     val ID: Identifier = Identifier.fromNamespaceAndPath("mobium", "timings")
 
-    // What the entry is registered and switched on with: the id in 26.3, a key of the client registry in 26.4; and the
+    // What the entry is registered and switched on with: the id in 26.3, a key of the client registry in 26.4, and the
     // group that keeps its lines together.
     //? if >=26.4 {
     /*@JvmField

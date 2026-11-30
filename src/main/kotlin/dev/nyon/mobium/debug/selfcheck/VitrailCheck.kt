@@ -34,7 +34,7 @@ internal object VitrailCheck {
     fun error(): String = PackChoice.lastError().orElse("")
 
     /**
-     * Selects [pack] with the given pack [options] and reloads; returns the action that puts the previous choice and
+     * Selects [pack] with the given pack [options] and reloads. Returns the action that puts the previous choice and
      * the pack's options file back and reloads again.
      */
     fun select(pack: String, options: Map<String, String>): () -> Unit {

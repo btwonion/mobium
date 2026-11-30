@@ -44,7 +44,7 @@ class ThrottleTally {
     /** The shares for `summary.csv`, or empty without samples. */
     fun summary(): String {
         if (samples == 0) return ""
-        // Most frequent first; equal counts keep the order in which the reasons first appeared.
+        // Most frequent first. Equal counts keep the order in which the reasons first appeared.
         val order = IntArray(size) { it }
         for (i in 1 until size) {
             val index = order[i]
@@ -63,7 +63,7 @@ class ThrottleTally {
         return out.toString()
     }
 
-    /** Whole percent; `<1` for a reason seen in under 1 % of the samples, 100 only when it was in all of them. */
+    /** Whole percent. `<1` for a reason seen in under 1 % of the samples, 100 only when it was in all of them. */
     private fun percent(count: Int): String = when {
         count == samples -> "100"
         count * 100L < samples -> "<1"

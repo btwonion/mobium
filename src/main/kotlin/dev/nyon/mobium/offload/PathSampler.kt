@@ -4,7 +4,7 @@ package dev.nyon.mobium.offload
  * Which parts [OffloadCheck] compares with the CPU: per path (a small integer below [paths]) the first [perPath] parts,
  * at most [perFrame] of them per frame, so that a path's samples come from several frames (other poses) and a frame
  * full of one model costs at most [perFrame] comparisons per path. Without Minecraft classes, unit-tested. Render
- * thread only; [take] runs per part and allocates nothing.
+ * thread only. [take] runs per part and allocates nothing.
  */
 class PathSampler(private val paths: Int, private val perPath: Int, private val perFrame: Int) {
     private val taken = IntArray(paths)
@@ -22,7 +22,7 @@ class PathSampler(private val paths: Int, private val perPath: Int, private val 
     var pathsSeen = 0
         private set
 
-    /** Whether to compare the next part of [path]; counts it if so. */
+    /** Whether to compare the next part of [path]. Counts it if so. */
     fun take(path: Int): Boolean {
         if (path < 0 || path >= paths) return false
         if (taken[path] >= perPath || takenThisFrame[path] >= perFrame) return false

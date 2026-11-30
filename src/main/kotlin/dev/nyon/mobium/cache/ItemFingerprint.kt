@@ -22,7 +22,7 @@ class ItemFingerprint {
     private var localTransforms = emptyArray<Matrix4f>()
     private var tints = emptyArray<IntArray>()
 
-    /** Copies what [state] draws; false when a layer uses a special renderer, which the cache does not take. */
+    /** Copies what [state] draws. False when a layer uses a special renderer, which the cache does not take. */
     fun store(state: ItemStackRenderState): Boolean {
         val access = state as ItemStackRenderStateAccessor
         val count = access.`mobium$activeLayerCount`()
