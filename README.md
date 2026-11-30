@@ -11,20 +11,19 @@ never what ends up on screen. It is a client-side performance mod for Fabric, Qu
 | Test scene | Without Mobium | With Mobium | Gain |
 | --- | ---: | ---: | ---: |
 | 1,000 chests and 300 signs | 300 FPS | 586 FPS | **+95 %** |
-| 1,000 dropped items | 105 FPS | 421 FPS | **+301 %** |
-| 1,000 dropped items with Complementary Reimagined | 18.3 FPS | 154 FPS | **+743 %** |
-| 500 mobs | 466 FPS | 715 FPS | **+53 %** |
+| 1,000 dropped items | 83 FPS | 239 FPS | **+188 %** |
+| 1,000 dropped items with Complementary Reimagined | 11.7 FPS | 25.9 FPS | **+122 %** |
+| 500 mobs | 287 FPS | 307 FPS | **+7 %** |
 | 500 mobs with Fresh Animations | 101 FPS | 136 FPS | **+35 %** |
-| 500 mobs with Fresh Animations and Complementary Reimagined | 70 FPS | 122 FPS | **+75 %** |
+| 500 mobs with Fresh Animations and Complementary Reimagined | 13.6 FPS | 16.4 FPS | **+20 %** |
 
-<sub>Average FPS with Sodium on OpenGL, from a laptop (Intel Arc 140V, 1920×1080) and a desktop (RTX 4070 Ti,
-2560×1440), whichever gained more. Details:
+<sub>Average FPS on a laptop with Intel Arc 140V graphics, Sodium, OpenGL, 1920×1080. Details:
 [docs/benchmarks.md](https://github.com/btwonion/mobium/blob/master/docs/benchmarks.md).</sub>
 
 ### Benchmarks wanted
 
-These numbers come from one laptop and one desktop. To find out how Mobium does on other hardware, we need your results.
-The benchmark builds its own scenes, so results from different computers compare, and it takes about six minutes:
+These numbers come from one laptop. To find out how Mobium does on other hardware, we need your results. The
+benchmark builds its own scenes, so results from different computers compare, and it takes about six minutes:
 
 1. Create a new world: in the **World** tab set World Type to **Superflat** and the seed to `mobium`, and under
    **More → Data Packs** move **Mobium Benchmark** to the selected packs.

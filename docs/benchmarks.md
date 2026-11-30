@@ -452,11 +452,10 @@ One of B's `map_wall` runs has 27 such frames; it is not the median.
 Without Mobium the mob pens and `item_drops` were as in the first columns of the tables above. Frames from different
 sessions follow the GPU clock more than anything else (*Findings*), so a speed-up is only quoted from one session.
 
-**The README's table** takes each row from the machine whose gain was larger. The laptop's are `storage_room` (300 →
-586 FPS, setup A, from sessions on builds before the current one, which are in the data repository's history only; no
-round on the current build measures `storage_room` without Mobium) and C's mob pen from the `mob_pen_live` table above.
-The others are the desktop's `/mobium compare` on OpenGL (*Desktop* above): `item_drops` in A and B and the mob pens in
-A and D, as average FPS.
+**The README's table** is the laptop's: `item_drops` from the table above (A, B) and the three mob pens from the
+`mob_pen_live` table above (A, C, D), as average FPS. Its `storage_room` row (300 → 586 FPS, setup A) comes from
+sessions on builds before the current one, which are in the data repository's history only; no round on the current
+build measures `storage_room` without Mobium.
 
 ## Players' results
 
