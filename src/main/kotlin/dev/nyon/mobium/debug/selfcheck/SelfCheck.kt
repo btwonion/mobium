@@ -1907,7 +1907,7 @@ object SelfCheck {
 
     private fun serverCommand(minecraft: Minecraft, command: String) {
         val server = minecraft.singleplayerServer ?: return
-        server.execute { server.commands.performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command) }
+        server.execute { SceneBuilder.silentSource(server)?.let { server.commands.performPrefixedCommand(it, command) } }
     }
 
     /** Sets up a view, lets it settle and compares Mobium's picture with vanilla's ([comparePair]). */
@@ -1924,7 +1924,7 @@ object SelfCheck {
         val server = minecraft.singleplayerServer ?: return
         val uuid = checkNotNull(minecraft.player).uuid
         val command = String.format(Locale.ROOT, "execute as %s run tp @s %.4f %.4f %.4f %.2f %.2f", uuid, x, y, z, yaw, pitch)
-        server.execute { server.commands.performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command) }
+        server.execute { SceneBuilder.silentSource(server)?.let { server.commands.performPrefixedCommand(it, command) } }
     }
 
     private fun debugLines(): List<String> {

@@ -116,9 +116,10 @@ always get the CPU's bytes in their frame and the comparison follows a few frame
 | Intel Arc 140V, Mesa ANV (Vulkan) | Fedora 44 | No difference (dev validation and the check, both loaders) |
 | Mesa llvmpipe (OpenGL) | CI (Ubuntu) | No difference (gametests) |
 | Mesa lavapipe (Vulkan) | CI (Ubuntu) | No difference (gametests) |
+| Nvidia GeForce RTX 4070 Ti, driver 566.14 (OpenGL and Vulkan) | Windows 11 | No difference: in the desktop's benchmark rounds every run with vertex offload on still recorded it in its setup, so the check switched nothing off (OpenGL in both stages and Vulkan, with Sodium, Complementary Reimagined and Fresh Animations, `docs/benchmarks.md`, *Latest results*) |
 | Nvidia GeForce RTX 4070 Ti, driver not recorded | Not recorded | No difference: both runs with Mobium on in each scene of `/mobium benchmark` recorded `+parts-vertex`, so the check switched nothing off (vertex stage, vanilla cubes, no shader pack, [#32](https://github.com/btwonion/mobium/issues/32)) |
 | Nvidia GeForce RTX 4070 Laptop GPU, driver not recorded | Linux | No difference, as above ([#31](https://github.com/btwonion/mobium/issues/31)) |
-| AMD, Intel on Windows, others. Nvidia with Sodium or a shader pack. On Vulkan every GPU but the Arc 140V | | Not tested yet. F3 `mobium:modules` and the log tell |
+| AMD, Intel on Windows, others. On Vulkan every GPU but the Arc 140V and the RTX 4070 Ti | | Not tested yet. F3 `mobium:modules` and the log tell |
 
 ## Known differences and limits
 

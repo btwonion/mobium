@@ -14,10 +14,12 @@ sections of `docs/vanilla-notes.md`.
 - Vertex offload on Vulkan writes 0 differing vertices (self-check on both loaders, gametests on lavapipe in CI).
 - Vertex offload for items (dropped items, items in hands, frames and displays) is on `master`, not released yet
   (`docs/benchmarks.md`, *Dropped items*, *Latest results*).
-- The `26.4-fabric` target builds against `26.4-snapshot-10` with Fabric API `0.166.3+26.4`. Gametests and self-check
-  pass there on OpenGL and Vulkan (`docs/vanilla-notes.md` §28).
-- Next: step 6, `python3 benchmark/bench_full.py` on `master`: the round on Vulkan (setups A and C) and a round A–D
-  on OpenGL in one unattended run, with the release bar's benchmark numbers at the end.
+- The `26.4-fabric` target builds against `26.4-pre-2` with Fabric API `0.167.1+26.4`, Fabric API's pre-1 build.
+  Gametests and self-check pass there on OpenGL and Vulkan. NeoForge has no 26.4 build yet (`docs/vanilla-notes.md`
+  §28).
+- Step 6's rounds ran on a desktop (Ryzen 7 7800X3D, RTX 4070 Ti, Windows 11) with `master`'s rendering: every
+  `/mobium compare` on Vulkan (A, C) and OpenGL (A–D) holds the release bar, at most 1.012× (`docs/benchmarks.md`,
+  *Latest results*). Next: the release checklist (`docs/releasing.md`).
 - The config format is 1 on `master`: settings files of released versions do not decode and reset to the defaults
   once.
 
@@ -28,14 +30,15 @@ sections of `docs/vanilla-notes.md`.
 **Goal:** both modules on Minecraft's Vulkan backend, with the same guarantee as on OpenGL: the same pixels and, for
 vertex offload, the same vertex bytes as the game's own path.
 
-1. **26.4.** The `26.4-fabric` target follows the snapshots. Check every hook again with each new one (§20, §28).
+1. **26.4.** The `26.4-fabric` target follows the pre-releases and release candidates. Check every hook again with each
+   new one (§20, §28). A `26.4-neoforge` target follows once NeoForge publishes a 26.4 build (§28).
 2. **Tooling.** Done (§21).
 3. **The static cache on Vulkan.** Done (§22).
 4. **Vertex offload's dispatch on Vulkan.** Done (§23).
 5. **Checks on Vulkan.** Done: self-check `--mode offload` on both loaders, the gametests on lavapipe in CI, vertex
    offload allowed on Vulkan by `ModuleRules`.
 6. **Measure and document.**
-   - [ ] Benchmark rounds in the Prism instances on Vulkan for setups A and C and on OpenGL for A–D
+   - [x] Benchmark rounds in the Prism instances on Vulkan for setups A and C and on OpenGL for A–D
          (`bench_full.py` runs both). B and D need Iris and stay on OpenGL.
    - [x] `docs/compat.md`, README, `changelog.md`.
 
