@@ -8,7 +8,7 @@ import java.util.Locale
 
 /**
  * Vertex offload's check on the player's GPU. `expand.comp` is written to give exactly the CPU's bytes, but the dev
- * validation runs on a few GPUs only (`docs/compat.md`); another driver may round or fuse operations differently. So
+ * validation runs on a few GPUs only (`docs/compat.md`). Another driver may round or fuse operations differently. So
  * for each path through the shader ([path]: the part's flags, the cube layout, the stage, the arithmetic) the first
  * [PER_PATH] parts, at most [PER_FRAME] per frame, are also compiled on the CPU and compared after the expand pass
  * ([OffloadValidation], which waits for the GPU once per staged buffer in those frames). On a difference the compared
@@ -43,7 +43,7 @@ object OffloadCheck {
 
     /**
      * The path of a part or an item run with [flags] (`OffloadBatch` part flags, 9 bits), cubes in Sodium's layout or
-     * not, expanded in [stage] with [arithmetic] (`ExpandPass.ARITHMETIC_*`); -1 (never sampled) before the first
+     * not, expanded in [stage] with [arithmetic] (`ExpandPass.ARITHMETIC_*`). -1 (never sampled) before the first
      * expand pass has picked a stage.
      */
     fun path(flags: Int, sodiumLayout: Boolean, stage: Int, arithmetic: Int): Int {
@@ -52,7 +52,7 @@ object OffloadCheck {
             (arithmetic shl ARITHMETIC_SHIFT)
     }
 
-    /** Whether to compare the next part of [path] with the CPU; per part, allocates nothing. */
+    /** Whether to compare the next part of [path] with the CPU. Per part, allocates nothing. */
     fun sample(path: Int): Boolean = sampler.take(path)
 
     fun endFrame() = sampler.endFrame()
@@ -69,9 +69,9 @@ object OffloadCheck {
     fun failed(vertices: Long, parts: Int, stage: String) {
         failures++
         val capabilities = Capabilities.current
-        val detail = "differing: $vertices vertices, $parts parts; $stage"
+        val detail = "differing: $vertices vertices, $parts parts, $stage"
         Mobium.LOGGER.error(
-            "Mobium vertex_offload: the GPU's vertices differ from the CPU's on {} ({}, {}): {}; first differences: {}",
+            "Mobium vertex_offload: the GPU's vertices differ from the CPU's on {} ({}, {}): {}. First differences: {}",
             capabilities?.deviceName, capabilities?.vendor, capabilities?.driverInfo, detail, OffloadValidation.reports
         )
         val error = IllegalStateException("the GPU's vertices differ from the CPU's ($detail)")

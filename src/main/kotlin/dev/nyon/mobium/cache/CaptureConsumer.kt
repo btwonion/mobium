@@ -26,7 +26,7 @@ object CaptureConsumer {
     private val storage = HashMap<RenderType, ByteBufferBuilder>()
     private val builders = LinkedHashMap<RenderType, BufferBuilder>()
 
-    /** The format each builder writes in; 26.4's `MeshData` no longer names it. */
+    /** The format each builder writes in. 26.4's `MeshData` no longer names it. */
     private val formats = HashMap<RenderType, VertexFormat>()
 
     @JvmStatic
@@ -105,7 +105,6 @@ class CapturedMesh(
     val bytes: Int
         get() = vertices.remaining()
 
-    /** True when [SectionBucket] can draw this mesh: quads with three float positions at offset 0. */
     val drawable: Boolean
         get() {
             if (topology != PrimitiveTopology.QUADS || vertexCount % 4 != 0) return false

@@ -6,7 +6,7 @@ package dev.nyon.mobium.bench
  * - **[frame]**: the frame time with the module over without it. The release bar (docs/releasing.md) allows at most
  *   [FRAME_TOLERANCE].
  * - [cpu]: the entity CPU work of the frame, `prepare` + `shadow_prepare` (posing, tessellation and upload of the
- *   level's and Iris's shadow pass's prepare stages), without the module over with it; what vertex offload takes away.
+ *   level's and Iris's shadow pass's prepare stages), without the module over with it. What vertex offload takes away.
  *   NaN when the run with the module has no such work.
  *
  * Pure, so the arithmetic is unit-tested.

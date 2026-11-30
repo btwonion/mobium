@@ -40,7 +40,7 @@ class CachedRenderType(@JvmField val renderType: RenderType) {
  * The buffer holds **camera-relative** positions, exactly what vanilla writes: vanilla's entity and text shaders take
  * the fog distance from the raw `Position` attribute (`fog_spherical_distance(Position)` in `entity.vsh` and
  * `text.vsh`), so a section offset in the model-view matrix would draw cached objects with the fog of a closer
- * object. The CPU keeps each member's local vertices; [upload] adds `origin - camera` (as a float, like vanilla's
+ * object. The CPU keeps each member's local vertices. [upload] adds `origin - camera` (as a float, like vanilla's
  * `PoseStack.translate`) to every position and writes the result when the bucket is drawn after the camera moved or a
  * member changed. With a still camera nothing is written. Each frame only the members vanilla would have drawn (marked
  * with [BucketMember.visibleFrame]) are drawn, in contiguous runs, with the level's own model-view matrix.
@@ -92,13 +92,12 @@ class SectionBucket(@JvmField val sectionKey: Long, @JvmField val type: CachedRe
         layoutDirty = true
     }
 
-    /** True when [upload] has to run before this bucket can be drawn from the camera at x, y, z. */
     fun needsUpload(cameraX: Double, cameraY: Double, cameraZ: Double): Boolean =
         layoutDirty || buffer == null || cameraX != baseX || cameraY != baseY || cameraZ != baseZ
 
     /**
      * Writes all members, moved to camera-relative space, into the GPU buffer. [scratch] must hold at least
-     * [byteCount] bytes; it is overwritten.
+     * [byteCount] bytes. It is overwritten.
      */
     fun upload(cameraX: Double, cameraY: Double, cameraZ: Double, scratch: ByteBuffer) {
         if (layoutDirty) {

@@ -30,7 +30,7 @@ class StartupGameTest : FabricClientGameTest {
     }
 
     private companion object {
-        // The title screen fades its widgets in over the first second; wait so the screenshot shows the final state.
+        // The title screen fades its widgets in over the first second. Wait so the screenshot shows the final state.
         const val TITLE_FADE_IN_TICKS = 40
     }
 }

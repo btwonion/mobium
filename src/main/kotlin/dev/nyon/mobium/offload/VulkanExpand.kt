@@ -30,8 +30,8 @@ import org.lwjgl.vulkan.VkWriteDescriptorSet
  * end makes the vertices visible to everything after it.
  *
  * Memory: per frame in flight ([SLOTS]) a persistently mapped upload buffer, into which the frame's records and new
- * mesh quads are copied with `memCopy` (no `ByteBuffer` or buffer slice per upload; LWJGL's struct wrappers for the
- * commands are the only objects per dispatch), and a descriptor pool; a slot is reused once its fence says the GPU
+ * mesh quads are copied with `memCopy` (no `ByteBuffer` or buffer slice per upload: LWJGL's struct wrappers for the
+ * commands are the only objects per dispatch), and a descriptor pool. A slot is reused once its fence says the GPU
  * is done with it. The meshes live in a device-local buffer that grows by doubling. Buffers that are replaced go away
  * once the GPU is done with them ([retire]). Render thread only.
  */
@@ -174,7 +174,7 @@ object VulkanExpand {
     /**
      * A read-back of [span] bytes of a vertex buffer at [start], for [OffloadValidation]: the bytes as the expand pass
      * left them and, when [repairs] is above 0, the same span again after the CPU's bytes were written over the
-     * compared parts. Valid to read once [fence] has signalled; then [release] it.
+     * compared parts. Valid to read once [fence] has signalled. Then [release] it.
      */
     class Readback(val buffer: VkCompute.Buffer, val span: Long, val fence: GpuFence) {
         /** Address of the first (before the repairs) or second copy. */
@@ -184,7 +184,7 @@ object VulkanExpand {
     }
 
     /**
-     * Copies [span] bytes of [vertexBuffer] from [start] into a new read-back; with [repairs] > 0 then writes the bytes
+     * Copies [span] bytes of [vertexBuffer] from [start] into a new read-back. With [repairs] > 0 then writes the bytes
      * at [addresses] ([sizes] bytes each) to [offsets] of the vertex buffer and copies the span again. Recorded after
      * the expand pass, before vanilla's draws, so that the repaired parts are drawn with the CPU's bytes this frame.
      */
@@ -239,10 +239,9 @@ object VulkanExpand {
         return Readback(target, span, encoder.createFence())
     }
 
-    /** Frees [readback]'s buffer once the GPU is done with it. */
     fun release(readback: Readback) = retire(readback.buffer, readback.fence)
 
-    /** Called once per frame: the next dispatches use the next slot; replaced buffers the GPU is done with go away. */
+    /** Called once per frame: the next dispatches use the next slot. Replaced buffers the GPU is done with go away. */
     fun endFrame() {
         frame++
         if (retired.isEmpty()) return
@@ -257,7 +256,7 @@ object VulkanExpand {
         }
     }
 
-    /** Releases everything once the device is idle; called before the renderer shuts down. */
+    /** Releases everything once the device is idle. Called before the renderer shuts down. */
     @JvmStatic
     fun close() {
         val device = device ?: return
@@ -310,7 +309,7 @@ object VulkanExpand {
         if (slotFences[slot] == null) slotFences[slot] = encoder.createFence()
     }
 
-    /** [bytes] in the slot's upload buffer, at an offset storage buffers may start at; grows the buffer if needed. */
+    /** [bytes] in the slot's upload buffer, at an offset storage buffers may start at. Grows the buffer if needed. */
     private fun reserve(encoder: VulkanCommandEncoder, vma: Long, bytes: Long): Long {
         val offset = (uploadUsed[slot] + alignment - 1) / alignment * alignment
         val buffer = upload[slot]
@@ -318,7 +317,7 @@ object VulkanExpand {
             uploadUsed[slot] = offset + bytes
             return offset
         }
-        // Data of this frame already in the old buffer stays there; commands recorded before still read it.
+        // Data of this frame already in the old buffer stays there. Commands recorded before still read it.
         var size = maxOf(INITIAL_UPLOAD_BYTES, buffer?.size ?: 0L)
         while (size < bytes) size *= 2
         if (buffer != null) retire(buffer, encoder.createFence())
@@ -327,7 +326,7 @@ object VulkanExpand {
         return 0L
     }
 
-    /** The mesh buffer, at least [bytes] large; a grown one gets the uploaded quads copied over in [commands]. */
+    /** The mesh buffer, at least [bytes] large. A grown one gets the uploaded quads copied over in [commands]. */
     private fun meshBuffer(commands: VkCommandBuffer, encoder: VulkanCommandEncoder, vma: Long, bytes: Long, stack: MemoryStack): VkCompute.Buffer {
         val current = mesh
         if (current != null && current.size >= bytes) return current
@@ -354,7 +353,7 @@ object VulkanExpand {
     /**
      * Compiles the shader for [arithmetic] with the float modes the device supports and creates its pipeline, once.
      * The double variant sets each mode for 32 and 64 bit together. The integer variant has no 64-bit floats and sets
-     * the modes for 32 bit; the rounding mode for 64 bit as well where the device wants all widths alike
+     * the modes for 32 bit. The rounding mode for 64 bit as well where the device wants all widths alike
      * (`roundingModeIndependence` NONE), and not at all where it then lacks it for 64 bit.
      */
     private fun createPipeline(device: VulkanDevice, arithmetic: Int): VkCompute.Pipeline {

@@ -12,7 +12,7 @@
 (preferredGraphicsBackend, as a player chooses it in the video settings) and puts the old value back afterwards. On
 Vulkan only setups A and C run: B and D need Iris, which draws no shader pack there (PLAN.md, Decisions). Vulkan has
 no vertex-stage expand pass, so its plans leave out /mobium stages. A game that
-fails to start on the chosen API carries on with the other one without saying so; the script reads the backend of
+fails to start on the chosen API carries on with the other one without saying so. The script reads the backend of
 every run from summary.csv and names the runs on the wrong one, which then have to run again, as does a setup with a
 command that did not start a run. A Vulkan round's folder ends in -vulkan.
 
@@ -23,13 +23,13 @@ whose name contains --display at 1920×1080, repeats the move until the window i
 measuring when it never gets there (such a setup has to run again). Before anything starts it checks mains power, an
 external monitor, that every instance has the bench kit's Mobium jar (python3 benchmark/prism_instances.py installs
 it) and that none of them is running. Afterwards it copies this round's files into <yyyy-mm-dd>-<machine>/<setup>/ of
-the data repository btwonion/mobium-benchmarks (per-run CSVs gzipped, summary.csv with this round's rows; -<build> is
+the data repository btwonion/mobium-benchmarks (per-run CSVs gzipped, summary.csv with this round's rows, -<build>
 appended when that folder holds an earlier round of the day), prints the medians, and commits and pushes the round.
 Runs during which the game capped its own frame rate (the window lost focus or was minimized: 10 FPS) are named after
-each setup, at the end and in the commit message; such a setup has to run again. Each focus change Mobium noted is
+each setup, at the end and in the commit message. Such a setup has to run again. Each focus change Mobium noted is
 printed with the keyboard or mouse input around it (GNOME's idle monitor, polled every 5 s): without input a program
 took the focus, with input someone at the computer. The data repository's checkout sits next to Mobium's
-(../mobium-benchmarks, or --data); it is cloned or pulled before the round starts. Nobody may use the computer while it
+(../mobium-benchmarks, or --data). It is cloned or pulled before the round starts. Nobody may use the computer while it
 runs.
 """
 
@@ -54,7 +54,7 @@ PRISM = ["flatpak", "run", "org.prismlauncher.PrismLauncher"]
 IDLE_TIME = ["gdbus", "call", "--session", "--dest", "org.gnome.Mutter.IdleMonitor", "--object-path",
              "/org/gnome/Mutter/IdleMonitor/Core", "--method", "org.gnome.Mutter.IdleMonitor.GetIdletime"]
 
-# Per API and setup: the client commands of the round, in order (docs/benchmarks.md "Tools"); the compare commands give
+# Per API and setup: the client commands of the round, in order (docs/benchmarks.md "Tools"). The compare commands give
 # the release bar's numbers (docs/releasing.md). On Vulkan /mobium stages is refused (no vertex-stage expand pass). B
 # and D need Iris, which draws no shader pack on Vulkan (PLAN.md, Decisions).
 PLANS = {
@@ -89,7 +89,7 @@ MINUTES = {"mobium suite": 26, "mobium compare vertex_offload": 8, "mobium stage
            "mobium stages 5 1 display_build": 2, "mobium suite 5 1 control": 2, "mobium compare vertex_offload 5 1": 2,
            "mobium compare static_cache 5 1 control": 2}
 START_MINUTES = 5
-# The medians files the plans write, by prefix; gatea, gateb and gatec are the older names in earlier rounds' data.
+# The medians files the plans write, by prefix. gatea, gateb and gatec are the older names in earlier rounds' data.
 PLAN_FILES = ("suite", "compare", "cachecost", "stages", "gatea", "gateb", "gatec")
 REFUSED = "did not start a run"
 NOT_MOVED = "did not reach the monitor"  # BenchAutorun.NOT_MOVED
@@ -142,7 +142,7 @@ def running_games(game: Path) -> list[int]:
 
 
 def idle_seconds() -> float | None:
-    """Seconds since the last keyboard, mouse or touchpad input (GNOME's idle monitor); None elsewhere."""
+    """Seconds since the last keyboard, mouse or touchpad input (GNOME's idle monitor). None elsewhere."""
     try:
         result = subprocess.run(IDLE_TIME, capture_output=True, text=True, timeout=5)
     except (OSError, subprocess.TimeoutExpired):
@@ -196,7 +196,7 @@ def focus_report(done: Path, watch: InputWatch) -> list[str]:
 
 
 def option_value(options: Path, key: str) -> str | None:
-    """A key's value in options.txt; None when it is missing."""
+    """A key's value in options.txt. None when it is missing."""
     for line in options.read_text().splitlines() if options.exists() else []:
         if line.startswith(key + ":"):
             return line.split(":", 1)[1]
@@ -204,7 +204,7 @@ def option_value(options: Path, key: str) -> str | None:
 
 
 def choose_api(game: Path, api: str) -> str | None:
-    """Sets the graphics API in the instance's options.txt; returns the old value."""
+    """Sets the graphics API in the instance's options.txt. Returns the old value."""
     options = game / "options.txt"
     previous = option_value(options, API_OPTION)
     # After a start that did not end cleanly the game turns vulkan into default (docs/vanilla-notes.md §21).
@@ -229,7 +229,7 @@ def launch(folder: str) -> None:
 
 
 def run_setup(letter: str, plan: list[str], game: Path, folder: str, display: str) -> bool:
-    """Runs one setup's plan; true when Mobium reported it done."""
+    """Runs one setup's plan. True when Mobium reported it done."""
     bench = game / "mobium-bench"
     bench.mkdir(exist_ok=True)
     done = bench / "autorun-done"
@@ -237,7 +237,7 @@ def run_setup(letter: str, plan: list[str], game: Path, folder: str, display: st
     request = [f"world={WORLD}", f"display={display}", *[f"command={command}" for command in plan]]
     (bench / "autorun").write_text("\n".join(request) + "\n")
     minutes = START_MINUTES + sum(MINUTES.get(command, 10) for command in plan)
-    print(f"{letter}: starting {folder} ({', '.join(plan)}; about {minutes - START_MINUTES} min)", flush=True)
+    print(f"{letter}: starting {folder} ({', '.join(plan)}, about {minutes - START_MINUTES} min)", flush=True)
     launch(folder)
     deadline = time.time() + minutes * 1.5 * 60
     started = False
@@ -251,16 +251,16 @@ def run_setup(letter: str, plan: list[str], game: Path, folder: str, display: st
         if done.exists() and not running:
             break
         if started and not running and not done.exists():
-            print(f"{letter}: the game closed without finishing; see {game / 'logs/latest.log'}", flush=True)
+            print(f"{letter}: the game closed without finishing. See {game / 'logs/latest.log'}", flush=True)
             (bench / "autorun").unlink(missing_ok=True)
             return False
     else:
-        print(f"{letter}: no result after {minutes * 1.5:.0f} min; stopping the round", flush=True)
+        print(f"{letter}: no result after {minutes * 1.5:.0f} min. Stopping the round", flush=True)
         return False
     for line in done.read_text().splitlines():
         print(f"  {line}")
     if focus := focus_report(done, watch):
-        # Without input a program took the focus (a window or dialog that opened); with input, someone at the computer.
+        # Without input a program took the focus (a window or dialog that opened), with input someone at the computer.
         print(f"  {letter}: the window's focus changed (keyboard and mouse input from GNOME's idle monitor):")
         for line in focus:
             print(f"    {line}")
@@ -268,7 +268,7 @@ def run_setup(letter: str, plan: list[str], game: Path, folder: str, display: st
 
 
 def collect(letter: str, game: Path, since: datetime, target: Path) -> list[Path]:
-    """Copies the files this round wrote into target/<letter>/; returns the plan files (suite, compare, stages)."""
+    """Copies the files this round wrote into target/<letter>/. Returns the plan files (suite, compare, stages)."""
     bench = game / "mobium-bench"
     out = target / letter
     out.mkdir(parents=True, exist_ok=True)
@@ -294,13 +294,13 @@ def collect(letter: str, game: Path, since: datetime, target: Path) -> list[Path
 
 
 def refused_commands(done: Path) -> list[str]:
-    """The commands Mobium's autorun noted as not starting a run (refused; the reason is in chat and the log)."""
+    """The commands Mobium's autorun noted as not starting a run (refused, with the reason in chat and the log)."""
     return [line[20:] for line in done.read_text().splitlines() if line.endswith(f"{REFUSED} (see chat in the log)")] \
         if done.exists() else []
 
 
 def not_moved(done: Path) -> str | None:
-    """Mobium's note that the window never reached the benchmark monitor; the autorun then stopped before measuring."""
+    """Mobium's note that the window never reached the benchmark monitor. The autorun then stopped before measuring."""
     lines = [line[20:] for line in done.read_text().splitlines() if NOT_MOVED in line] if done.exists() else []
     return lines[0] if lines else None
 
@@ -323,7 +323,7 @@ def default_data() -> Path:
 
 
 def update_data(data: Path) -> str | None:
-    """Clones the data repository into [data] or pulls it; returns the problem, if any."""
+    """Clones the data repository into [data] or pulls it. Returns the problem, if any."""
     if data.is_dir():
         command, cwd = ["git", "pull", "-q", "--ff-only"], data
     else:
@@ -335,12 +335,12 @@ def update_data(data: Path) -> str | None:
 
 
 def publish(data: Path, target: Path, message: str) -> None:
-    """Commits the round's folder in the data repository and pushes it; on failure says how to finish by hand."""
+    """Commits the round's folder in the data repository and pushes it. On failure says how to finish by hand."""
     folder = str(target.relative_to(data))
     for command in (["git", "add", "--", folder], ["git", "commit", "-q", "-m", message, "--", folder],
                     ["git", "push", "-q"]):
         if subprocess.run(command, cwd=data).returncode != 0:
-            print(f"'{' '.join(command)}' failed; the files are in {target}. Finish by hand:\n"
+            print(f"'{' '.join(command)}' failed. The files are in {target}. Finish by hand:\n"
                   f"  cd {data} && git add {folder} && git commit -m '{message}' && git push", flush=True)
             return
     print(f"Pushed {folder} to {DATA_URL.removesuffix('.git')}", flush=True)
@@ -362,7 +362,7 @@ def print_medians(plan: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("setups", nargs="*",
-                        help=f"setup letters (default: {' '.join(PLANS['opengl'])}; "
+                        help=f"setup letters (default: {' '.join(PLANS['opengl'])}, "
                              f"on Vulkan {' '.join(PLANS['vulkan'])})")
     parser.add_argument("--api", choices=APIS, default="opengl", help="graphics API of the round (default: opengl)")
     parser.add_argument("--display", default="AOC", help="part of the benchmark monitor's name (default: AOC)")
@@ -374,7 +374,7 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="only the checks and the plans")
     parser.add_argument("--quick", action="store_true",
                         help="smoke test: short runs of the plan's commands per setup, results in "
-                             "versions/26.3-fabric/build/; throttled runs do not fail it")
+                             "versions/26.3-fabric/build/. Throttled runs do not fail it")
     args = parser.parse_args()
 
     vulkan = args.api == "vulkan"
@@ -382,9 +382,9 @@ def main() -> None:
     letters = [setup.upper() for setup in args.setups] or list(plans)
     unknown = [letter for letter in letters if letter not in PLANS["opengl"]]
     if unknown:
-        parser.error(f"unknown setups {unknown}; use {' '.join(PLANS['opengl'])}")
+        parser.error(f"unknown setups {unknown}. Use {' '.join(PLANS['opengl'])}")
     if vulkan and (iris := [letter for letter in letters if letter not in plans]):
-        parser.error(f"setups {' '.join(iris)} need Iris, which draws no shader pack on Vulkan; use {' '.join(plans)}")
+        parser.error(f"setups {' '.join(iris)} need Iris, which draws no shader pack on Vulkan. Use {' '.join(plans)}")
     if args.quick:
         plans = {letter: QUICK_PLANS[args.api] for letter in plans}
     instances = (args.prism or prism_instances.default_prism_dir()) / "instances"
@@ -393,7 +393,7 @@ def main() -> None:
 
     problems = []
     if not on_mains():
-        problems.append("the laptop is on battery; plug in the power supply")
+        problems.append("the laptop is on battery. Plug in the power supply")
     if not external_monitor():
         problems.append("no external monitor is connected")
     games = {}
@@ -409,11 +409,11 @@ def main() -> None:
         if not (game / "saves" / WORLD).is_dir():
             problems.append(f"{letter} has no world '{WORLD}'")
         if running_games(game):
-            problems.append(f"{letter} is running; close it first")
+            problems.append(f"{letter} is running. Close it first")
     data = args.data or default_data()
     if not args.quick:
         if args.dry_run and not data.is_dir():
-            print(f"{data} is missing; the round clones {DATA_URL} there")
+            print(f"{data} is missing. The round clones {DATA_URL} there")
         elif problem := update_data(data):
             problems.append(problem)
     results = (ROOT / "versions/26.3-fabric/build/bench-round-quick") if args.quick else data
@@ -422,11 +422,11 @@ def main() -> None:
         # An earlier round of the day: its summary.csv files would be overwritten.
         target = target.with_name(f"{target.name}-{kit}")
         if target.exists():
-            problems.append(f"{target} exists already; move it or pass another --machine")
+            problems.append(f"{target} exists already. Move it or pass another --machine")
     total = sum(START_MINUTES + sum(MINUTES.get(command, 10) for command in plans[letter]) for letter in letters)
     on = "Vulkan" if vulkan else "OpenGL"
-    print(f"Round {' '.join(letters)} with Mobium {kit} on {on}, about {total // 60} h {total % 60} min; "
-          f"monitor '{args.display}'; results in {target}")
+    print(f"Round {' '.join(letters)} with Mobium {kit} on {on}, about {total // 60} h {total % 60} min, "
+          f"monitor '{args.display}'. Results in {target}")
     for letter in letters:
         print(f"  {letter} ({games[letter][0]}): {', '.join(plans[letter])}")
     if problems:
@@ -459,7 +459,7 @@ def main() -> None:
                 print(f"    {run}")
         if runs := wrong_backend_runs(summary, args.api):
             wrong_api[letter] = runs
-            print(f"  {letter}: {len(runs)} runs not on {on} (the game started on the other API; see "
+            print(f"  {letter}: {len(runs)} runs not on {on} (the game started on the other API, see "
                   f"{game / 'logs/latest.log'}, 'Using graphics backend'):")
             for run in runs:
                 print(f"    {run}")
@@ -475,8 +475,8 @@ def main() -> None:
             break
         finished.append(letter)
         time.sleep(30)
-    print(f"Finished {' '.join(finished) or 'nothing'}; results in {target}")
-    # A smoke test asks whether the commands run on this API; a throttled run answers that as well.
+    print(f"Finished {' '.join(finished) or 'nothing'}. Results in {target}")
+    # A smoke test asks whether the commands run on this API. A throttled run answers that as well.
     again = sorted(set(wrong_api) | set(refused) | set(misplaced) | (set() if args.quick else set(throttled)))
     if again:
         print(f"Run {' '.join(again)} again: their throttled runs, runs on the other API, commands that did not "
@@ -490,7 +490,7 @@ def main() -> None:
         notes += [f"commands not started in {' '.join(refused)}"] if refused else []
         notes += [f"window not on the monitor in {' '.join(misplaced)}"] if misplaced else []
         publish(data, target, f"{target.name}: {' '.join(letters)} on {on} with build {kit}"
-                + (f" ({'; '.join(notes)})" if notes else ""))
+                + (f" ({', '.join(notes)})" if notes else ""))
     sys.exit(0 if len(finished) == len(letters) and not again else 1)
 
 

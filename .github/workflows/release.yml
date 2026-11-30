@@ -22,7 +22,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
       # `build` runs the Fabric client gametests, which need the same display as in build-commit.yml: xvfb with Mesa's
-      # software OpenGL, and SDL on Mesa's EGL (Xvfb's GLX has no sRGB-capable visual; see the comment there).
+      # software OpenGL, and SDL on Mesa's EGL (Xvfb's GLX has no sRGB-capable visual, see the comment there).
       - name: Install xvfb and Mesa
         run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libegl1 libegl-mesa0
       - name: Build with Gradle

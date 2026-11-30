@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component
  * `/mobium compare <module> [seconds] [runs] [scene]`, `/mobium cachecost [seconds] [runs]`,
  * `/mobium stages [seconds] [runs] [scene]`, `/mobium benchmark` (see [BenchSuite]) and `/mobium stop`. The tree is
  * built for any command source type, so the same code registers with Fabric's client command API and NeoForge's
- * `RegisterClientCommandsEvent`. The scene is only a label; build it first with the benchmark datapack.
+ * `RegisterClientCommandsEvent`. The scene is only a label. Build it first with the benchmark datapack.
  */
 object BenchCommand {
     const val MIN_SECONDS = 5
@@ -168,7 +168,7 @@ object BenchCommand {
             )
     }
 
-    /** A `scene` argument with the benchmark scenes as suggestions; the plan checks it against [BenchSuite.SCENES]. */
+    /** A `scene` argument with the benchmark scenes as suggestions. The plan checks it against [BenchSuite.SCENES]. */
     private fun <S> sceneArgument(command: Command<S>): RequiredArgumentBuilder<S, String> =
         RequiredArgumentBuilder.argument<S, String>("scene", StringArgumentType.word())
             .suggests { _, builder ->
@@ -184,27 +184,42 @@ object BenchCommand {
     private fun <S> scene(context: CommandContext<S>) = StringArgumentType.getString(context, "scene")
 
     private fun suite(seconds: Int, runs: Int, scenes: List<String>): Int {
-        BenchSuite.startSuite(seconds, runs, scenes)?.let { chat(it); return 0 }
+        BenchSuite.startSuite(seconds, runs, scenes)?.let {
+            chat(it)
+            return 0
+        }
         return 1
     }
 
     private fun compare(module: Module, seconds: Int, runs: Int, scene: String): Int {
-        BenchSuite.startCompare(module, seconds, runs, scene)?.let { chat(it); return 0 }
+        BenchSuite.startCompare(module, seconds, runs, scene)?.let {
+            chat(it)
+            return 0
+        }
         return 1
     }
 
     private fun cacheCost(seconds: Int, runs: Int): Int {
-        BenchSuite.startCacheCost(seconds, runs)?.let { chat(it); return 0 }
+        BenchSuite.startCacheCost(seconds, runs)?.let {
+            chat(it)
+            return 0
+        }
         return 1
     }
 
     private fun stages(seconds: Int, runs: Int, scene: String): Int {
-        BenchSuite.startStages(seconds, runs, scene)?.let { chat(it); return 0 }
+        BenchSuite.startStages(seconds, runs, scene)?.let {
+            chat(it)
+            return 0
+        }
         return 1
     }
 
     private fun benchmark(seconds: Int): Int {
-        BenchSuite.startBenchmark(seconds)?.let { chat(it); return 0 }
+        BenchSuite.startBenchmark(seconds)?.let {
+            chat(it)
+            return 0
+        }
         return 1
     }
 

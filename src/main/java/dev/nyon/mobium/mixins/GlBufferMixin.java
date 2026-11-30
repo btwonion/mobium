@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Shadow;
 
 /**
  * Vertex offload: an OpenGL buffer's GL name for the expand pass. 26.4 makes {@code GlBuffer} package-private while its
- * {@code handle()} stays public, so the class is named by string. Read-only; no behaviour change.
+ * {@code handle()} stays public, so the class is named by string. Read-only. No behaviour change.
  */
 @Mixin(targets = "com.mojang.renderpearl.backend.opengl.GlBuffer")
 public abstract class GlBufferMixin implements GlBufferHandle {

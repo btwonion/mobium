@@ -16,7 +16,7 @@ import org.lwjgl.opengl.GL43C
  */
 object GlCompute {
     /**
-     * Compiles and links a program of one shader of type [stage] (`GL_COMPUTE_SHADER` or `GL_VERTEX_SHADER`); throws
+     * Compiles and links a program of one shader of type [stage] (`GL_COMPUTE_SHADER` or `GL_VERTEX_SHADER`). Throws
      * with the driver's log if that fails.
      */
     fun createProgram(name: String, source: String, stage: Int = GL43C.GL_COMPUTE_SHADER): Int {

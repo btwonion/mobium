@@ -17,7 +17,7 @@ import org.lwjgl.opengl.GL42C
 import org.lwjgl.opengl.GL43C
 
 /**
- * The GPU half of vertex offload (OpenGL 4.3; on Vulkan [VulkanExpand]): uploads new meshes and one staged buffer's
+ * The GPU half of vertex offload (OpenGL 4.3, on Vulkan [VulkanExpand]): uploads new meshes and one staged buffer's
  * records, then runs `expand.comp` once per quad, writing the reserved vertices into the vertex buffer vanilla just
  * uploaded, followed by a vertex-attribute barrier so that vanilla's draws read them. Runs between `upload()` and the
  * first draw (docs/vanilla-notes.md §16). Render thread only.
@@ -25,7 +25,7 @@ import org.lwjgl.opengl.GL43C
  * The shader runs as a compute dispatch ([STAGE_COMPUTE]) or, compiled as a vertex shader, as a point draw with
  * rasterisation off ([STAGE_VERTEX]), which keeps it in the graphics pipeline: Mesa's iris records a dispatch in a
  * batch of its own and flushes both batches around it, a fixed GPU cost per frame however few parts there are
- * (docs/vanilla-notes.md §16, docs/benchmarks.md *Vertex offload's fixed cost*). Both write the same bytes; [stage]
+ * (docs/vanilla-notes.md §16, docs/benchmarks.md *Vertex offload's fixed cost*). Both write the same bytes. [stage]
  * picks one per pass.
  *
  * The shader's square roots and divisions exist twice as well ([arithmetic]): corrected with 64-bit floats
@@ -50,7 +50,7 @@ object ExpandPass {
         private set
 
     /**
-     * Shaders have 64-bit floats on this GPU (`Capabilities.shaderDoubles`), so both arithmetics can run; false with
+     * Shaders have 64-bit floats on this GPU (`Capabilities.shaderDoubles`), so both arithmetics can run. False with
      * `-Dmobium.offload.arithmetic=integer`, which runs the session as on a GPU without them.
      */
     var doubles = false
@@ -107,7 +107,7 @@ object ExpandPass {
             !doubles -> "integer arithmetic (no 64-bit floats in shaders)"
             else -> "double arithmetic"
         }
-        return "$stage; $arithmetic"
+        return "$stage, $arithmetic"
     }
 
     /** The stage of the last pass, or -1 before the first ([OffloadCheck] samples parts per stage). */
@@ -138,9 +138,9 @@ object ExpandPass {
         get() = glBytesAllocated + VulkanExpand.bytesAllocated
 
     /**
-     * Reads what the GPU can do, `-Dmobium.offload.stage` (`compute` or `vertex`, for comparisons and bug reports;
-     * `vertex` only where the GPU has it) and `-Dmobium.offload.arithmetic=integer` (as on a GPU without 64-bit floats;
-     * on Vulkan `VulkanSupport` then leaves `shaderFloat64` off); called once the GPU is known.
+     * Reads what the GPU can do, `-Dmobium.offload.stage` (`compute` or `vertex`, for comparisons and bug reports,
+     * `vertex` only where the GPU has it) and `-Dmobium.offload.arithmetic=integer` (as on a GPU without 64-bit floats:
+     * on Vulkan `VulkanSupport` then leaves `shaderFloat64` off). Called once the GPU is known.
      */
     fun configure(capabilities: Capabilities) {
         vertexStores = capabilities.glVertexStores
@@ -158,7 +158,7 @@ object ExpandPass {
     /** `-Dmobium.offload.arithmetic=integer`: the session runs as on a GPU without 64-bit floats in shaders. */
     val integerOnly: Boolean = System.getProperty(ARITHMETIC_PROPERTY) == "integer"
 
-    /** Expands [batch] into [vertexBuffer]; on Vulkan always as a compute dispatch. */
+    /** Expands [batch] into [vertexBuffer]. On Vulkan always as a compute dispatch. */
     fun dispatch(batch: OffloadBatch, vertexBuffer: GpuBuffer) {
         val arithmetic = arithmetic
         lastArithmetic = arithmetic

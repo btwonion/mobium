@@ -10,7 +10,7 @@ package dev.nyon.mobium.bench
  * - [noDraw]: the run without draw calls over `control`, without adding their CPU time back.
  * - [frame]: the whole `storage_room` frame over `control`.
  * - [drawingMs]: what drawing the cached objects costs per frame (CPU and GPU), the difference of the two runs.
- * - **[control]**: `control` with the cache over `control` without it; the release bar allows at most
+ * - **[control]**: `control` with the cache over `control` without it. The release bar allows at most
  *   [ModuleComparison.FRAME_TOLERANCE].
  *
  * Pure, so the arithmetic is unit-tested.

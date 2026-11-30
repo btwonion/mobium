@@ -20,7 +20,7 @@ data class Config(
  * The static cache: block entities and static entities drawn from GPU buffers until they change.
  *
  * @param memoryBudgetMb is the memory the cached vertex data may use (it is held once on the GPU and once in system
- * memory); the farthest objects are evicted first above it.
+ * memory). The farthest objects are evicted first above it.
  * @param types are the per-type switches (docs/architecture.md, `CachePolicy`).
  */
 @Serializable
@@ -39,11 +39,11 @@ data class CacheConfig(
 }
 
 /**
- * The static cache's per-type switches; a type that is off always takes the vanilla path.
+ * The static cache's per-type switches. A type that is off always takes the vanilla path.
  *
  * @param chests covers chests (also trapped, copper and ender chests) and shulker boxes.
  * @param signs covers signs and hanging signs, including their text.
- * @param skulls covers skulls and heads. (Beds have no block entity in 26.3; they are terrain.)
+ * @param skulls covers skulls and heads. (Beds have no block entity in 26.3: they are terrain.)
  * @param shelves covers shelves and the items on them.
  * @param itemFrames covers item frames and glow item frames.
  * @param displayEntities covers item and block display entities.
@@ -59,7 +59,7 @@ data class CacheTypes(
     var armorStands: Boolean = true,
     var displayEntities: Boolean = true
 ) {
-    /** Every switch with its key (`mobium.settings.type.<key>`), in display order; the settings screens use it. */
+    /** Every switch with its key (`mobium.settings.type.<key>`), in display order. The settings screens use it. */
     fun switches(): List<Pair<String, KMutableProperty0<Boolean>>> = listOf(
         "chests" to ::chests,
         "signs" to ::signs,
@@ -75,7 +75,7 @@ data class CacheTypes(
 /**
  * Vertex offload: animated models keep CPU posing, the GPU expands one record per part into vertices.
  *
- * @param enabled switches the module; it only runs where compute shaders exist.
+ * @param enabled switches the module. It only runs where compute shaders exist.
  * @param items lets the module expand items' baked quads too (dropped items, held items, items in frames).
  * @param excludedEntities are entity type ids (e.g. `minecraft:zombie`, or `minecraft:item` for dropped items) whose
  * models and items always take the vanilla path.

@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 /**
  * Static cache: reads what a block model state draws (item frames' frame, block displays), so that a cached
- * entity can be compared with the state vanilla extracts each frame ({@code BlockModelFingerprint}). Read-only; no
+ * entity can be compared with the state vanilla extracts each frame ({@code BlockModelFingerprint}). Read-only. No
  * behaviour change.
  */
 @Mixin(BlockModelRenderState.class)

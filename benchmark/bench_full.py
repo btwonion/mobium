@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Runs every benchmark the release bar needs, in one go, unattended (docs/benchmarks.md, docs/releasing.md).
 
-    python3 benchmark/bench_full.py             # about 6.5 hours; nobody may use the computer meanwhile
-    python3 benchmark/bench_full.py --dry-run   # the checks and the plans; builds and launches nothing
+    python3 benchmark/bench_full.py             # about 6.5 hours. Nobody may use the computer meanwhile
+    python3 benchmark/bench_full.py --dry-run   # the checks and the plans. Builds and launches nothing
 
 In order:
-  1. ./gradlew :26.3-fabric:benchKit, and :26.3-fabric:runBenchWorld when the benchmark world is missing;
-  2. python3 benchmark/prism_instances.py: the kit into the Prism instances "Mobium Bench A–D";
+  1. ./gradlew :26.3-fabric:benchKit, and :26.3-fabric:runBenchWorld when the benchmark world is missing.
+  2. python3 benchmark/prism_instances.py: the kit into the Prism instances "Mobium Bench A–D".
   3. the smoke test on Vulkan (bench_round.py --quick --api vulkan): a short run of each command of the Vulkan round,
-     in setups A and C;
-  4. the round on Vulkan, setups A and C (bench_round.py --api vulkan), skipped when the smoke test failed;
+     in setups A and C.
+  4. the round on Vulkan, setups A and C (bench_round.py --api vulkan), skipped when the smoke test failed.
   5. the round on OpenGL, setups A–D (bench_round.py).
 Each round pushes its data to btwonion/mobium-benchmarks when it ends. A failed step after the build does not stop the
-next; the summary at the end names each step's outcome and what has to run again, then the release bar's benchmark
+next. The summary at the end names each step's outcome and what has to run again, then the release bar's benchmark
 numbers from both rounds. Before building it checks mains power and the external monitor, which every round needs.
 """
 
@@ -114,7 +114,7 @@ def main() -> None:
 
     problems = []
     if not bench_round.on_mains():
-        problems.append("the laptop is on battery; plug in the power supply")
+        problems.append("the laptop is on battery. Plug in the power supply")
     if not bench_round.external_monitor():
         problems.append("no external monitor is connected")
     gradle = [str(ROOT / "gradlew"), "--console=plain", "-q", ":26.3-fabric:benchKit"]
@@ -143,9 +143,9 @@ def main() -> None:
 
     started = time.time()
     if step("Build the bench kit", gradle) != 0:
-        raise SystemExit("The build failed; nothing was measured.")
+        raise SystemExit("The build failed. Nothing was measured.")
     if step("Install the kit in the Prism instances", [sys.executable, str(BENCH / "prism_instances.py")]) != 0:
-        raise SystemExit("prism_instances.py stopped; nothing was measured.")
+        raise SystemExit("prism_instances.py stopped. Nothing was measured.")
 
     outcomes = []
     smoke = step("Smoke test on Vulkan", round_command(args, "--quick", "--api", "vulkan"))

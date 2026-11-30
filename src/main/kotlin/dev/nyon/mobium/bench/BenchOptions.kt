@@ -34,7 +34,7 @@ object BenchOptions {
         set(options, RENDER_DISTANCE, ENTITY_DISTANCE, FOV, Options.UNLIMITED_FRAMERATE_CUTOFF, false)
     }
 
-    /** Puts the player's values back; does nothing unless [apply] ran since the last restore. */
+    /** Puts the player's values back. Does nothing unless [apply] ran since the last restore. */
     fun restore(options: Options) {
         if (!saved) return
         saved = false

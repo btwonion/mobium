@@ -35,7 +35,6 @@ class FallbackGameTest : FabricClientGameTest {
     }
 
     private companion object {
-        // Long enough for the toast to slide in completely.
         const val TOAST_TICKS = 20
     }
 }

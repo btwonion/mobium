@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 /**
  * Static cache: finds the feature renderer other mods register for their own submit types (Fabric's
  * renderer API: extended block model submits, rendered by Sodium or Indigo), so a capture can let that renderer write
- * the vertices. Read-only; no behaviour change.
+ * the vertices. Read-only. No behaviour change.
  */
 @Mixin(FeatureRenderDispatcher.class)
 public interface FeatureRenderDispatcherAccessor {

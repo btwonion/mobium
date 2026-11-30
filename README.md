@@ -1,7 +1,8 @@
 ![Mobium: faster chests, signs, mobs and dropped items](https://raw.githubusercontent.com/btwonion/mobium/refs/heads/master/media/mobium-banner.png)
 
-Mobium draws things that stand still from GPU buffers and lets the GPU write the vertices of mobs and items, instead
-of the CPU rebuilding them every frame.
+Mobium takes work off the CPU when the game draws chests, signs, mobs and dropped items. Every frame is still drawn
+live from your view: Mobium keeps the shapes of things that stand still on the GPU instead of rebuilding them every
+frame, and lets the GPU write the vertices of mobs and items.
 
 Vanilla, Iris and Entity Model Features still decide how everything looks: Mobium changes how geometry reaches the GPU,
 never what ends up on screen. It is a client-side performance mod for Fabric, Quilt and NeoForge.
@@ -45,14 +46,15 @@ resource packs and other mods still do.
 | | Static cache | Vertex offload |
 | --- | --- | --- |
 | Takes | Chests, signs, heads, pots, shelves, item frames, armor stands and displays while they stand still | Mobs, armor, banners and other animated models, plus dropped items and items in hands, frames and displays |
-| Saves | All of the object's work each frame: it is drawn from a copy on the GPU until it changes | Writing the vertices: the game still animates every model, the GPU writes the result |
+| Saves | Rebuilding the object: its shape stays on the GPU and is drawn from there every frame until the object changes | Writing the vertices: the game still animates every model, the GPU writes the result |
 | Needs | Nothing | OpenGL 4.3 or Minecraft's Vulkan renderer |
 
 ### Static cache
 
-Things that stand still are captured once through the game's own rendering code, resource packs and other mods'
-changes included, and from then on drawn from GPU buffers instead of being rebuilt every frame. As soon as something
-changes, Mobium captures it again.
+For things that stand still, the game's own rendering code builds the model once, resource packs and other mods'
+changes included, and Mobium keeps its 3D shape on the GPU, not a picture of it. Every frame the GPU draws it like any
+other model, from your view and with the game's lighting, fog and shader pack, but the CPU no longer rebuilds it. As
+soon as something changes, such as a sign's text, the light or the item in a frame, Mobium has the game build it again.
 
 - Chests of all kinds and shulker boxes
 - Signs and hanging signs, with their text
@@ -114,6 +116,14 @@ No. Mobium is client-side only and works in singleplayer and on any server.
 It must not. Automated test scenes compare Mobium's picture pixel by pixel with the game's own. If you see a
 difference, press the toggle key to check whether it goes away with Mobium off, and please report it, ideally with a
 screenshot taken with Mobium on and one with it off.
+
+**Does Mobium show prerendered images or fake frames?**
+
+No. Mobium adds no frames and swaps in no pictures: the game draws every frame itself, from your view, with its own
+lighting, fog and your shader pack. For chests, signs and other things that stand still, Mobium keeps their 3D shape on
+the GPU, the way the game already keeps the blocks around you, so the CPU does not rebuild them every frame. When one
+changes, the game builds it again. Mobs and items are not kept at all: the game animates them every frame, and only
+writing their vertices moves to the GPU. Press the toggle key while you look around to compare with Mobium off.
 
 **Does Mobium work with Vulkan?**
 

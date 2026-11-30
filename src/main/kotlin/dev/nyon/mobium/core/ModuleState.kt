@@ -50,7 +50,7 @@ enum class OffReason(val key: String) {
 
 /**
  * @param reason is null exactly when [active].
- * @param detail adds context to the reason (the overlapping mod, the failure message); may be empty.
+ * @param detail adds context to the reason (the overlapping mod, the failure message). May be empty.
  */
 data class ModuleStatus(val module: Module, val reason: OffReason?, val detail: String = "") {
     val active: Boolean
@@ -63,7 +63,7 @@ data class ModuleStatus(val module: Module, val reason: OffReason?, val detail: 
  * Everything besides the config that decides whether a module may run.
  *
  * @param backend is null before the GPU device exists.
- * @param shaderPack says whether an Iris shader pack is in use; no rule depends on it (the static cache captures and
+ * @param shaderPack says whether an Iris shader pack is in use. No rule depends on it (the static cache captures and
  * vertex offload expands in Iris's extended vertex format).
  * @param overlaps names, per module, an installed mod that does the same job.
  * @param untested names, per module, an installed mod that hooks the same paths and is not tested with Mobium.
@@ -79,7 +79,7 @@ data class ModuleEnvironment(
     val failures: Map<Module, String> = emptyMap()
 )
 
-/** Pure rules from config and environment to module states; no Minecraft classes, unit-tested. */
+/** Pure rules from config and environment to module states. No Minecraft classes, unit-tested. */
 object ModuleRules {
     fun resolve(config: Config, environment: ModuleEnvironment): Map<Module, ModuleStatus> =
         Module.entries.associateWith { resolve(it, config, environment) }
@@ -106,7 +106,7 @@ object ModuleRules {
 
     /**
      * Both modules run on OpenGL and Vulkan: the static cache draws through Renderpearl only (docs/vanilla-notes.md
-     * §22), vertex offload has an expand pass for each (§23; whether the GPU can is the `compute` rule). No backend
+     * §22), vertex offload has an expand pass for each (§23, the `compute` rule says whether the GPU can). No backend
      * before the device exists.
      */
     private fun runsOn(environment: ModuleEnvironment): Boolean =

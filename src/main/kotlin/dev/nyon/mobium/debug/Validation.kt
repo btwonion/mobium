@@ -19,7 +19,7 @@ import kotlin.math.max
  * The two pictures come from consecutive frames ([FramePair]): at the start of a frame the last frame (Mobium) is
  * captured and Mobium is switched to vanilla through the A/B state, at the start of the next that vanilla frame is
  * captured and Mobium is switched back. Both frames belong to one client tick when possible, because vanilla's lightmap
- * flickers block light randomly every tick. `/mobium debug validate` does this once and reports in chat; the dev
+ * flickers block light randomly every tick. `/mobium debug validate` does this once and reports in chat. The dev
  * self-check and its scenarios use the same pairs. Anything that moves between two frames (mobs, particles, a moving
  * camera) differs on its own, so validate a still scene.
  */
@@ -28,7 +28,7 @@ object Validation {
     val available: Boolean
         get() = Compat.isDevelopment
 
-    /** Client ticks so far; a pair whose frames saw different values had a tick in between. */
+    /** Client ticks so far. A pair whose frames saw different values had a tick in between. */
     var clientTicks = 0
         private set
 
@@ -66,7 +66,7 @@ object Validation {
             get() = firstTick == secondTick
     }
 
-    /** Starts a pair; the caller waits for [FramePair.done] and closes both images. */
+    /** Starts a pair. The caller waits for [FramePair.done] and closes both images. */
     fun capturePair(toggle: Boolean = true): FramePair = FramePair(toggle).also { pair = it }
 
     /** Called at the start of every frame (`Minecraft.runTick`), before the frame's client ticks. */
@@ -135,8 +135,8 @@ object Validation {
 
     /**
      * Result of one comparison: how many pixels differ by more than [CHANNEL_THRESHOLD], how many differ at all
-     * ([changed]) and by how much at most (0–255 per channel). The threshold hides small systematic errors (the chest
-     * prototype's fog was off by up to 6 levels and passed), so [identical] is the stricter test.
+     * ([changed]) and by how much at most (0–255 per channel). The threshold hides small systematic errors (fog
+     * a few levels off), so [identical] is the stricter test.
      */
     data class FrameDiff(val pixels: Int, val differing: Int, val maxChannelDifference: Int, val changed: Int = differing) {
         val passes: Boolean
@@ -153,7 +153,7 @@ object Validation {
             "$differing of $pixels pixels differ, $changed changed at all, max channel difference $maxChannelDifference"
     }
 
-    /** Compares two pictures of the same size pixel by pixel; differently sized pictures differ everywhere. */
+    /** Compares two pictures of the same size pixel by pixel. Differently sized pictures differ everywhere. */
     fun compare(a: NativeImage, b: NativeImage): FrameDiff {
         if (a.width != b.width || a.height != b.height) return FrameDiff(a.width * a.height, a.width * a.height, 255)
         var differing = 0
@@ -177,7 +177,7 @@ object Validation {
         return FrameDiff(a.width * a.height, differing, maxDifference, changed)
     }
 
-    /** `/mobium debug validate`: compares the next two frames and reports in chat; false outside dev builds. */
+    /** `/mobium debug validate`: compares the next two frames and reports in chat. False outside dev builds. */
     fun request(): Boolean {
         if (!available || requested != null) return false
         attempts = 0

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 /**
  * Static cache: reads what an item state draws, so that a cached item can be compared with the state vanilla
- * extracts each frame ({@code ItemFingerprint}). Read-only; no behaviour change.
+ * extracts each frame ({@code ItemFingerprint}). Read-only. No behaviour change.
  */
 @Mixin(ItemStackRenderState.class)
 public interface ItemStackRenderStateAccessor {

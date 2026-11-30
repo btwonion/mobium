@@ -7,7 +7,7 @@ import it.unimi.dsi.fastutil.doubles.DoubleArrays
  * counts the cached vertex data, which lives once in a GPU buffer and once in system memory (the CPU copy is what the
  * camera-relative uploads start from).
  *
- * Above the budget the farthest objects are evicted until [usedBytes] is at most [TARGET_FRACTION] of it; evicted
+ * Above the budget the farthest objects are evicted until [usedBytes] is at most [TARGET_FRACTION] of it. Evicted
  * objects take the vanilla path. They may be captured again once usage has fallen below [RESUME_FRACTION], so a
  * full cache does not evict and recapture the same objects every frame.
  */
@@ -51,7 +51,7 @@ class MemoryBudget(budgetBytes: Long) {
         val target = (budgetBytes * TARGET_FRACTION).toLong()
         for (i in 0 until count) out[i] = i
         DoubleArrays.quickSortIndirect(out, distancesSq, 0, count)
-        // Nearest first after the sort; reversed, the farthest are at the start.
+        // Nearest first after the sort. Reversed, the farthest are at the start.
         var low = 0
         var high = count - 1
         while (low < high) {

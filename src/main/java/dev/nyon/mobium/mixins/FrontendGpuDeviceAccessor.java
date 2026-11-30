@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 /**
  * Reads the backend behind {@code RenderSystem.getDevice()}, a {@code VulkanDevice} on Vulkan, which Renderpearl keeps
- * private ({@code docs/vanilla-notes.md} §18). Reads the field only; nothing else changes.
+ * private ({@code docs/vanilla-notes.md} §18). Reads the field only. Nothing else changes.
  */
 @Mixin(FrontendGpuDevice.class)
 public interface FrontendGpuDeviceAccessor {

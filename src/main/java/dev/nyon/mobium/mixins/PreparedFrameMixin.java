@@ -14,9 +14,9 @@ import org.spongepowered.asm.mixin.Mixin;
 
 /**
  * Times the CPU side of the level's feature draws: every phase of the prepared frame goes through {@code executePhase}.
- * Only counted while {@code RenderSystem.isRenderingLevel}, so hand, GUI and picture-in-picture draws are left out;
+ * Only counted while {@code RenderSystem.isRenderingLevel}, so hand, GUI and picture-in-picture draws are left out.
  * Iris's shadow pass, which runs inside the level render, counts as its own section.
- * Behaviour is unchanged; with timers off the wrapper only calls through.
+ * Behaviour is unchanged. With timers off the wrapper only calls through.
  */
 @Mixin(FeatureRenderDispatcher.PreparedFrame.class)
 public class PreparedFrameMixin {

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 /**
  * Static cache: reads one layer of an item state, everything {@code LayerRenderState.submit} uses.
- * Read-only; no behaviour change.
+ * Read-only. No behaviour change.
  */
 @Mixin(ItemStackRenderState.LayerRenderState.class)
 public interface LayerRenderStateAccessor {

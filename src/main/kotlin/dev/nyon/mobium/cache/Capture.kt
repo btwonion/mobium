@@ -59,7 +59,7 @@ internal object Capture {
     @JvmField
     var capturingEntity = false
 
-    /** Why the last capture returned null (debug output only; set on the failure paths). */
+    /** Why the last capture returned null (debug output only, set on the failure paths). */
     var lastRejection: String? = null
         private set
 
@@ -88,8 +88,8 @@ internal object Capture {
 
     /**
      * Captures an entity from the render state vanilla extracted this frame, in entity-local space (the state's x, y,
-     * z at 0, 0, 0; the renderer's render offset is part of the mesh). It goes through `EntityRenderDispatcher.submit`
-     * like vanilla's own submit, because Iris records the entity id there; returns null when anything was submitted
+     * z at 0, 0, 0, with the renderer's render offset part of the mesh). It goes through `EntityRenderDispatcher.submit`
+     * like vanilla's own submit, because Iris records the entity id there. Returns null when anything was submitted
      * that the cache cannot draw. Must run inside `LevelRenderer.render`, like [blockEntity].
      */
     fun entity(dispatcher: EntityRenderDispatcher, state: EntityRenderState): List<CapturedMesh>? {
@@ -128,7 +128,6 @@ internal object Capture {
         }
     }
 
-    /** A submit's class and render type, for rejection reasons. */
     private fun describe(submit: SubmitNode): String {
         val type = when (submit) {
             is ModelFeatureRenderer.Submit<*> -> submit.renderType()
@@ -169,14 +168,13 @@ internal object Capture {
         return meshes
     }
 
-    /** Runs a feature renderer's own vertex writing (`RenderTypeFeatureRenderer.buildGroup`) for [submits]. */
     private fun buildGroup(renderer: Any, context: FeatureFrameContext?, submits: List<*>) =
         (renderer as RenderTypeFeatureRendererInvoker).`mobium$buildGroup`(context, submits)
 
     private fun cameraState() =
         Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState
 
-    /** The same context `FeatureRenderDispatcher.prepareFrame` builds; text needs its font. */
+    /** The same context `FeatureRenderDispatcher.prepareFrame` builds. Text needs its font. */
     private fun frameContext(): FeatureFrameContext {
         val minecraft = Minecraft.getInstance()
         val gameRenderer = minecraft.gameRenderer
@@ -197,7 +195,7 @@ internal object Capture {
     private object Collector : FeatureRenderPhase.Output {
         override fun accept(submit: SubmitNode, strictlyOrdered: Boolean) {
             when (submit) {
-                // A model EMF animates would freeze in the cache; it stays on vanilla.
+                // A model EMF animates would freeze in the cache. It stays on vanilla.
                 is ModelFeatureRenderer.Submit<*> -> {
                     if (emfLoaded && EmfCompat.isAnimated(submit.model())) reject("model EMF animates") else models += submit
                 }

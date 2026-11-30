@@ -25,7 +25,7 @@ import java.nio.ByteBuffer;
 /**
  * Vertex offload: tags each builder the staged buffer opens with its draw, so that a reservation knows where its
  * vertices land, and runs the expand pass right after {@code upload()} copied the vertices to the GPU and before
- * anything is drawn from them. Without reservations the pass does nothing; vanilla's upload itself is unchanged.
+ * anything is drawn from them. Without reservations the pass does nothing. Vanilla's upload itself is unchanged.
  */
 @Mixin(StagedVertexBuffer.class)
 public class StagedVertexBufferMixin implements PartStaged {
@@ -41,7 +41,7 @@ public class StagedVertexBufferMixin implements PartStaged {
         return builder;
     }
 
-    // The upload copies every builder slice into the staging buffer; vertex offload's reserved bytes are left out (the
+    // The upload copies every builder slice into the staging buffer. Vertex offload's reserved bytes are left out (the
     // expand pass writes them). Draws without reservations copy as before.
     @WrapOperation(
         method = "uploadDrawsToBuffers",

@@ -1,8 +1,8 @@
 # Releasing
 
 Releases run from the manually dispatched `release.yml` workflow (`./gradlew releaseMod`), only while the release bar
-below holds; the maintainer runs it, never Claude Code. They go to Modrinth `mobium` (`8i5oedw8`) and CurseForge
-`mobium-perf` (`1759818`); publishing and the Discord post read `changelog.md`, and `release.yml` also makes
+below holds. The maintainer runs it, never Claude Code. They go to Modrinth `mobium` (`8i5oedw8`) and CurseForge
+`mobium-perf` (`1759818`). Publishing and the Discord post read `changelog.md`, and `release.yml` also makes
 `README.md` the Modrinth and CurseForge description. Between releases only the manually dispatched
 `readme-modrinth-sync.yml` does that, so README changes can merge at any time.
 
@@ -27,9 +27,9 @@ Every release, a hard stop: if any of this fails, stop, write up why in the PR a
 Copy it into the release's PR and tick it there.
 
 - [ ] The version in `gradle.properties` (`mod.major-version`, `mod.beta`): the next after the latest release.
-- [ ] The release bar holds; its numbers in `docs/benchmarks.md`, raw data in `btwonion/mobium-benchmarks`.
+- [ ] The release bar holds. Its numbers in `docs/benchmarks.md`, raw data in `btwonion/mobium-benchmarks`.
 - [ ] `changelog.md` holds only this release's notes.
-- [ ] `docs/compat.md` updated; `README.md` describes the release.
+- [ ] `docs/compat.md` updated. `README.md` describes the release.
 - [ ] The self-check's `--mode benchmark` on both loaders (the players' `/mobium benchmark`).
 - [ ] The maintainer's visual checks of the release's rendering PRs (*How to verify*).
 - [ ] The maintainer's go, then `release.yml` on `master`.

@@ -19,20 +19,20 @@ import org.lwjgl.system.MemoryUtil
 
 /**
  * Vertex offload for items (docs/architecture.md): an item submit's baked quads are not written vertex by vertex on the
- * CPU; [prepare] replaces `ItemFeatureRenderer.prepareMainSubmit` and, per run of quads with the same render type,
+ * CPU. [prepare] replaces `ItemFeatureRenderer.prepareMainSubmit` and, per run of quads with the same render type,
  * fetches the builder once, reserves the run's vertices and writes one part record and one record for the run, from the
  * list's mesh ([ItemMeshes]). The expand pass writes the vertices as the path that would have drawn them
  * (docs/vanilla-notes.md §25): vanilla's `VertexConsumer.putBakedQuad` (also while Iris extends the format, where
- * Sodium hands its quads to vanilla's; on NeoForge with the quad's baked normal), or with Sodium and the entity format
+ * Sodium hands its quads to vanilla's, and on NeoForge with the quad's baked normal), or with Sodium and the entity format
  * Sodium's `BakedModelEncoder`.
  *
  * Taken over: submits without the special glint (the plain and the standard glint write the same vertices), from
  * entity types vertex offload does not exclude, whose quad list has a mesh, run by run where the builder is a staged
- * builder in the entity format or Iris's, unsorted. A run that cannot be taken is written the vanilla way in its place;
- * a submit that cannot be taken at all returns false and vanilla writes it. Render thread only.
+ * builder in the entity format or Iris's, unsorted. A run that cannot be taken is written the vanilla way in its place.
+ * A submit that cannot be taken at all returns false and vanilla writes it. Render thread only.
  */
 object ItemTransform {
-    /** `offload.items`; set by `PartTransform.configure`. */
+    /** `offload.items`. Set by `PartTransform.configure`. */
     @JvmField
     var enabled = true
 
@@ -41,7 +41,7 @@ object ItemTransform {
 
     /**
      * Writes [submit] for [renderer] in place of `prepareMainSubmit`, with [instance], the renderer's own quad
-     * instance, left as vanilla leaves it; false if vanilla should write the whole submit.
+     * instance, left as vanilla leaves it. False if vanilla should write the whole submit.
      */
     @JvmStatic
     fun prepare(renderer: ItemFeatureRenderer, submit: ItemFeatureRenderer.Submit, instance: QuadInstance): Boolean {
@@ -81,7 +81,7 @@ object ItemTransform {
             val renderType = renderType(quads[start], foil)
             var end = start + 1
             while (end < count && renderType(quads[end], foil) === renderType) end++
-            // Vanilla asks for the builder per quad; for one render type it hands out the same builder each time.
+            // Vanilla asks for the builder per quad. For one render type it hands out the same builder each time.
             val consumer = renderer.`mobium$getVertexBuilder`(renderType)
             if (takeRun(consumer, submit, instance, quads, mesh, start, end)) {
                 taken = true
@@ -95,7 +95,7 @@ object ItemTransform {
             }
             start = end
         }
-        // Sodium's putBakedQuad marks each quad's sprite as drawn (Sodium animates only those); vanilla does not track.
+        // Sodium's putBakedQuad marks each quad's sprite as drawn (Sodium animates only those). Vanilla does not track.
         if (taken && sodium) {
             val sprites = mesh.sprites
             for (i in 0 until sprites.size) SpriteUtil.INSTANCE.markSpriteActive(sprites[i])
@@ -104,7 +104,7 @@ object ItemTransform {
 
     /**
      * Reserves the vertices of [quads] from [start] to [end] in [consumer] and writes their records, if [consumer] is a
-     * staged builder vertex offload can write for; false leaves the run to the caller.
+     * staged builder vertex offload can write for. False leaves the run to the caller.
      */
     private fun takeRun(
         consumer: VertexConsumer,

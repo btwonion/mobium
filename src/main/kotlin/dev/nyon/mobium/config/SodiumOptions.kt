@@ -13,7 +13,7 @@ import net.minecraft.resources.Identifier
 
 /**
  * Mobium's page in Sodium's video settings. Only Sodium loads this class (Fabric entrypoint `sodium:config_api_user`,
- * the annotation on NeoForge). The bindings read and write the live config; Sodium's Apply saves it once.
+ * the annotation on NeoForge). The bindings read and write the live config. Sodium's Apply saves it once.
  */
 @ConfigEntryPointForge(Mobium.MOD_ID)
 class SodiumOptions : ConfigEntryPoint {

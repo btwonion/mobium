@@ -8,7 +8,7 @@ import kotlin.math.max
 
 /**
  * Pixel comparison of two gametest screenshots of the same view. A pixel differs when any colour channel differs by
- * more than [THRESHOLD]; differing pixels are painted red and pixels that changed by less yellow into a diff image next
+ * more than [THRESHOLD]. Differing pixels are painted red and pixels that changed by less yellow into a diff image next
  * to the second screenshot. [changedPixels] counts every pixel that is not exactly equal.
  */
 data class ScreenshotDiff(

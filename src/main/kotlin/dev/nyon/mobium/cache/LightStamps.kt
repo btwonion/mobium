@@ -4,15 +4,15 @@ import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap
 
 /**
  * When each chunk section last had a client light update, as a light epoch: a counter bumped by every update. A cached
- * object remembers the epoch it last read its light at; its light can only have changed if one of its sections was
+ * object remembers the epoch it last read its light at. Its light can only have changed if one of its sections was
  * updated after that, so a light update elsewhere costs it one lookup per section, not a re-read. Without Minecraft
  * classes (sections are `SectionPos` keys), unit-tested. Render thread only.
  */
 class LightStamps {
-    /** The epoch of each section's last light update; sections without one are absent and read as 0. */
+    /** The epoch of each section's last light update. Sections without one are absent and read as 0. */
     private val stamps = Long2LongOpenHashMap()
 
-    /** Bumped by every light update; an object that read its light at this epoch has seen every update so far. */
+    /** Bumped by every light update. An object that read its light at this epoch has seen every update so far. */
     var epoch = 0L
         private set
 
@@ -37,7 +37,7 @@ class LightStamps {
         }
     }
 
-    /** Forgets every section; the epoch keeps counting, so no object can mistake a later update for an old one. */
+    /** Forgets every section. The epoch keeps counting, so no object can mistake a later update for an old one. */
     fun clear() {
         stamps.clear()
     }
