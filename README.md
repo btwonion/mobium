@@ -8,22 +8,23 @@ never what ends up on screen. It is a client-side performance mod for Fabric, Qu
 
 ## Performance
 
-| Test scene | Without Mobium | With Mobium | Gain |
-| --- | ---: | ---: | ---: |
-| 1,000 chests and 300 signs | 300 FPS | 586 FPS | **+95 %** |
-| 1,000 dropped items | 83 FPS | 239 FPS | **+188 %** |
-| 1,000 dropped items with Complementary Reimagined | 11.7 FPS | 25.9 FPS | **+122 %** |
-| 500 mobs | 287 FPS | 307 FPS | **+7 %** |
-| 500 mobs with Fresh Animations | 101 FPS | 136 FPS | **+35 %** |
-| 500 mobs with Fresh Animations and Complementary Reimagined | 13.6 FPS | 16.4 FPS | **+20 %** |
+| Test scene | Laptop | Desktop |
+| --- | ---: | ---: |
+| 1,000 chests and 300 signs | 300 → 586 FPS, **+95 %** | – |
+| 1,000 dropped items | 83 → 239 FPS, **+188 %** | 105 → 421 FPS, **+301 %** |
+| 1,000 dropped items with Complementary Reimagined | 11.7 → 25.9 FPS, **+122 %** | 18.3 → 154 FPS, **+743 %** |
+| 500 mobs | 287 → 307 FPS, **+7 %** | 466 → 715 FPS, **+53 %** |
+| 500 mobs with Fresh Animations | 101 → 136 FPS, **+35 %** | 138 → 160 FPS, **+16 %** |
+| 500 mobs with Fresh Animations and Complementary Reimagined | 13.6 → 16.4 FPS, **+20 %** | 70 → 122 FPS, **+75 %** |
 
-<sub>Average FPS on a laptop with Intel Arc 140V graphics, Sodium, OpenGL, 1920×1080. Details:
+<sub>Average FPS without → with Mobium, Sodium, OpenGL. Laptop: Intel Arc 140V graphics, 1920×1080. Desktop: Ryzen 7
+7800X3D and RTX 4070 Ti, 2560×1440; its round does not measure the chests without Mobium. Details:
 [docs/benchmarks.md](https://github.com/btwonion/mobium/blob/master/docs/benchmarks.md).</sub>
 
 ### Benchmarks wanted
 
-These numbers come from one laptop. To find out how Mobium does on other hardware, we need your results. The
-benchmark builds its own scenes, so results from different computers compare, and it takes about six minutes:
+These numbers come from one laptop and one desktop. To find out how Mobium does on other hardware, we need your results.
+The benchmark builds its own scenes, so results from different computers compare, and it takes about six minutes:
 
 1. Create a new world: in the **World** tab set World Type to **Superflat** and the seed to `mobium`, and under
    **More → Data Packs** move **Mobium Benchmark** to the selected packs.
