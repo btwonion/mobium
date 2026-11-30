@@ -58,7 +58,6 @@ object SodiumCubes {
     @JvmField
     val textures = LongArray(24)
 
-    /** Reads [cube]'s `ModelCuboid` into the fields above. False if it has none. */
     fun read(cube: ModelPart.Cube): Boolean {
         val access = access ?: return false
         val cuboid = access.cuboid.get(cube) ?: return false

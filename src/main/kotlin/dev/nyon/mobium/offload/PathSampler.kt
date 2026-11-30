@@ -18,7 +18,6 @@ class PathSampler(private val paths: Int, private val perPath: Int, private val 
     var total = 0
         private set
 
-    /** Paths that have had at least one part taken. */
     var pathsSeen = 0
         private set
 

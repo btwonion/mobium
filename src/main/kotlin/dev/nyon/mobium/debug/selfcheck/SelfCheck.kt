@@ -223,7 +223,6 @@ object SelfCheck {
         }
     }
 
-    /** Iris installed and running. The shader pack checks need both. */
     private fun irisRuns(): Boolean = Compat.isLoaded(CompatMod.IRIS) && IrisCheck.running()
 
     /**
@@ -1043,7 +1042,6 @@ object SelfCheck {
         check("expand-cost, setup $setup: every condition measured", frameMs.all { it > 0.0 })
     }
 
-    /** One condition of `--mode expand-cost`. */
     private class ExpandCondition(
         val name: String,
         val parts: Boolean,
@@ -1745,7 +1743,6 @@ object SelfCheck {
         )
     }
 
-    /** Cached item frames, armor stands and displays, as "frames stands displays". */
     private fun entityCounts(): String = "${StaticCache.cachedCount(ItemFrames.key)} " +
         "${StaticCache.cachedCount(ArmorStands.key)} ${StaticCache.cachedCount(Displays.key)}"
 

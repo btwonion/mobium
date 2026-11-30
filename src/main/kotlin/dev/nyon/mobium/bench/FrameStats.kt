@@ -42,7 +42,6 @@ object FrameStats {
         return sorted[rank - 1]
     }
 
-    /** Median of [values] (mean of the middle two for an even count). */
     fun median(values: DoubleArray): Double {
         require(values.isNotEmpty()) { "no values" }
         val sorted = values.sortedArray()

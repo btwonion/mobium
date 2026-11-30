@@ -39,11 +39,9 @@ object ExpandProfile {
     @JvmField
     val nanos = LongArray(COUNT)
 
-    /** Expand passes run since [reset]. */
     @JvmField
     var passes = 0
 
-    /** Start of the `upload()` in progress. */
     @JvmField
     var uploadStart = 0L
 

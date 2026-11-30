@@ -83,6 +83,5 @@ object ModuleStates {
 
     private fun shaderPackInUse(): Boolean = Compat.isLoaded(CompatMod.IRIS) && IrisCompat.isShaderPackInUse()
 
-    /** Called once the GPU device exists. */
     fun onClientStarted() = refresh("startup")
 }

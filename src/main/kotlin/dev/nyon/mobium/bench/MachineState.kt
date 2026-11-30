@@ -5,9 +5,8 @@ import java.nio.file.Path
 
 /**
  * Power, GPU clock and GPU throttle state of the machine, read from Linux sysfs (empty strings and no files elsewhere).
- * Benchmarks record it because it changes results without changing anything visible: on the development laptop vanilla
- * `storage_room` ran 5× slower in some sessions (the iGPU's clock range is 400–1950 MHz) and slower still on battery
- * (docs/benchmarks.md, *Measurement pitfalls*).
+ * Benchmarks record it because it changes results without changing anything visible (docs/benchmarks.md,
+ * *Measurement pitfalls*).
  *
  * Pure file reading, so the unit tests run it against a fake sysfs tree.
  */
@@ -20,7 +19,6 @@ class MachineState(private val sys: Path) {
         return if (mains.any { read(it.resolve("online")) == "1" }) "ac" else "battery"
     }
 
-    /** The ACPI platform profile (`low-power`, `balanced`, `performance`, …), or empty. */
     fun powerProfile(): String = read(sys.resolve("firmware/acpi/platform_profile"))
 
     /**
@@ -63,7 +61,6 @@ class MachineState(private val sys: Path) {
         /** Profiles that cap CPU and GPU clocks. A benchmark in one of them is not comparable. */
         val LOW_POWER_PROFILES = setOf("low-power", "quiet", "cool")
 
-        /** Reads a clock file written by [gpuClockFile]. -1 if it cannot be read. */
         fun readClock(file: Path): Int = read(file).toIntOrNull() ?: -1
 
         /** The reasons `i915` reports, each in a file `throttle_reason_<reason>` holding 0 or 1. */

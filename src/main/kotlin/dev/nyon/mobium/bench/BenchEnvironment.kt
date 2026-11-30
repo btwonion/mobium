@@ -13,9 +13,9 @@ import java.util.Locale
 
 /**
  * What a benchmark run depends on besides the scene: the setup (mods, shader pack, resource packs, Mobium features),
- * the display, the machine's power state, the OS and the GPU driver. Everything here is read once per run on the render thread. The results
- * go into `summary.csv`, and anything that breaks the protocol in docs/benchmarks.md is reported in chat before the
- * run starts, because the first round of baselines lost a third of its data to exactly these conditions.
+ * the display, the machine's power state, the OS and the GPU driver. Read once per run on the render thread. The
+ * results go into `summary.csv`, and anything that breaks the protocol in docs/benchmarks.md is reported in chat before
+ * the run starts.
  */
 object BenchEnvironment {
     const val PROTOCOL_WIDTH = 1920

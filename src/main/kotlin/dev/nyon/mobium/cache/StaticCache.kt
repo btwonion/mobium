@@ -850,7 +850,6 @@ object StaticCache {
 
     // region debug
 
-    /** Cached objects per rule key (debug screen, tests). */
     fun cachedCount(key: String? = null): Int =
         entries.values.count { it.cacheable && (key == null || it.rule.key == key) } +
             entityEntries.values.count { it.cacheable && (key == null || it.rule.key == key) }
@@ -863,7 +862,6 @@ object StaticCache {
         return sizes
     }
 
-    /** A few entries of one rule, for failure reports of the dev self-check. */
     fun describeEntries(key: String, limit: Int): String {
         val blockEntities = entries.values.filter { it.rule.key == key }.take(limit).map {
             "${it.blockEntity.blockPos.toShortString()} removed=${it.blockEntity.isRemoved} " +
@@ -983,7 +981,6 @@ class CacheEntry(
     @JvmField
     var neighbourEntity: BlockEntity? = null
 
-    /** The [LightStamps] epoch the entry's light was last checked at. */
     @JvmField
     var lightEpoch = 0L
 
@@ -1043,7 +1040,6 @@ class EntityEntry(
     @JvmField
     var pendingState: EntityRenderState? = null
 
-    /** Why the capture could not be cached (debug output). */
     @JvmField
     var rejection: String? = null
 

@@ -239,7 +239,6 @@ object VulkanExpand {
         return Readback(target, span, encoder.createFence())
     }
 
-    /** Frees [readback]'s buffer once the GPU is done with it. */
     fun release(readback: Readback) = retire(readback.buffer, readback.fence)
 
     /** Called once per frame: the next dispatches use the next slot. Replaced buffers the GPU is done with go away. */

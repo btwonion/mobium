@@ -302,7 +302,6 @@ object BenchSuite {
     fun tick(minecraft: Minecraft) {
         if (state == State.IDLE) return
         if (minecraft.level == null) {
-            // Left the world: stop, and put back what the plan changed.
             finishPlan(aborted = true)
             return
         }
@@ -436,7 +435,6 @@ object BenchSuite {
         report()
     }
 
-    /** Median of every run of one scene and setup. */
     private class Medians(
         val scene: String,
         val setup: String,

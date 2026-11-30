@@ -66,7 +66,6 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
             checkOriginIsClear(singleplayer)
             context.runOnClient<RuntimeException> {
                 if (!it.gui.hud.isHidden) it.gui.hud.toggle()
-                // As in the protocol: benchmarks must not stop at vanilla's default 120 FPS cap.
                 it.options.framerateLimit().set(Options.UNLIMITED_FRAMERATE_CUTOFF)
                 it.options.enableVsync().set(false)
                 // Particles (the smoke of the mobs a scene reset removes, the ender chest's) differ between two
@@ -314,7 +313,6 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
         return Files.readAllLines((planFiles() - before).single())
     }
 
-    /** Runs `/mobium bench <scene>` for [BENCH_SECONDS] and returns its row of summary.csv. */
     private fun runBench(context: ClientGameTestContext, scene: String): Map<String, String> {
         val summary = benchDirectory(context).resolve("summary.csv")
         // The last row rather than the row count: a summary.csv with older columns is renamed and starts over.
@@ -398,7 +396,6 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
         }
     }
 
-    /** Runs `/mobium bench` on the last scene (live mobs) and checks the files it writes. */
     private fun checkBenchCommand(context: ClientGameTestContext) {
         val directory = benchDirectory(context)
         val row = runBench(context, "mob_pen_live")

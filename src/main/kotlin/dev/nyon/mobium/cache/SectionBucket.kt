@@ -92,7 +92,6 @@ class SectionBucket(@JvmField val sectionKey: Long, @JvmField val type: CachedRe
         layoutDirty = true
     }
 
-    /** True when [upload] has to run before this bucket can be drawn from the camera at x, y, z. */
     fun needsUpload(cameraX: Double, cameraY: Double, cameraZ: Double): Boolean =
         layoutDirty || buffer == null || cameraX != baseX || cameraY != baseY || cameraZ != baseZ
 

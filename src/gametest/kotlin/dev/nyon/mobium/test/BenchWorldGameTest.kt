@@ -61,7 +61,6 @@ class BenchWorldGameTest : FabricClientGameTest {
         const val OUTPUT_PROPERTY = "mobium.benchWorld"
         const val WORLD_NAME = "Mobium Bench"
 
-        /** True in `runBenchWorld`, where the real gametests skip themselves. */
         fun creatingBenchWorld() = System.getProperty(OUTPUT_PROPERTY) != null
     }
 }

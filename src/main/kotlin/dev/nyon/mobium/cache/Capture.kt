@@ -128,7 +128,6 @@ internal object Capture {
         }
     }
 
-    /** A submit's class and render type, for rejection reasons. */
     private fun describe(submit: SubmitNode): String {
         val type = when (submit) {
             is ModelFeatureRenderer.Submit<*> -> submit.renderType()
@@ -169,7 +168,6 @@ internal object Capture {
         return meshes
     }
 
-    /** Runs a feature renderer's own vertex writing (`RenderTypeFeatureRenderer.buildGroup`) for [submits]. */
     private fun buildGroup(renderer: Any, context: FeatureFrameContext?, submits: List<*>) =
         (renderer as RenderTypeFeatureRendererInvoker).`mobium$buildGroup`(context, submits)
 

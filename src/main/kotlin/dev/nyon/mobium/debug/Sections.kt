@@ -219,7 +219,6 @@ object Sections {
         enabled = recording || forceTimers || frame - debugShownFrame <= 2
     }
 
-    /** Average of [section] over the recorded history, in milliseconds. */
     fun averageMillis(section: Int): Double {
         if (historySize == 0) return 0.0
         var sum = 0L

@@ -41,7 +41,6 @@ class ThrottleTally {
         if (counted) samples++
     }
 
-    /** The shares for `summary.csv`, or empty without samples. */
     fun summary(): String {
         if (samples == 0) return ""
         // Most frequent first. Equal counts keep the order in which the reasons first appeared.

@@ -41,7 +41,6 @@ class FailureLedger {
 
     fun isTypeDisabled(module: Module, type: String): Boolean = (module to type) in disabledTypes
 
-    /** Types switched off by failures, as `module/type`. */
     fun disabledTypes(): List<String> = disabledTypes.map { "${it.first.key}/${it.second}" }
 
     fun clear() {

@@ -105,7 +105,6 @@ class CapturedMesh(
     val bytes: Int
         get() = vertices.remaining()
 
-    /** True when [SectionBucket] can draw this mesh: quads with three float positions at offset 0. */
     val drawable: Boolean
         get() {
             if (topology != PrimitiveTopology.QUADS || vertexCount % 4 != 0) return false

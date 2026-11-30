@@ -19,7 +19,6 @@ class OperatingSystem(private val root: Path) {
         return if (distribution.isEmpty()) java else "$distribution; $java"
     }
 
-    /** `PRETTY_NAME` of the first os-release file that can be read, or empty. */
     fun distribution(): String {
         for (file in OS_RELEASE) {
             val text = try {

@@ -143,7 +143,6 @@ object FrameRecorder {
         return true
     }
 
-    /** Aborts a running benchmark without writing results. */
     fun stop(): Boolean {
         if (!isActive) return false
         phase = Phase.IDLE
@@ -329,7 +328,7 @@ object FrameRecorder {
             append(",${csv(environment?.os ?: "")},${csv(environment?.driver ?: "")},$throttledFrames\n")
         }
         if (Files.exists(file) && Files.newBufferedReader(file).use { it.readLine() } + "\n" != header) {
-            // Older Mobium versions wrote fewer columns. Keep their rows in a file of their own.
+            // A file with other columns keeps its rows in a file of its own.
             Files.move(file, file.resolveSibling("summary-before-$stamp.csv"))
         }
         if (Files.notExists(file)) Files.writeString(file, header)

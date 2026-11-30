@@ -53,7 +53,6 @@ object OffloadValidation {
     var unrepaired = 0L
         private set
 
-    /** The first differences, one line each. */
     val reports = ArrayList<String>()
 
     private val bytes = ByteBufferBuilder(1 shl 20)

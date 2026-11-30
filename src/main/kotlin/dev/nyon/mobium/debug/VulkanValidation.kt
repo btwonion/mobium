@@ -37,7 +37,6 @@ object VulkanValidation {
     private val DRIVERS = arrayOf("dev.nyon.mobium.debug.selfcheck.", "dev.nyon.mobium.test.")
     private val walker = StackWalker.getInstance()
 
-    /** Whether the launch asked for the validation layer. */
     val requested: Boolean
         get() = System.getProperty("mobium.vulkanValidation").toBoolean()
 
@@ -45,7 +44,6 @@ object VulkanValidation {
     var layerPresent = false
         private set
 
-    /** Whether Mobium's messenger is listening. */
     var installed = false
         private set
 

@@ -27,10 +27,8 @@ internal object VitrailCheck {
         }
     }
 
-    /** A pack is loaded and Vitrail draws with it. */
     fun inUse(): Boolean = PackChain.drawingPack()
 
-    /** Why the last load drew nothing, or an empty string. */
     fun error(): String = PackChoice.lastError().orElse("")
 
     /**
@@ -68,7 +66,6 @@ internal object ShaderPackCheck {
     private val iris: Boolean
         get() = dev.nyon.mobium.core.Compat.isLoaded(dev.nyon.mobium.core.CompatMod.IRIS) && IrisCheck.running()
 
-    /** A mod that loads shader packs is installed. */
     val available: Boolean
         get() = vitrail || iris
 
