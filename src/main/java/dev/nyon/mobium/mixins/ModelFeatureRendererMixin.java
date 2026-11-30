@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * Times posing ({@code Model.setupAnim}) and tessellation ({@code Model.renderToBuffer}) inside
  * {@code ModelFeatureRenderer.prepareModel}, during the level's own prepare stage and, as separate sections, Iris's
  * shadow pass's, and tells vertex offload while a submit of an excluded entity type tessellates. Behaviour is
- * unchanged; with timers off the wrappers only call through.
+ * unchanged. With timers off the wrappers only call through.
  */
 @Mixin(ModelFeatureRenderer.class)
 public class ModelFeatureRendererMixin {

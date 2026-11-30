@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Unique;
 
 /**
  * Static cache: remembers which entity a render state was extracted from ({@link EntityStateSource}), so the
- * cache can find the entity's entry when the state is submitted. Adds a field; no behaviour change.
+ * cache can find the entity's entry when the state is submitted. Adds a field. No behaviour change.
  */
 @Mixin(EntityRenderState.class)
 public class EntityRenderStateMixin implements EntityStateSource {

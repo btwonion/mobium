@@ -27,7 +27,7 @@ object ModuleLines : DebugScreenEntry {
     @JvmField
     val ID: Identifier = Identifier.fromNamespaceAndPath("mobium", "modules")
 
-    // What the entry is registered and switched on with: the id in 26.3, a key of the client registry in 26.4; and the
+    // What the entry is registered and switched on with: the id in 26.3, a key of the client registry in 26.4, and the
     // group that keeps its lines together.
     //? if >=26.4 {
     /*@JvmField
@@ -58,7 +58,7 @@ object ModuleLines : DebugScreenEntry {
         lines += OffloadCheck.debugLine()
         val disabled = Fallback.disabledTypes()
         if (disabled.isNotEmpty()) lines += "Mobium types on vanilla after failures: ${disabled.joinToString()}"
-        // A group keeps the lines together in one column; vanilla splits plain lines between both columns, which put
+        // A group keeps the lines together in one column. Vanilla splits plain lines between both columns, which put
         // the long ones on the right, over the left column's.
         displayer.addToGroup(GROUP, lines)
     }

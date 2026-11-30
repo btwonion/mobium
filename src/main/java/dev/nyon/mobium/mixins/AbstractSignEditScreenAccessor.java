@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 /**
  * Static cache: tells which sign is being edited, so that it takes the vanilla path while the edit screen is
- * open. Read-only; no behaviour change.
+ * open. Read-only. No behaviour change.
  */
 @Mixin(AbstractSignEditScreen.class)
 public interface AbstractSignEditScreenAccessor {

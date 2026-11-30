@@ -12,7 +12,7 @@ import kotlin.math.ceil
  */
 data class FrameSummary(val frames: Int, val avgFps: Double, val low1Fps: Double, val avgMs: Double, val p95Ms: Double)
 
-/** Pure statistics over recorded frame times; no Minecraft classes, unit-tested. */
+/** Pure statistics over recorded frame times. No Minecraft classes, unit-tested. */
 object FrameStats {
     fun summarize(frameNanos: LongArray, count: Int): FrameSummary {
         require(count in 1..frameNanos.size) { "count must be between 1 and ${frameNanos.size}, was $count" }
@@ -34,7 +34,7 @@ object FrameStats {
         )
     }
 
-    /** Nearest-rank percentile of an ascending array; [fraction] in (0, 1]. */
+    /** Nearest-rank percentile of an ascending array. [fraction] in (0, 1]. */
     fun percentile(sorted: DoubleArray, fraction: Double): Double {
         require(sorted.isNotEmpty()) { "no values" }
         require(fraction > 0.0 && fraction <= 1.0) { "fraction must be in (0, 1], was $fraction" }
@@ -42,7 +42,6 @@ object FrameStats {
         return sorted[rank - 1]
     }
 
-    /** Median of [values] (mean of the middle two for an even count). */
     fun median(values: DoubleArray): Double {
         require(values.isNotEmpty()) { "no values" }
         val sorted = values.sortedArray()

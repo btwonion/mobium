@@ -7,7 +7,7 @@ import java.nio.file.StandardCopyOption
 
 /**
  * Switches Iris shader packs for the dev self-check, through Iris's internal config (Iris 1.11.7: `Iris.getIrisConfig`,
- * `Iris.reload`; the pack options live in `shaderpacks/<pack>.txt`). Only call after checking that Iris is loaded.
+ * `Iris.reload`, with the pack options in `shaderpacks/<pack>.txt`). Only call after checking that Iris is loaded.
  */
 internal object IrisCheck {
     /**
@@ -25,7 +25,7 @@ internal object IrisCheck {
     }
 
     /**
-     * Selects [pack] with the given pack [options] and reloads Iris; returns the action that puts the previous pack,
+     * Selects [pack] with the given pack [options] and reloads Iris. Returns the action that puts the previous pack,
      * its switch and the pack's options file back and reloads again.
      */
     fun select(pack: String, options: Map<String, String>): () -> Unit {

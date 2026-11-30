@@ -110,7 +110,7 @@ class Quad:
 
 
 def region(img, u1, v1, u2, v2, scale_to=None):
-    """Texture region (u1, v1) -> (u2, v2) in texels; reversed bounds flip the region, as Minecraft's UVs do."""
+    """Texture region (u1, v1) -> (u2, v2) in texels. Reversed bounds flip the region, as Minecraft's UVs do."""
     x0, x1 = sorted((u1, u2))
     y0, y1 = sorted((v1, v2))
     r = img.crop((int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1))))
@@ -187,7 +187,7 @@ class Part:
 
 def entity_xf(pos, yaw_deg=0.0, scale=1.0):
     """LivingEntityRenderer: scale(-1, -1, 1), translate(0, -1.501, 0), rotated by 180 - bodyYaw.
-    yaw 0 faces south (+z); pos is the feet position in model pixels."""
+    yaw 0 faces south (+z). pos is the feet position in model pixels."""
     flip = [[-scale, 0, 0], [0, -scale, 0], [0, 0, scale]]
     lift = Xform(flip, (0, 24.016 * scale, 0))
     r = rot_y(math.radians(180 - yaw_deg))
@@ -309,7 +309,7 @@ def draw_billboard(canvas, cam, bb):
 
 
 def render(canvas, cam, items):
-    """Painter's algorithm over quads and billboards; back faces culled."""
+    """Painter's algorithm over quads and billboards, back faces culled."""
     drawables = []
     for it in items:
         if isinstance(it, Quad):

@@ -13,9 +13,9 @@ import java.util.Locale
 
 /**
  * What a benchmark run depends on besides the scene: the setup (mods, shader pack, resource packs, Mobium features),
- * the display, the machine's power state, the OS and the GPU driver. Everything here is read once per run on the render thread; the results
- * go into `summary.csv`, and anything that breaks the protocol in docs/benchmarks.md is reported in chat before the
- * run starts, because the first round of baselines lost a third of its data to exactly these conditions.
+ * the display, the machine's power state, the OS and the GPU driver. Read once per run on the render thread. The
+ * results go into `summary.csv`, and anything that breaks the protocol in docs/benchmarks.md is reported in chat before
+ * the run starts.
  */
 object BenchEnvironment {
     const val PROTOCOL_WIDTH = 1920
@@ -23,7 +23,7 @@ object BenchEnvironment {
 
     /**
      * The setup an instance is meant to run, set by `benchmark/prism_instances.py` as `-Dmobium.bench.expect=…` in the
-     * instance's Java arguments; null when the game was started some other way.
+     * instance's Java arguments. Null when the game was started some other way.
      */
     val expectedSetup: String? = System.getProperty("mobium.bench.expect")?.takeIf(String::isNotBlank)
 
@@ -45,7 +45,7 @@ object BenchEnvironment {
         val monitor = window.findBestMonitor()
         val display = if (monitor == null) "" else "${monitor.name()} ${window.activeVideoMode ?: monitor.currentMode()}"
         val machine = MachineState.SYSTEM
-        // F3 shows only the first line of the driver info; a CSV line needs all of it on one.
+        // F3 shows only the first line of the driver info. A CSV line needs all of it on one.
         val driver = Capabilities.current?.driverInfo?.replace(WHITESPACE, " ")?.trim() ?: ""
         return Snapshot(
             display, "${window.width}x${window.height}", machine.power(), machine.powerProfile(), OperatingSystem.current, driver
@@ -57,13 +57,13 @@ object BenchEnvironment {
     /**
      * The setup name for file names and `summary.csv`: base renderer, Iris with an active pack, EMF, Fresh Animations
      * if selected, and the Mobium features that are on (`nodraw` while the static cache skips its draw calls,
-     * `/mobium cachecost`'s measurement of what the cached objects cost without drawing them; `offload` while vertex
+     * `/mobium cachecost`'s measurement of what the cached objects cost without drawing them, `offload` while vertex
      * offload runs).
      */
     fun detectSetup(): String {
         val parts = ArrayList<String>()
         parts += setupWithoutMobium()
-        // Before the cache's suffixes, which `/mobium compare` and `cachecost` look for at the end; only the vertex
+        // Before the cache's suffixes, which `/mobium compare` and `cachecost` look for at the end. Only the vertex
         // stage gets its own name.
         if (PartTransform.active) parts += if (ExpandPass.stage == ExpandPass.STAGE_VERTEX) "offload-vertex" else "offload"
         if (StaticCache.active) parts += "cache"
@@ -91,7 +91,7 @@ object BenchEnvironment {
     }
 
     /**
-     * Conditions that make a run incomparable with the protocol; empty when everything matches. [display] false leaves
+     * Conditions that make a run incomparable with the protocol. Empty when everything matches. [display] false leaves
      * out the window size, which `/mobium benchmark` only records: players measure on the screen they play on.
      */
     fun warnings(snapshot: Snapshot, display: Boolean = true): List<Component> {

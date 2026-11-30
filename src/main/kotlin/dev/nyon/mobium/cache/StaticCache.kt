@@ -46,8 +46,8 @@ import java.util.Locale
  * states.
  *
  * Per frame: the block entity extract hook returns no render state for cached block entities (vanilla then neither
- * submits nor tessellates them); entities are always extracted, and the hook around their renderer's submit skips it
- * for cached ones ([entity]). Both mark the cached object visible; after the level's prepare stage [prepare] rewrites
+ * submits nor tessellates them). Entities are always extracted, and the hook around their renderer's submit skips it
+ * for cached ones ([entity]). Both mark the cached object visible. After the level's prepare stage [prepare] rewrites
  * the buckets that changed or that the camera moved away from, and [draw] draws the visible ones at the end of the
  * level's solid features, where vanilla draws them too.
  *
@@ -72,7 +72,7 @@ object StaticCache {
 
     /**
      * Measurements only (`/mobium cachecost`, the dev self-check): skips the cache's draw calls, so the cached objects
-     * vanish and the GPU has nothing to draw for them; everything else the cache does per frame still runs.
+     * vanish and the GPU has nothing to draw for them. Everything else the cache does per frame still runs.
      */
     @JvmField
     var skipDraws = false
@@ -84,7 +84,7 @@ object StaticCache {
     /** Entity entries by entity id (the entry itself is kept on the entity, [CachedEntity]). */
     private val entityEntries = Int2ObjectOpenHashMap<EntityEntry>()
 
-    /** The light epoch and each section's last light update (`ClientChunkCache.onLightUpdate`); pruned by the sweep. */
+    /** The light epoch and each section's last light update (`ClientChunkCache.onLightUpdate`). Pruned by the sweep. */
     private val lightStamps = LightStamps()
     private val buckets = Long2ObjectOpenHashMap<HashMap<RenderType, SectionBucket>>()
     private val renderTypes = HashMap<RenderType, CachedRenderType>()
@@ -129,7 +129,7 @@ object StaticCache {
 
     // region availability
 
-    /** Switched by [ModuleStates] (and directly by the benchmark plans and the gametests); off drops everything. */
+    /** Switched by [ModuleStates] (and directly by the benchmark plans and the gametests). Off drops everything. */
     fun setActive(value: Boolean) {
         if (!value) clear()
         budget.resize(config.cache.memoryBudgetMb * MemoryBudget.BYTES_PER_MB)
@@ -138,7 +138,7 @@ object StaticCache {
         active = value
     }
 
-    /** Re-reads the per-type switches; a type that was switched off drops its cached objects. */
+    /** Re-reads the per-type switches. A type that was switched off drops its cached objects. */
     fun refreshTypes() {
         for (rule in CachePolicy.all) {
             val allowed = rule.enabled(config.cache.types) && !Fallback.isTypeDisabled(Module.STATIC_CACHE, rule.key)
@@ -150,7 +150,7 @@ object StaticCache {
     fun anyTypeAllowed(): Boolean =
         CachePolicy.all.any { it.enabled(config.cache.types) && !Fallback.isTypeDisabled(Module.STATIC_CACHE, it.key) }
 
-    /** Any exception switches the static cache off for the session; the caller then takes the vanilla path. */
+    /** Any exception switches the static cache off for the session. The caller then takes the vanilla path. */
     private fun fail(error: Throwable) {
         Fallback.moduleFailed(Module.STATIC_CACHE, error)
         if (active) setActive(false)
@@ -176,9 +176,9 @@ object StaticCache {
         original: Operation<BlockEntityRenderState?>
     ): BlockEntityRenderState? {
         val rule = CachePolicy.ruleFor(blockEntity)
-        // The breaking overlay is drawn by vanilla for that frame; Iris's shadow pass extracts again and stays vanilla.
+        // The breaking overlay is drawn by vanilla for that frame. Iris's shadow pass extracts again and stays vanilla.
         // Removed block entities can still be handed in for a while (a section's block entity list is only rebuilt
-        // with its mesh); vanilla decides what to do with them.
+        // with its mesh). Vanilla decides what to do with them.
         if (rule == null || !rule.allowed || breakProgress != null || isGloballyRendered || blockEntity.isRemoved ||
             shadowPass()
         ) {
@@ -296,7 +296,7 @@ object StaticCache {
             rule.storeInputs(entry, blockEntity)
             entries.put(pos.asLong(), entry)
             (blockEntity as CachedBlockEntity).`mobium$setCacheEntry`(entry)
-            // Vanilla draws the object this frame; it is captured in prepare, inside the level render like vanilla's
+            // Vanilla draws the object this frame. It is captured in prepare, inside the level render like vanilla's
             // own submit (Iris only extends vertex formats and records entity ids there), and cached from the next.
             if (rule.canCache(entry, blockEntity) && rule.storeState(entry, vanilla)) {
                 entry.pendingState = vanilla
@@ -330,7 +330,7 @@ object StaticCache {
         }
     }
 
-    /** Calls the wrapped vanilla method; NeoForge's overload also takes the culling frustum. */
+    /** Calls the wrapped vanilla method. NeoForge's overload also takes the culling frustum. */
     @Suppress("UNUSED_PARAMETER")
     private fun vanilla(
         original: Operation<BlockEntityRenderState?>,
@@ -348,8 +348,8 @@ object StaticCache {
     }
 
     /**
-     * True if no light update reached the entry's section (or its other half's) since the entry last read its light;
-     * the entry then counts as checked at the current epoch. Light updates in other sections cost one or two lookups.
+     * True if no light update reached the entry's section (or its other half's) since the entry last read its light.
+     * The entry then counts as checked at the current epoch. Light updates in other sections cost one or two lookups.
      */
     private fun lightUnchanged(entry: CacheEntry): Boolean {
         val epoch = lightStamps.epoch
@@ -397,12 +397,12 @@ object StaticCache {
 
     /**
      * Called from the wrapper around the renderer's submit inside `EntityRenderDispatcher.submit` while [active]. True
-     * when the entity is drawn from the cache this frame (the renderer's submit is then skipped); false lets vanilla
+     * when the entity is drawn from the cache this frame (the renderer's submit is then skipped). False lets vanilla
      * submit it, and an entity seen for the first time in a cacheable state is captured in [prepare].
      */
     @JvmStatic
     fun entity(dispatcher: EntityRenderDispatcher, state: EntityRenderState): Boolean {
-        // Captures submit through the dispatcher themselves; GUI and picture-in-picture entities and Iris's shadow
+        // Captures submit through the dispatcher themselves. GUI and picture-in-picture entities and Iris's shadow
         // pass stay vanilla.
         if (Capture.capturingEntity || !RenderSystem.isRenderingLevel || shadowPass()) return false
         val entity = (state as EntityStateSource).`mobium$entity`() ?: return false
@@ -459,7 +459,7 @@ object StaticCache {
         entityEntries.put(entity.id, entry)?.let { previous -> if (previous !== entry) dropEntityEntry(previous) }
         entity.`mobium$setCacheEntry`(entry)
         if (rule.store(entry, state)) {
-            // Vanilla draws the entity this frame; it is captured in prepare and drawn from the cache from the next.
+            // Vanilla draws the entity this frame. It is captured in prepare and drawn from the cache from the next.
             entry.pendingState = state
             pendingEntities += entry
             entityDispatcher = dispatcher
@@ -499,7 +499,7 @@ object StaticCache {
 
     // region capture
 
-    /** Captures the objects that were first seen this frame; their entries become cacheable when this succeeds. */
+    /** Captures the objects that were first seen this frame. Their entries become cacheable when this succeeds. */
     private fun capturePending() {
         val dispatcher = captureDispatcher
         if (dispatcher != null) {
@@ -529,7 +529,7 @@ object StaticCache {
         val meshes = try {
             Capture.entity(dispatcher, state)
         } catch (e: Exception) {
-            Mobium.LOGGER.warn("Could not capture the {} {}; it stays on the vanilla path", rule.key, entry.entity, e)
+            Mobium.LOGGER.warn("Could not capture the {} {}, so it stays on the vanilla path", rule.key, entry.entity, e)
             Fallback.typeFailed(Module.STATIC_CACHE, rule.key, e)
             if (Fallback.isTypeDisabled(Module.STATIC_CACHE, rule.key)) ModuleStates.refresh("${rule.key} failed")
             null
@@ -553,8 +553,8 @@ object StaticCache {
         val meshes = try {
             Capture.blockEntity(dispatcher, vanilla)
         } catch (e: Exception) {
-            // This object stays on vanilla; repeated failures switch its type off for the session.
-            Mobium.LOGGER.warn("Could not capture the {} at {}; it stays on the vanilla path", rule.key, pos, e)
+            // This object stays on vanilla. Repeated failures switch its type off for the session.
+            Mobium.LOGGER.warn("Could not capture the {} at {}, so it stays on the vanilla path", rule.key, pos, e)
             Fallback.typeFailed(Module.STATIC_CACHE, rule.key, e)
             if (Fallback.isTypeDisabled(Module.STATIC_CACHE, rule.key)) ModuleStates.refresh("${rule.key} failed")
             null
@@ -565,7 +565,7 @@ object StaticCache {
         addParts(entry, sectionKey, meshes, pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble())
     }
 
-    /** Puts a captured object's meshes into its section's buckets; its local space starts at x, y, z. */
+    /** Puts a captured object's meshes into its section's buckets. Its local space starts at x, y, z. */
     private fun addParts(
         entry: CachedObject,
         sectionKey: Long,
@@ -760,7 +760,7 @@ object StaticCache {
         return grown
     }
 
-    /** Draws the visible cached objects; called at the end of the level's solid features. */
+    /** Draws the visible cached objects. Called at the end of the level's solid features. */
     @JvmStatic
     fun draw(renderPass: RenderPass) {
         var drawn = 0
@@ -850,7 +850,6 @@ object StaticCache {
 
     // region debug
 
-    /** Cached objects per rule key (debug screen, tests). */
     fun cachedCount(key: String? = null): Int =
         entries.values.count { it.cacheable && (key == null || it.rule.key == key) } +
             entityEntries.values.count { it.cacheable && (key == null || it.rule.key == key) }
@@ -863,7 +862,6 @@ object StaticCache {
         return sizes
     }
 
-    /** A few entries of one rule, for failure reports of the dev self-check. */
     fun describeEntries(key: String, limit: Int): String {
         val blockEntities = entries.values.filter { it.rule.key == key }.take(limit).map {
             "${it.blockEntity.blockPos.toShortString()} removed=${it.blockEntity.isRemoved} " +
@@ -885,7 +883,7 @@ object StaticCache {
         get() = lightStamps.size
 
     /** What the cache holds, draws and checked in the last frame, on one line (logs and check details). */
-    fun debugLine(): String = debugLines().joinToString("; ")
+    fun debugLine(): String = debugLines().joinToString(" | ")
 
     /** [debugLine] as three short lines for F3 `mobium:modules`. */
     fun debugLines(): List<String> {
@@ -896,7 +894,7 @@ object StaticCache {
                 Locale.ROOT, "%.1f of %d MB", budget.usedBytes / 1048576.0, budget.budgetBytes / MemoryBudget.BYTES_PER_MB
             ) + ", ${lastUploadBytes / 1024} KB uploaded",
             "Mobium static cache last frame: $lastFastHits fast, $lastSlowChecks full checks, $lastLightBumps light " +
-                "updates; $lightSectionsKept sections with light updates kept"
+                "updates, $lightSectionsKept sections with light updates kept"
         )
     }
 
@@ -905,7 +903,7 @@ object StaticCache {
 
 private val NO_PARTS = emptyArray<EntryPart>()
 
-/** Placeholder until an entry gets its renderer; never asked anything. */
+/** Placeholder until an entry gets its renderer. Never asked anything. */
 private val NO_RENDERER = object : BlockEntityRenderer<BlockEntity, BlockEntityRenderState> {
     override fun createRenderState() = BlockEntityRenderState()
 
@@ -929,7 +927,7 @@ abstract class CachedObject {
     @JvmField
     var cacheable = false
 
-    /** Bytes of cached vertex data, counted by the memory budget; 0 while nothing is cached. */
+    /** Bytes of cached vertex data, counted by the memory budget. 0 while nothing is cached. */
     @JvmField
     var bytes = 0L
 
@@ -940,7 +938,7 @@ abstract class CachedObject {
     @JvmField
     var volatileUntil = 0L
 
-    /** Dropped to stay within the memory budget; vanilla draws the object until the sweep lets it in again. */
+    /** Dropped to stay within the memory budget. Vanilla draws the object until the sweep lets it in again. */
     @JvmField
     var evicted = false
 
@@ -983,7 +981,6 @@ class CacheEntry(
     @JvmField
     var neighbourEntity: BlockEntity? = null
 
-    /** The [LightStamps] epoch the entry's light was last checked at. */
     @JvmField
     var lightEpoch = 0L
 
@@ -995,7 +992,7 @@ class CacheEntry(
     @JvmField
     var neighbourSection = 0L
 
-    /** What vanilla extracted in the frame this object was first seen; captured in [StaticCache.prepare]. */
+    /** What vanilla extracted in the frame this object was first seen. Captured in [StaticCache.prepare]. */
     @JvmField
     var pendingState: BlockEntityRenderState? = null
 
@@ -1039,11 +1036,10 @@ class EntityEntry(
     @JvmField
     var inputs: Any? = null
 
-    /** The state vanilla extracted in the frame this entity was first seen; captured in [StaticCache.prepare]. */
+    /** The state vanilla extracted in the frame this entity was first seen. Captured in [StaticCache.prepare]. */
     @JvmField
     var pendingState: EntityRenderState? = null
 
-    /** Why the capture could not be cached (debug output). */
     @JvmField
     var rejection: String? = null
 

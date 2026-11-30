@@ -12,7 +12,7 @@ import java.util.function.UnaryOperator
  * nor in existing ones, so its scenes are only ever built in a world made for them (docs/vanilla-notes.md §17).
  */
 object BenchPack {
-    /** Where the pack lies inside the jar; Fabric's built-in packs must be under `resourcepacks/`. */
+    /** Where the pack lies inside the jar. Fabric's built-in packs must be under `resourcepacks/`. */
     const val PATH = "resourcepacks/mobium-bench"
 
     /** The pack's id in the pack repository: Fabric uses the registered identifier, NeoForge adds `mod/`. */

@@ -1,10 +1,10 @@
 - Mobium now works on Minecraft's Vulkan renderer, both modules
 - Vertex offload now also draws items: dropped items, items in hands, frames and displays
-- Vertex offload works with Vitrail; the static cache stays off while Vitrail is installed
-- New build for the Minecraft 26.4 snapshot (26.4-snapshot-10), Fabric only
+- Vertex offload works with Vitrail. The static cache stays off while Vitrail is installed
+- New build for the Minecraft 26.4 pre-release (26.4-pre-2), Fabric only
 - The GPU part transform is now called vertex offload, in the settings and everywhere else
 - Settings reset to their defaults once: the settings file has a new format
-- Settings: Escape keeps your changes, as in the game's own options screens; Cancel drops them
+- Settings: Escape keeps your changes, as in the game's own options screens. Cancel drops them
 - Settings: a module's switch tells why the module stays off when another mod, the GPU or an error keeps it off
 - Settings: the module status list is gone (F3 `mobium:modules` shows it), and so is the unfinished Animation LOD preset
 - Sodium's Mobium page no longer has a button to Mobium's own settings screen

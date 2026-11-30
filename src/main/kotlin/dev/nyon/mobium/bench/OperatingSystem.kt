@@ -19,7 +19,6 @@ class OperatingSystem(private val root: Path) {
         return if (distribution.isEmpty()) java else "$distribution; $java"
     }
 
-    /** `PRETTY_NAME` of the first os-release file that can be read, or empty. */
     fun distribution(): String {
         for (file in OS_RELEASE) {
             val text = try {
@@ -43,7 +42,7 @@ class OperatingSystem(private val root: Path) {
             )
         }
 
-        /** The `PRETTY_NAME` value of an os-release file, without its quotes and backslash escapes; empty if unset. */
+        /** The `PRETTY_NAME` value of an os-release file, without its quotes and backslash escapes. Empty if unset. */
         fun prettyName(osRelease: String): String {
             for (line in osRelease.lines()) {
                 if (!line.startsWith("PRETTY_NAME=")) continue

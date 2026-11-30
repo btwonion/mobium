@@ -19,7 +19,7 @@ import java.util.IdentityHashMap
  * (`getAccurateNormal`, read from Sodium itself so that each platform's own value is used), else NeoForge's baked
  * normal. A list with a quad the expand pass cannot reproduce (more than four tint layers, an emission outside 0 to 15,
  * per-vertex normals, colours from NeoForge or Sodium) is remembered as such and stays on the vanilla path. Lookups per
- * submit allocate nothing; render thread only.
+ * submit allocate nothing. Render thread only.
  */
 object ItemMeshes {
     /** A list's mesh: its first quad in [MeshPool], or -1 when it stays vanilla, and its distinct sprites. */
@@ -53,7 +53,7 @@ object ItemMeshes {
     var quadCount = 0
         private set
 
-    /** The mesh of [quads], writing it on first sight; null if the list stays on the vanilla path. */
+    /** The mesh of [quads], writing it on first sight. Null if the list stays on the vanilla path. */
     fun of(quads: List<BakedQuad>): Mesh? {
         val last = lastMesh
         val mesh = if (quads === lastQuads && last != null && last.generation == MeshPool.generation) {
@@ -71,7 +71,7 @@ object ItemMeshes {
         return if (mesh.firstQuad >= 0) mesh else null
     }
 
-    /** Every mesh is written again when next drawn; called by [MeshPool.clear]. */
+    /** Every mesh is written again when next drawn. Called by [MeshPool.clear]. */
     fun clear() {
         meshes.clear()
         lastQuads = null
@@ -144,7 +144,7 @@ object ItemMeshes {
     }
 
     /**
-     * The normal NeoForge's `putBakedQuad` takes from [quad] instead of its face's (`applyBakedNormals`; NeoForge's
+     * The normal NeoForge's `putBakedQuad` takes from [quad] instead of its face's (`applyBakedNormals`: NeoForge's
      * `FaceBakery` gives every quad one): the packed normal if all four vertices have the same, 0 if the quad has none
      * (and on Fabric), null if they differ.
      */
@@ -160,8 +160,8 @@ object ItemMeshes {
     }
 
     /**
-     * The packed normal Sodium's `BakedModelEncoder` transforms for [quad] (`getAccurateNormal`), 0 without Sodium;
-     * null if its four vertices differ or Sodium has a colour other than white for one (the expand pass has one
+     * The packed normal Sodium's `BakedModelEncoder` transforms for [quad] (`getAccurateNormal`), 0 without Sodium.
+     * Null if its four vertices differ or Sodium has a colour other than white for one (the expand pass has one
      * normal per quad and no colour of the quad's).
      */
     private fun sodiumNormal(quad: BakedQuad): Int? {

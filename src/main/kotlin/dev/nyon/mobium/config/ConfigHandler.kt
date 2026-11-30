@@ -21,7 +21,7 @@ fun applyConfig(value: Config) {
 }
 
 /**
- * Called by Konfig after the file failed to decode as the current format; Konfig decodes whatever version the file
+ * Called by Konfig after the file failed to decode as the current format. Konfig decodes whatever version the file
  * names, so unknown keys must keep failing: that is what routes a file of another format here instead of silently
  * dropping its settings. No other format is converted: such a file gets the default config. A format change bumps
  * [CONFIG_VERSION] and adds a branch here for the version it replaces.

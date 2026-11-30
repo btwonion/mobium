@@ -1,10 +1,10 @@
 """Mobium's banner and featured image (1920x1080): a storage-room diorama rendered from the vanilla 26.3 textures, a
-stone title, the tagline in Minecraft's font and the README's benchmark numbers (ROWS; keep them equal to the README's
+stone title, the tagline in Minecraft's font and the README's benchmark numbers (ROWS: keep them equal to the README's
 Performance table).
 
     python3 media/banner/banner.py    # writes media/mobium-banner.png and media/mobium-featured.png
 
-Needs Pillow and Loom's 26.3 client jar (any Fabric build of the 26.3 target caches it; MC_JAR overrides the path)."""
+Needs Pillow and Loom's 26.3 client jar (any Fabric build of the 26.3 target caches it, and MC_JAR overrides the path)."""
 import os
 import math
 import random

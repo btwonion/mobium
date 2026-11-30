@@ -27,7 +27,7 @@ import java.util.IdentityHashMap
 /**
  * An entity row of the static cache's policy table (docs/architecture.md). Entities are extracted by vanilla every
  * frame (render states have no "unchanged" signal), so a rule compares the freshly extracted state with what it kept
- * when the entity was captured; while everything matches, the entity is drawn from the cache and vanilla's submit and
+ * when the entity was captured. While everything matches, the entity is drawn from the cache and vanilla's submit and
  * tessellation are skipped. Position (render state x/y/z, compared exactly) and light are compared by [StaticCache] for
  * every rule. Rules are asked per entity per frame, so [isStatic] and [same] must not allocate.
  */
@@ -38,13 +38,13 @@ abstract class EntityRule(key: String) : TypeRule(key) {
      */
     abstract fun isStatic(state: EntityRenderState): Boolean
 
-    /** Keeps what [state] draws besides position and light; false when the cache cannot take it. Once per capture. */
+    /** Keeps what [state] draws besides position and light. False when the cache cannot take it. Once per capture. */
     abstract fun store(entry: EntityEntry, state: EntityRenderState): Boolean
 
     abstract fun same(entry: EntityEntry, state: EntityRenderState): Boolean
 }
 
-/** The entity rules by vanilla entity type; modded entities, even subclasses, stay on vanilla. */
+/** The entity rules by vanilla entity type. Modded entities, even subclasses, stay on vanilla. */
 object EntityPolicy {
     private val rules = IdentityHashMap<EntityType<*>, EntityRule>()
 
@@ -60,7 +60,7 @@ object EntityPolicy {
     fun ruleFor(entity: Entity): EntityRule? = rules[entity.type]
 
     /**
-     * What every rule leaves to vanilla: outlines (glowing; drawn in the outline pass), name tags (text facing the
+     * What every rule leaves to vanilla: outlines (glowing, drawn in the outline pass), name tags (text facing the
      * camera), leashes and riding a minecart (an offset interpolated every frame).
      */
     @JvmStatic
@@ -257,7 +257,7 @@ object ArmorStands : EntityRule("armor_stands") {
 /**
  * Block and item display entities: cached while they use the `FIXED` billboard (the other modes turn with the camera),
  * their transformation has finished interpolating, and their render state (transformation, billboard, brightness,
- * shadow, glow colour; replaced as a whole when any of it changes), rotation and block or item stay the same. Moving
+ * shadow, glow colour, replaced as a whole when any of it changes), rotation and block or item stay the same. Moving
  * displays change their position every frame and take the vanilla path.
  *
  * A block display's block state is compared too: with Fabric's renderer API the block model is a mesh that

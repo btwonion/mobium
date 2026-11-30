@@ -14,10 +14,10 @@ import org.lwjgl.vulkan.VK10
 /**
  * What vertex offload needs from Minecraft's Vulkan backend beyond Renderpearl's API (docs/vanilla-notes.md §18, §23):
  * storage and transfer source usage on vertex buffers, which the expand pass writes and the check copies out, and,
- * where the GPU has them, 64-bit floats in shaders through an optional feature set of Mobium's own ([FLOAT64]);
- * without them the expand pass computes in integers (§26). Three mixins in `mixins/vulkan` provide them, each
+ * where the GPU has them, 64-bit floats in shaders through an optional feature set of Mobium's own ([FLOAT64]).
+ * Without them the expand pass computes in integers (§26). Three mixins in `mixins/vulkan` provide them, each
  * `require = 0`: when the device or the usage hook does not apply, [available] stays false and vertex offload stays off
- * on Vulkan with a reason instead of the game crashing; without the feature set hook it runs with integers.
+ * on Vulkan with a reason instead of the game crashing. Without the feature set hook it runs with integers.
  *
  * Vanilla's device and buffers change only in sessions where vertex offload can run on Vulkan: never while an installed
  * mod keeps it on the vanilla path ([heldBack]).
@@ -61,7 +61,7 @@ object VulkanSupport {
 
     /**
      * Whether vertex buffers get `VK_BUFFER_USAGE_STORAGE_BUFFER_BIT` (the expand pass writes them) and
-     * `VK_BUFFER_USAGE_TRANSFER_SRC_BIT` (the check copies them out); read by the `VulkanConst` hook.
+     * `VK_BUFFER_USAGE_TRANSFER_SRC_BIT` (the check copies them out). Read by the `VulkanConst` hook.
      */
     @JvmStatic
     var storageVertexBuffers = false

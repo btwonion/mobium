@@ -5,20 +5,20 @@
 // replaces (docs/vanilla-notes.md §16): JOML without fused multiply-adds for positions and the face normal, Iris
 // 1.11.7's NormalHelper for the tangent. Square roots and divisions are correctly rounded as in Java (`(float)
 // Math.sqrt(double)`, float division), which GPUs do not do on their own: see sqrtFloat, which exists twice. With
-// 64-bit floats the GPU's result is corrected by exact double residuals; with MOBIUM_INTEGER defined, for GPUs without
+// 64-bit floats the GPU's result is corrected by exact double residuals. With MOBIUM_INTEGER defined, for GPUs without
 // 64-bit floats in shaders, the results are computed in 32-bit integers and the shader uses no double
 // (docs/vanilla-notes.md §26). Both write the same bytes.
 //
 // Buffers, all arrays of 32-bit words:
-//   meshes   per quad 22 words (MeshPool.kt): 4 x (x/16, y/16, z/16, u, v), then the face's Direction ordinal, then 0;
-//            or in Sodium's layout corner origin xyz, sizes xyz, 4 x (corner, u, v), 2 unused, Direction | 0x100, 0;
-//            or for an item's baked quad 4 x (x, y, z, u, v), then Direction | 0x200 if NeoForge uses its baked normal
+//   meshes   per quad 22 words (MeshPool.kt): 4 x (x/16, y/16, z/16, u, v), then the face's Direction ordinal, then 0.
+//            Or in Sodium's layout corner origin xyz, sizes xyz, 4 x (corner, u, v), 2 unused, Direction | 0x100, 0.
+//            Or for an item's baked quad 4 x (x, y, z, u, v), then Direction | 0x200 if NeoForge uses its baked normal
 //            | tint index << 12 | emission << 16 (tint 15: untinted), then the quad's packed normal (Sodium's, or
-//            NeoForge's baked one; ItemMeshes.kt)
-//   frame    cubes at cubeOffset (4 words: first quad, mesh quad, part, first vertex in its draw; for an item, a run of
+//            NeoForge's baked one, ItemMeshes.kt)
+//   frame    cubes at cubeOffset (4 words: first quad, mesh quad, part, first vertex in its draw, for an item a run of
 //            quads in one draw), parts at partOffset (32 words, OffloadBatch.kt), draw slots at slotOffset (1 word: the
 //            draw's first vertex)
-//   vertices the staged vertex buffer vanilla uploaded this frame; this pass fills the ranges Mobium reserved in it
+//   vertices the staged vertex buffer vanilla uploaded this frame. This pass fills the ranges Mobium reserved in it
 //
 // Compiled as a compute shader, or with MOBIUM_VERTEX defined as a vertex shader drawn as points with rasterisation
 // off (ExpandPass.kt): the same code, one vertex per quad. On Vulkan (VulkanExpand.kt) compiled to SPIR-V by shaderc,
@@ -136,8 +136,8 @@ vec3 transformPosition(uint p, uint kind, float x, float y, float z) {
 const uint FLOAT_INFINITY = 0x7F800000u;
 const uint FLOAT_NAN = 0x7FC00000u;
 
-// The magnitude bits of a finite float other than 0 as mantissa * 2^(exponent - 150) with 2^23 <= mantissa < 2^24;
-// a denormal's mantissa is shifted up.
+// The magnitude bits of a finite float other than 0 as mantissa * 2^(exponent - 150) with 2^23 <= mantissa < 2^24.
+// A denormal's mantissa is shifted up.
 void unpackFloat(uint magnitude, out uint mantissa, out int exponent) {
     exponent = int(magnitude >> 23);
     mantissa = magnitude & 0x7FFFFFu;
@@ -244,7 +244,7 @@ float divideFloat(float a, float b) {
     uint below = quotient & ((1u << dropped) - 1u);
     uint midpoint = 1u << (dropped - 1);
     if (below > midpoint || (below == midpoint && (sticky || (mantissa & 1u) != 0u))) mantissa += 1u;
-    // The mantissa's top bit (and a carry from rounding) adds into the exponent field; past the largest float: infinity.
+    // The mantissa's top bit (and a carry from rounding) adds into the exponent field. Past the largest float: infinity.
     uint bits = (uint(field - 1) << 23) + mantissa;
     if (bits >= FLOAT_INFINITY) bits = FLOAT_INFINITY;
     return uintBitsToFloat(negative | bits);
@@ -430,7 +430,7 @@ vec3 sodiumCorner(uint p, uint m, uint corner) {
     precise float cx = partFloat(p, P_MATRIX + 0u) * ox + (partFloat(p, P_MATRIX + 3u) * oy + (partFloat(p, P_MATRIX + 6u) * oz + partFloat(p, P_MATRIX + 9u)));
     precise float cy = partFloat(p, P_MATRIX + 1u) * ox + (partFloat(p, P_MATRIX + 4u) * oy + (partFloat(p, P_MATRIX + 7u) * oz + partFloat(p, P_MATRIX + 10u)));
     precise float cz = partFloat(p, P_MATRIX + 2u) * ox + (partFloat(p, P_MATRIX + 5u) * oy + (partFloat(p, P_MATRIX + 8u) * oz + partFloat(p, P_MATRIX + 11u)));
-    // Corner bits: 1 = +x, 2 = +y (2 and 3 go through c100 / c010), 4 = +z; ModelCuboid's numbering.
+    // Corner bits: 1 = +x, 2 = +y (2 and 3 go through c100 / c010), 4 = +z. ModelCuboid's numbering.
     // 0 c000, 1 c100, 2 c110, 3 c010, 4 c001, 5 c101, 6 c111, 7 c011.
     bool px = corner == 1u || corner == 2u || corner == 5u || corner == 6u;
     bool py = corner == 2u || corner == 3u || corner == 6u || corner == 7u;
@@ -601,7 +601,7 @@ void main() {
         }
         uv[i] = vec2(u, w);
     }
-    // Iris replaces the normals of vertices written one by one; Sodium's pushed cubes keep theirs.
+    // Iris replaces the normals of vertices written one by one. Sodium's pushed cubes keep theirs.
     bool faceNormal = iris && !sodiumLayout && (flags & FLAG_IRIS_FACE_NORMAL) != 0u;
     bool bakedNormal = itemQuads && !itemSodium && (last & 0x200u) != 0u;
     uint normal = 0u;

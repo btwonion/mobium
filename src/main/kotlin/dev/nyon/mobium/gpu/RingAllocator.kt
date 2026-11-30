@@ -3,7 +3,7 @@ package dev.nyon.mobium.gpu
 /**
  * The arithmetic of [RingBuffer] without GPU objects, unit-tested: [slots] regions used round-robin, one per frame in
  * flight, each handing out aligned ranges from offset 0 every time its frame comes round. A slot that is too small
- * for a frame's data doubles until it fits; the other slots grow when their turn comes and they need it.
+ * for a frame's data doubles until it fits. The other slots grow when their turn comes and they need it.
  */
 class RingAllocator(initialCapacity: Long, val alignment: Long = DEFAULT_ALIGNMENT, val slots: Int = FRAMES_IN_FLIGHT) {
     private val capacities = LongArray(slots) { initialCapacity }
@@ -23,7 +23,7 @@ class RingAllocator(initialCapacity: Long, val alignment: Long = DEFAULT_ALIGNME
 
     fun capacity(slot: Int = this.slot): Long = capacities[slot]
 
-    /** Moves to the next slot and empties it; the caller first waits until the GPU is done with that slot. */
+    /** Moves to the next slot and empties it. The caller first waits until the GPU is done with that slot. */
     fun nextFrame(): Int {
         slot = (slot + 1) % slots
         used = 0L
@@ -47,7 +47,7 @@ class RingAllocator(initialCapacity: Long, val alignment: Long = DEFAULT_ALIGNME
         return capacity
     }
 
-    /** Records that the current slot's buffer was replaced by one of [capacity] bytes; what was used stays used. */
+    /** Records that the current slot's buffer was replaced by one of [capacity] bytes. What was used stays used. */
     fun grow(capacity: Long) {
         require(capacity >= capacities[slot]) { "a slot never shrinks: $capacity < ${capacities[slot]}" }
         capacities[slot] = capacity

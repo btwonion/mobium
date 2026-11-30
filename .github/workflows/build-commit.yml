@@ -40,7 +40,7 @@ jobs:
             loader: fabric
           - version: "26.3"
             loader: neoforge
-          # The 26.4 snapshot, Fabric only: NeoForge has no 26.4 build yet
+          # The 26.4 pre-release, Fabric only: NeoForge has no 26.4 build yet
           - version: "26.4"
             loader: fabric
 
@@ -55,9 +55,9 @@ jobs:
         run: chmod +x gradlew
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
-      # Fabric client gametests run inside `check`; they need a display, provided by xvfb with Mesa's software OpenGL.
+      # Fabric client gametests run inside `check`. They need a display, provided by xvfb with Mesa's software OpenGL.
       # Minecraft asks SDL for an OpenGL 3.3 core context with an sRGB-capable framebuffer. Xvfb's GLX offers no such
-      # visual ("Couldn't find matching GLX visual"; the game then waits on its "no graphics backend" screen until the
+      # visual ("Couldn't find matching GLX visual": the game then waits on its "no graphics backend" screen until the
       # job times out), so SDL is told to use Mesa's EGL on X11 instead, which supports sRGB surfaces. SDL 3 calls the
       # hint SDL_VIDEO_FORCE_EGL (SDL 2's SDL_VIDEO_X11_FORCE_EGL no longer exists). Checked locally with
       # SDL_VIDEO_DRIVER=x11 and llvmpipe: the game starts and the gametests pass.
@@ -94,7 +94,7 @@ jobs:
       # The gametests a second time on Minecraft's Vulkan backend, on Mesa's lavapipe (software Vulkan, with
       # shaderFloat64): the static cache and vertex offload with its byte-for-byte validation. Dev runs on Vulkan leave Iris
       # out (it stops the game there).
-      # The loader is pointed at lavapipe's manifest alone; its file name differs between distributions.
+      # The loader is pointed at lavapipe's manifest alone, since its file name differs between distributions.
       - name: Install Mesa's software Vulkan
         if: matrix.loader == 'fabric'
         run: |

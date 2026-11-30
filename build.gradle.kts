@@ -44,7 +44,7 @@ val vulkanValidation = findProperty("mobium.vulkanValidation")?.toString()?.let 
 val vitrail = findProperty("mobium.vitrail")?.toString()?.let { it != "false" } ?: false
 val vitrailCache = findProperty("mobium.vitrailCache")?.toString()?.let { it != "false" } ?: false
 // -Pmobium.offloadArithmetic=integer: vertex offload's expand pass as on a GPU without 64-bit floats in shaders (on
-// Vulkan the device is created without shaderFloat64; docs/vanilla-notes.md §26).
+// Vulkan the device is created without shaderFloat64, docs/vanilla-notes.md §26).
 val offloadArithmetic: String? = findProperty("mobium.offloadArithmetic")?.toString()
 // -Pmobium.vulkanCpuDevice: 26.4 skips CPU Vulkan devices such as Mesa's lavapipe (CI's Vulkan gametests) unless the
 // system property renderpearl.vulkan.allowcpudevice is set (docs/vanilla-notes.md §20). Not by default: with it, a
@@ -165,7 +165,7 @@ if (isFabric) {
         dependsOn("runClientGameTest")
     }
 
-    // CI runs Gradle inside its own 24-bit xvfb-run (build-commit.yml); Loom would otherwise wrap client runs in another
+    // CI runs Gradle inside its own 24-bit xvfb-run (build-commit.yml). Loom would otherwise wrap client runs in another
     // xvfb-run with an 8-bit screen, where Minecraft finds no GLX visual.
     tasks.withType<AbstractRunTask>().configureEach {
         useXvfb = false
@@ -218,7 +218,7 @@ val buildInfo by tasks.registering(WriteProperties::class) {
     property("commit", gitDescribe)
 }
 // The benchmark datapack ships inside the jar as a built-in data pack that players switch on under Create New World →
-// Data Packs (bench/BenchPack.kt); benchmark/mobium-bench stays the only copy.
+// Data Packs (bench/BenchPack.kt). benchmark/mobium-bench stays the only copy.
 val benchPackDir = layout.buildDirectory.dir("generated/mobium-bench-pack")
 val benchPack by tasks.registering(Sync::class) {
     from(rootDir.resolve("benchmark/mobium-bench"))
@@ -237,7 +237,7 @@ stonecutter {
     listOf("neoforge", "fabric").map { it to (loader == it) }
         .forEach { (name, isCurrent) -> constants[name] = isCurrent }
 
-    // Classes that moved package; src/ names them as the active version does (docs/vanilla-notes.md §28).
+    // Classes that moved package. src/ names them as the active version does (docs/vanilla-notes.md §28).
     replacements.string(current.parsed >= "26.4") {
         replace("com.mojang.renderpearl.api.vertex.VertexFormat", "com.mojang.blaze3d.vertex.VertexFormat")
     }
@@ -292,7 +292,7 @@ dependencies {
         }
     }
 
-    // Mobium must load without these; they are compiled against and put on the dev runtime classpath only. A target
+    // Mobium must load without these. They are compiled against and put on the dev runtime classpath only. A target
     // whose Minecraft version they have no builds for yet compiles against older ones and leaves them off the runtime
     // classpath (vers.compatRuntime=false).
     val compatRuntime = prop("vers.compatRuntime") { it != "false" } ?: true
@@ -314,7 +314,7 @@ dependencies {
     prop("vers.deps.sodiumApi") { "modstitchModCompileOnly"("net.caffeinemc:sodium-$loader-api:$it") }
     compatDependency("sodium") { "maven.modrinth:sodium:$it" }
     // Iris 1.11.7 calls OpenGL while Minecraft starts its renderer and so stops the game on Vulkan chosen by launch
-    // argument; with Vulkan in options.txt it switches its own mixins off (docs/vanilla-notes.md §21). Dev runs on
+    // argument. With Vulkan in options.txt it switches its own mixins off (docs/vanilla-notes.md §21). Dev runs on
     // Vulkan go without it unless the API comes from options.txt.
     compatDependency("iris", runtime = graphicsBackend != "vulkan" || backendFromOptions) { "maven.modrinth:iris:$it" }
     compatDependency("etf") { "maven.modrinth:entitytexturefeatures:$it" }
@@ -327,7 +327,7 @@ dependencies {
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.launcher)
-    // Loom puts Minecraft's libraries on the unit tests' runtime classpath, ModDevGradle does not; the classes under test
+    // Loom puts Minecraft's libraries on the unit tests' runtime classpath, ModDevGradle does not. The classes under test
     // use fastutil (LightStamps, MemoryBudget), so the NeoForge targets add it at Minecraft's version.
     prop("vers.deps.fastutil") { testRuntimeOnly("it.unimi.dsi:fastutil:$it") }
 }
@@ -394,8 +394,9 @@ publishMods {
     curseforge {
         projectId = "1759818"
         accessToken = providers.environmentVariable("CURSEFORGE_API_KEY")
-        // CurseForge has one game version for all of a version's snapshots: 26.4-snapshot-8 goes up as 26.4-snapshot
-        minecraftVersions.addAll(supportedMcVersions.map { it.replace(Regex("-snapshot-\\d+$"), "-snapshot") })
+        // CurseForge has one game version for a version's snapshots, pre-releases and release candidates together:
+        // 26.4-pre-2 goes up as 26.4-snapshot (docs/vanilla-notes.md §28)
+        minecraftVersions.addAll(supportedMcVersions.map { it.replace(Regex("-(snapshot|pre|rc)-\\d+$"), "-snapshot") })
         client = true
         server = false
 

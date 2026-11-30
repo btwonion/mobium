@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Times the level's submit stage (split by entities and block entities) and its prepare stage, and marks both so that
- * model submits and prepares can be attributed; with timers off the wrappers only call through. Also runs the static
+ * model submits and prepares can be attributed. With timers off the wrappers only call through. Also runs the static
  * cache's prepare after the level's prepare stage and draws its cached objects in the solid pass (both no-ops while
  * the cache is off).
  */

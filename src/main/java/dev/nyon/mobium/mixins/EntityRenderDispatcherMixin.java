@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Static cache for entities. Entities are always extracted; for an entity drawn from the cache this frame
+ * Static cache for entities. Entities are always extracted. For an entity drawn from the cache this frame
  * the renderer's own submit is skipped, so vanilla neither submits nor tessellates it, while the dispatcher still
  * submits its flame and shadow. Fallback: while the cache is off, or the entity is not cacheable this frame
  * ({@code EntityPolicy}), the renderer's submit runs unchanged. Also marks the model submits of entity types excluded
@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherMixin {
-    // Render states carry no reference to their entity; the cache keys its entries by entity. Only the states of types
+    // Render states carry no reference to their entity. The cache keys its entries by entity. Only the states of types
     // the cache may take get one, so other holders of render states keep no entity alive. No behaviour change.
     @Inject(method = "extractEntity", at = @At("RETURN"))
     private void mobium$linkEntity(Entity entity, float partialTicks, CallbackInfoReturnable<EntityRenderState> cir) {

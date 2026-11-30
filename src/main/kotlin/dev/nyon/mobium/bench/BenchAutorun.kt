@@ -21,7 +21,7 @@ import java.time.format.DateTimeFormatter
  * start, Mobium reads and deletes it, puts the fullscreen window on the monitor whose name contains `display` at once,
  * opens its world (unless the launcher's quick play already did), runs each `command` line in turn as a client command
  * (`mobium suite`, `mobium compare vertex_offload`, …), waiting for each plan to finish, then writes `autorun-done`
- * next to it and quits the game. The first command waits until the window is on that monitor; the move is repeated
+ * next to it and quits the game. The first command waits until the window is on that monitor. The move is repeated
  * until it is, and a window that never gets there stops the autorun before it measures anything. File format, one
  * `key=value` per line: `world=`, `display=` (optional), any number of `command=`. Nothing happens without the file.
  * The log also notes each monitor the window appears on and each time it loses or regains focus or is minimized:
@@ -42,7 +42,7 @@ object BenchAutorun {
     private const val MOVE_TICKS = 3 * TICKS_PER_SECOND
     private const val MOVES = 10
 
-    /** Written to `autorun-done` when the window never reached the monitor; `bench_round.py` looks for it. */
+    /** Written to `autorun-done` when the window never reached the monitor. `bench_round.py` looks for it. */
     const val NOT_MOVED = "did not reach the monitor"
 
     /** How long a command may take to start a plan before it counts as refused (its reason is in chat and the log). */
@@ -57,7 +57,7 @@ object BenchAutorun {
     private var world = ""
     private var display = ""
 
-    /** SDL id of the monitor named by `display`; 0 when none is named or none has that name. */
+    /** SDL id of the monitor named by `display`. 0 when none is named or none has that name. */
     private var target = 0
     private var moves = 0
     private var sinceMove = 0
@@ -86,9 +86,9 @@ object BenchAutorun {
             }
         }
         note("started (build ${Mobium.BUILD}): world \"$world\", display \"$display\", ${commands.size} commands")
-        // The game opens on whichever display the desktop chooses; moving before the world loads keeps the round from
+        // The game opens on whichever display the desktop chooses. Moving before the world loads keeps the round from
         // looking as if it ran on the wrong one. Each tick checks where the window is and repeats a move that did not
-        // arrive; the first command waits for it.
+        // arrive. The first command waits for it.
         if (display.isNotEmpty()) target = findDisplay(display)
         if (target != 0) move(minecraft)
         focused = minecraft.window.isFocused
@@ -124,7 +124,7 @@ object BenchAutorun {
                     startNext(minecraft)
                 }
                 moves >= MOVES && sinceMove >= MOVE_TICKS -> {
-                    note("the window $NOT_MOVED \"$display\" after $moves moves (it is on ${shownOn(minecraft)}); stopping")
+                    note("the window $NOT_MOVED \"$display\" after $moves moves (it is on ${shownOn(minecraft)}), stopping")
                     quit(minecraft)
                 }
             }
@@ -197,7 +197,7 @@ object BenchAutorun {
         Mobium.LOGGER.info("Mobium bench autorun: {}", line)
     }
 
-    /** The SDL id of the first display whose name contains [part]; 0 (and a note) when there is none. */
+    /** The SDL id of the first display whose name contains [part]. 0 (and a note) when there is none. */
     private fun findDisplay(part: String): Int {
         val displays = SDLVideo.SDL_GetDisplays() ?: return 0.also { note("no displays: ${SDLError.SDL_GetError()}") }
         try {
@@ -217,7 +217,7 @@ object BenchAutorun {
 
     /**
      * Repeats the move while the window is not on [target], each time [MOVE_TICKS] after the last, at most [MOVES]
-     * times; notes each monitor the window appears on.
+     * times. Notes each monitor the window appears on.
      */
     private fun keepOnTarget(minecraft: Minecraft) {
         sinceMove++
@@ -235,7 +235,7 @@ object BenchAutorun {
     /**
      * Whether the compositor shows the window on [target] in a fullscreen mode. SDL answers every "which display" query
      * for a fullscreen window with the display of the mode it was given (`SDL_GetDisplayForWindow`, and vanilla's
-     * `findBestMonitor` with it), whether or not the window got there; the move events vanilla keeps in `Window.x/y`
+     * `findBestMonitor` with it), whether or not the window got there. The move events vanilla keeps in `Window.x/y`
      * carry the origin of the monitor the window really is on (vanilla-notes §29).
      */
     private fun onTarget(minecraft: Minecraft): Boolean {
@@ -259,7 +259,7 @@ object BenchAutorun {
 
     /**
      * Asks SDL to put the fullscreen window on [target], in its mode closest to the protocol's 1920×1080 at the desktop
-     * refresh rate. The launcher starts the game on whichever display the desktop chooses; SDL moves a fullscreen window
+     * refresh rate. The launcher starts the game on whichever display the desktop chooses. SDL moves a fullscreen window
      * to the display of the mode it is given (also on Wayland, which does not let windows position themselves). The
      * compositor applies the move later, or drops it (vanilla-notes §29): [keepOnTarget] checks and repeats it. Vanilla
      * reads the active mode and display back from SDL, so the run records them.

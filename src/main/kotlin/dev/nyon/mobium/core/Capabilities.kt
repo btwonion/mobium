@@ -27,8 +27,8 @@ enum class GraphicsBackend {
  * @param glVertexStores is true when, on top of [glCompute], vertex shaders may write three shader storage buffers
  * (`GL_MAX_VERTEX_SHADER_STORAGE_BLOCKS`, which OpenGL lets be 0), so that the expand pass can run as a point draw.
  * @param multiDrawIndirect is Renderpearl's own `DeviceFeatures.multiDrawIndirect()`.
- * @param vulkanCompute is true on Vulkan when vertex buffers can be storage buffers ([VulkanSupport.available]);
- * compute shaders themselves are core Vulkan.
+ * @param vulkanCompute is true on Vulkan when vertex buffers can be storage buffers ([VulkanSupport.available]).
+ * Compute shaders themselves are core Vulkan.
  * @param shaderDoubles is true when vertex offload's expand shader may use 64-bit floats for its correctly rounded
  * square roots and divisions: on OpenGL with [glCompute] and core 4.0 or `ARB_gpu_shader_fp64` (every 4.3 context), on
  * Vulkan where the device has `shaderFloat64` enabled. Without them it computes these in integers
@@ -50,7 +50,7 @@ class Capabilities(
         get() = glCompute || vulkanCompute
 
     fun describe(): String =
-        "$backendName on $deviceName ($vendor, $driverInfo); compute: ${yesNo(compute)}, shader doubles: " +
+        "$backendName on $deviceName ($vendor, $driverInfo) | compute: ${yesNo(compute)}, shader doubles: " +
             "${yesNo(shaderDoubles)}, vertex-stage stores: ${yesNo(glVertexStores)}, multi-draw indirect: ${yesNo(multiDrawIndirect)}"
 
     private fun yesNo(value: Boolean) = if (value) "yes" else "no"

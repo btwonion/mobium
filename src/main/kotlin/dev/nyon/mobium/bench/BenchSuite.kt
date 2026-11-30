@@ -36,7 +36,7 @@ import java.util.Locale
  * Runs benchmark plans unattended: `/mobium suite`, `compare` ([ModuleComparison]), `cachecost` ([CacheCost]), `stages`
  * and the players' `/mobium benchmark` (docs/benchmarks.md, *Tools*). A plan builds each scene through the integrated
  * server (singleplayer, no cheats needed), lets it settle for at least [SETTLE_SECONDS] and until section rebuilds,
- * light updates and server ticks have calmed down, then records; the medians are rewritten after every run, so quitting
+ * light updates and server ticks have calmed down, then records. The medians are rewritten after every run, so quitting
  * halfway keeps what was measured. A plan does not start when the instance declares another setup than the active one
  * ([BenchEnvironment]). Ticked once per client tick on the render thread.
  */
@@ -67,9 +67,9 @@ object BenchSuite {
     private const val NANOS_PER_SECOND = 1_000_000_000L
 
     /**
-     * One benchmark run of the plan; [cache] and [offload] null leave the static cache and vertex offload as they are,
+     * One benchmark run of the plan. [cache] and [offload] null leave the static cache and vertex offload as they are,
      * [stage] null leaves vertex offload's expand pass to its own choice ([ExpandPass.stage]).
-     * [skipDraws] records the cached objects without drawing them (`StaticCache.skipDraws`; the setup is then named
+     * [skipDraws] records the cached objects without drawing them (`StaticCache.skipDraws`, with the setup named
      * `…+cache+nodraw`). [mobium] switches all of Mobium off or on through the A/B state, which then decides the
      * modules as in normal play.
      */
@@ -117,7 +117,7 @@ object BenchSuite {
     val isActive: Boolean
         get() = state != State.IDLE
 
-    /** True while a plan switches the modules itself; `/mobium benchmark` leaves that to the A/B state. */
+    /** True while a plan switches the modules itself. `/mobium benchmark` leaves that to the A/B state. */
     val decidesModules: Boolean
         get() = isActive && kind != Kind.BENCHMARK
 
@@ -133,7 +133,7 @@ object BenchSuite {
     /** The scene `/mobium compare` uses without one: where the module does the most. */
     fun compareScene(module: Module): String = if (module == Module.STATIC_CACHE) "storage_room" else "mob_pen_live"
 
-    /** Starts `/mobium compare`: [scene] with [module] off and on in turn; returns an error message or null. */
+    /** Starts `/mobium compare`: [scene] with [module] off and on in turn. Returns an error message or null. */
     fun startCompare(module: Module, seconds: Int, runs: Int, scene: String): Component? {
         if (scene !in SCENES) return Component.translatable("mobium.suite.unknown_scene", scene)
         val plan = (1..runs).flatMap {
@@ -180,7 +180,7 @@ object BenchSuite {
     }
 
     /**
-     * Starts `/mobium benchmark`; returns an error message or null. Refuses outside a classic superflat world with the
+     * Starts `/mobium benchmark`. Returns an error message or null. Refuses outside a classic superflat world with the
      * Mobium Benchmark data pack, so the scenes are never built in a world the player uses, and when Mobium cannot run
      * at all.
      */
@@ -250,7 +250,7 @@ object BenchSuite {
     private fun reason(status: ModuleStatus): Component = Component.translatable(status.reason!!.translationKey, status.detail)
 
     /**
-     * A plan that measures one module switches it itself, even if it is off in the settings (which are not saved); the
+     * A plan that measures one module switches it itself, even if it is off in the settings (which are not saved). The
      * A/B key does not count.
      */
     private fun startModulePlan(plan: List<Step>, seconds: Int, kind: Kind, module: Module): Component? {
@@ -302,7 +302,6 @@ object BenchSuite {
     fun tick(minecraft: Minecraft) {
         if (state == State.IDLE) return
         if (minecraft.level == null) {
-            // Left the world: stop, and put back what the plan changed.
             finishPlan(aborted = true)
             return
         }
@@ -436,7 +435,6 @@ object BenchSuite {
         report()
     }
 
-    /** Median of every run of one scene and setup. */
     private class Medians(
         val scene: String,
         val setup: String,
@@ -556,7 +554,7 @@ object BenchSuite {
         rows.append("# loader,${Compat.LOADER}\n")
     }
 
-    /** Rewrites `<kind>-<stamp>.csv` (`suite-…`, `compare-…`) with the medians of the runs so far; null on failure. */
+    /** Rewrites `<kind>-<stamp>.csv` (`suite-…`, `compare-…`) with the medians of the runs so far. Null on failure. */
     private fun writeMedians(): Path? {
         val rows = StringBuilder()
         rows.append("scene,setup,runs,avg_ms,avg_fps,low1_fps,p95_ms")
@@ -607,7 +605,7 @@ object BenchSuite {
         }
     }
 
-    /** Runs with frames that vanilla capped itself (window minimized or not focused); their numbers do not count. */
+    /** Runs with frames that vanilla capped itself (window minimized or not focused). Their numbers do not count. */
     private fun throttledRuns(): Int {
         var count = 0
         for (result in results) if (result.throttledFrames > 0) count++
@@ -619,7 +617,7 @@ object BenchSuite {
         if (throttled == 0) return
         chat(Component.translatable("mobium.suite.throttled", throttled, results.size))
         Mobium.LOGGER.warn(
-            "{} of {} runs ran under the game's own frame cap (window minimized or not focused); medians include them",
+            "{} of {} runs ran under the game's own frame cap (window minimized or not focused), and the medians include them",
             throttled, results.size
         )
     }

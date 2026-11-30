@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 /**
  * Lets {@code /mobium benchmark} set the render and entity distance for its runs and put them back without switching
  * the graphics preset to Custom, as applying a preset does ({@code Options.applyGraphicsPreset}). Reads and writes the
- * flag only; nothing else changes.
+ * flag only. Nothing else changes.
  */
 @Mixin(Options.class)
 public interface OptionsAccessor {

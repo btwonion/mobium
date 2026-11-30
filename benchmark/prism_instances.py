@@ -37,14 +37,14 @@ SETUPS = {
     "D-all": ("mobium-bench-d", "Mobium Bench D (all)", "Sodium + Iris + EMF/ETF, shader pack and Fresh Animations", "sodium+iris+emf+fa", True, True),
 }
 
-# The packs of the setups (docs/benchmarks.md; the light pack is in none of them yet), pinned so every round
+# The packs of the setups (docs/benchmarks.md, none of them with the light pack yet), pinned so every round
 # measures the same thing.
 SHADER_PACK = ("complementary-reimagined", "r5.9.3")
 FRESH_ANIMATIONS = ("fresh-animations", "1.11.1")
 MODRINTH = "https://api.modrinth.com/v2"
 USER_AGENT = "btwonion/mobium benchmark/prism_instances.py"
 
-# docs/benchmarks.md "Settings"; only written when the instance has no options.txt yet.
+# docs/benchmarks.md "Settings". Only written when the instance has no options.txt yet.
 OPTIONS = {
     "version": str(DATA_VERSION),
     "fullscreen": "true",
@@ -72,7 +72,7 @@ def default_prism_dir() -> Path:
     ):
         if candidate.is_dir():
             return candidate
-    raise SystemExit("Prism Launcher data directory not found; pass --prism")
+    raise SystemExit("Prism Launcher data directory not found. Pass --prism")
 
 
 def write_pack(instance: Path) -> None:
@@ -117,7 +117,7 @@ def quote(value: str) -> str:
 
 
 def general_keys(config: Path) -> dict[str, str]:
-    """The [General] keys of a Prism instance.cfg (a QSettings INI file); empty if there is none."""
+    """The [General] keys of a Prism instance.cfg (a QSettings INI file). Empty if there is none."""
     values = {}
     section = "[General]"
     for line in config.read_text().splitlines() if config.exists() else []:
@@ -132,7 +132,7 @@ def general_keys(config: Path) -> dict[str, str]:
 def set_general_keys(config: Path, values: dict[str, str]) -> None:
     """Sets keys in the [General] section of a Prism instance.cfg, where Prism reads instance settings. Earlier versions
     of this script appended them to the end of the file, which put them into the section Prism had added last ([UI]),
-    where Prism ignores them; those copies are dropped."""
+    where Prism ignores them. Those copies are dropped."""
     sections: list[list[str]] = [[]]
     for line in config.read_text().splitlines():
         if line.startswith("["):
@@ -167,7 +167,7 @@ def last_launch(instance: Path) -> int:
 
 def find_instance(instances: Path, folder: str, name: str) -> Path:
     """The instance's folder. Prism renames an instance's folder to its display name, so folders with that name count
-    too; if there are several (a run that made the folder again after Prism had renamed it), the one Prism launched last
+    too. If there are several (a run that made the folder again after Prism had renamed it), the one Prism launched last
     is used and the others are named, so they can be removed in Prism."""
     candidates = [instances / folder] if (instances / folder).exists() else []
     for config in sorted(instances.glob("*/instance.cfg")):
@@ -179,7 +179,7 @@ def find_instance(instances: Path, folder: str, name: str) -> Path:
     for other in candidates:
         if other != chosen:
             launched = "never launched" if last_launch(other) == 0 else "launched less recently"
-            print(f"  another instance named {name!r} in {other.name}/ ({launched}) is left alone; remove it in Prism")
+            print(f"  another instance named {name!r} in {other.name}/ ({launched}) is left alone. Remove it in Prism")
     return chosen
 
 
@@ -220,7 +220,7 @@ def check_build(kit: Path, allow_behind: bool) -> str:
     upstream = git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
     if upstream is not None and not allow_behind:
         if git("fetch", "--quiet") is None:
-            print(f"could not fetch {upstream}; not checking whether the checkout is behind it")
+            print(f"could not fetch {upstream}. Not checking whether the checkout is behind it")
         behind = git("rev-list", "--count", "HEAD..@{u}")
         if behind not in (None, "0"):
             raise SystemExit(
@@ -341,7 +341,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not args.kit.is_dir():
-        raise SystemExit(f"{args.kit} not found; run ./gradlew :26.3-fabric:benchKit first")
+        raise SystemExit(f"{args.kit} not found. Run ./gradlew :26.3-fabric:benchKit first")
     build = check_build(args.kit, args.allow_behind)
     prism = args.prism or default_prism_dir()
     instances = prism / "instances"
@@ -381,7 +381,7 @@ def main() -> None:
         packs_note = f", packs: {', '.join(extras)}" if extras else ""
         print(f"{'created' if created else 'updated'} {name}: {len(mods)} mods, {world}{packs_note}")
         if missing:
-            print(f"  missing {' and '.join(missing)}: run without --no-download; /mobium suite refuses to run until then")
+            print(f"  missing {' and '.join(missing)}: run without --no-download. /mobium suite refuses to run until then")
 
     print(f"Mobium build {build} installed")
     # The process name, not the command line: a shell whose command mentions Prism's data directory matched as well.

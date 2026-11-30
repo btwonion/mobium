@@ -5,7 +5,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-/** Vertex offload: where the mesh pool keeps a cube's mesh (fields only; no behaviour change). */
+/** Vertex offload: where the mesh pool keeps a cube's mesh (fields only, no behaviour change). */
 @Mixin(ModelPart.Cube.class)
 public class CubeMixin implements PartMeshHolder {
     @Unique

@@ -7,15 +7,15 @@ import org.lwjgl.system.MemoryUtil
  * Vertex offload's cube meshes: the first time a cube is drawn, its faces are written once in the cube's local space,
  * one quad of [QUAD_WORDS] words each, in the layout of the path that would have drawn it (`expand.comp`):
  * - vanilla and EMF cubes as `Cube.compile` writes them: four vertices `x/16, y/16, z/16, u, v` from the polygons, in
- *   polygon order, then the face's `Direction` ordinal;
+ *   polygon order, then the face's `Direction` ordinal.
  * - vanilla cubes with Sodium as Sodium's `EntityRenderer.renderCuboid` writes them from its `ModelCuboid`
  *   ([SodiumCubes]): the corner origin and sizes, four vertices `corner, u, v`, in Sodium's face order, then the
- *   `Direction` ordinal with [SODIUM_LAYOUT] set;
+ *   `Direction` ordinal with [SODIUM_LAYOUT] set.
  * - items' baked quads ([ItemMeshes]): four vertices `x, y, z, u, v` as `BakedQuad` holds them, then the `Direction`
  *   ordinal with the tint index, the light emission and whether NeoForge uses the quad's baked normal
  *   ([ITEM_TINT_SHIFT], [ITEM_EMISSION_SHIFT], [ITEM_BAKED_NORMAL]), then the quad's packed normal (Sodium's, or
  *   NeoForge's baked one).
- * The last word is 0 for cubes. The cube remembers where (`PartMeshHolder`, so a lookup is a few field reads); new
+ * The last word is 0 for cubes. The cube remembers where (`PartMeshHolder`, so a lookup is a few field reads). New
  * quads collect in [pending] until the expand pass uploads them. EMF's parts are cubes too. Render thread only.
  *
  * A cube that cannot be expanded (a polygon with other than four vertices, a normal that is not one of the six axis
@@ -40,7 +40,7 @@ object MeshPool {
     private const val QUAD_BYTES = QUAD_WORDS * 4
     private const val INITIAL_PENDING_QUADS = 4096
 
-    /** Bumped by [clear]; a cube's mesh is valid while its generation matches. Starts at 1 (0 means never seen). */
+    /** Bumped by [clear]. A cube's mesh is valid while its generation matches. Starts at 1 (0 means never seen). */
     @JvmField
     var generation = 1
 
@@ -60,7 +60,7 @@ object MeshPool {
         get() = pending
 
     /**
-     * The first quad of [cube]'s mesh, writing it on first sight in Sodium's layout if [sodium]; -1 if the cube stays
+     * The first quad of [cube]'s mesh, writing it on first sight in Sodium's layout if [sodium]. -1 if the cube stays
      * on the vanilla path. A cube's layout never changes: its class and Sodium's presence decide it.
      */
     fun firstQuad(cube: ModelPart.Cube, sodium: Boolean): Int {
@@ -71,7 +71,7 @@ object MeshPool {
         return quad
     }
 
-    /** The number of quads of [cube]'s mesh; only valid after [firstQuad] returned a quad. */
+    /** The number of quads of [cube]'s mesh. Only valid after [firstQuad] returned a quad. */
     fun quads(cube: ModelPart.Cube): Int = (cube as PartMeshHolder).`mobium$meshQuads`()
 
     fun uploaded() {
@@ -85,13 +85,13 @@ object MeshPool {
         ItemMeshes.clear()
     }
 
-    /** Address for [quads] new quads after the pool's last; [commit] adds them once written. */
+    /** Address for [quads] new quads after the pool's last. [commit] adds them once written. */
     fun appendAddress(quads: Int): Long {
         ensurePending(quadCount - uploadedQuads + quads)
         return pending + (quadCount - uploadedQuads).toLong() * QUAD_BYTES
     }
 
-    /** Adds the [quads] quads written at [appendAddress]; returns the first one's index. */
+    /** Adds the [quads] quads written at [appendAddress]. Returns the first one's index. */
     fun commit(quads: Int): Int {
         val first = quadCount
         quadCount += quads

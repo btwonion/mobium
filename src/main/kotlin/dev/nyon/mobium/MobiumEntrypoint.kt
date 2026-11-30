@@ -65,7 +65,7 @@ object MobiumEntrypoint {
     init {
         Mobium.bootstrap(FMLLoader.getCurrent().gameDir.resolve("config/mobium.json"))
 
-        // Posted on the render thread when the loading overlay finishes; the GPU device exists by then.
+        // Posted on the render thread when the loading overlay finishes. The GPU device exists by then.
         NeoForge.EVENT_BUS.addListener<ClientResourceLoadFinishedEvent> { event ->
             if (event.isInitial) Mobium.onClientStarted()
         }

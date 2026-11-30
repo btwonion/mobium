@@ -9,7 +9,7 @@ import dev.nyon.mobium.offload.PartTransform
 
 /**
  * The live module states: [ModuleRules] applied to the current config and environment. Re-resolved by [refresh]
- * whenever an input changes (settings saved, A/B key, a failure, a shader pack switched on or off); every module
+ * whenever an input changes (settings saved, A/B key, a failure, a shader pack switched on or off). Every module
  * that changes state is logged. [isActive] is the per-frame check and does not allocate. Render thread only.
  */
 object ModuleStates {
@@ -83,6 +83,5 @@ object ModuleStates {
 
     private fun shaderPackInUse(): Boolean = Compat.isLoaded(CompatMod.IRIS) && IrisCompat.isShaderPackInUse()
 
-    /** Called once the GPU device exists. */
     fun onClientStarted() = refresh("startup")
 }

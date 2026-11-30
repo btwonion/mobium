@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.StagedVertexBuffer
 
 /**
  * Added to `BufferBuilder` by `BufferBuilderMixin`: which staged draw the builder writes for (set when
- * `StagedVertexBuffer` opens it; null for every other builder) and vertex offload's reservation of vertices that the
+ * `StagedVertexBuffer` opens it, null for every other builder) and vertex offload's reservation of vertices that the
  * expand pass writes on the GPU.
  */
 interface PartTarget {
@@ -17,7 +17,7 @@ interface PartTarget {
 
     fun `mobium$draw`(): StagedVertexBuffer.Draw?
 
-    /** Bytes the draw already holds from its earlier builders; this builder's vertices come after them. */
+    /** Bytes the draw already holds from its earlier builders. This builder's vertices come after them. */
     fun `mobium$drawBytesBefore`(): Int
 
     fun `mobium$tag`(staged: StagedVertexBuffer, draw: StagedVertexBuffer.Draw, drawBytesBefore: Int)
@@ -47,7 +47,7 @@ interface PartDraw {
 
     fun `mobium$vertexBufferSize`(): Int
 
-    /** Byte offset of the draw in the uploaded vertex buffer; valid after `upload()`. */
+    /** Byte offset of the draw in the uploaded vertex buffer. Valid after `upload()`. */
     fun `mobium$vertexOffset`(): Int
 
     /** The draw's index in the current [OffloadBatch] of its staged buffer, or -1. */
@@ -62,7 +62,7 @@ interface PartStaged {
 
     fun `mobium$setBatch`(batch: OffloadBatch)
 
-    /** The pooled vertex buffer of this frame; valid between `upload()` and `endDraw()`. */
+    /** The pooled vertex buffer of this frame. Valid between `upload()` and `endDraw()`. */
     fun `mobium$vertexBuffer`(): GpuBuffer?
 }
 
