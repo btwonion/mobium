@@ -358,7 +358,7 @@ object SelfCheck {
         setLanguage(minecraft, "en_us")
         closeSettings(minecraft)
 
-        if (Compat.isLoaded(CompatMod.SODIUM)) sodiumPage(minecraft)
+        if (Compat.isLoaded(CompatMod.SODIUM)) sodiumPages(minecraft)
 
         minecraft.gui.setScreen(TitleScreen())
         yield(ticks(5))
@@ -1419,14 +1419,21 @@ object SelfCheck {
         yield(ticks(5))
     }
 
-    private suspend fun SequenceScope<Wait>.sodiumPage(minecraft: Minecraft) {
-        val page = SodiumCheck.mobiumPage()
-        check("Sodium lists Mobium's page", page != null, SodiumCheck.describe())
-        if (page == null) return
-        minecraft.gui.setScreen(SodiumCheck.screen(TitleScreen(), page))
-        yield(ticks(10))
-        screenshot(minecraft, "sodium-page")
-        yield(until("screenshot sodium-page", 10) { shotDone })
+    private suspend fun SequenceScope<Wait>.sodiumPages(minecraft: Minecraft) {
+        val pages = SodiumCheck.mobiumPages()
+        check("Sodium lists Mobium's pages", pages.isNotEmpty(), SodiumCheck.describe())
+        if (pages.isEmpty()) return
+        val expected = listOf("mobium.settings.general", "mobium.module.static_cache", "mobium.module.vertex_offload")
+            .map { Component.translatable(it).string }
+        val names = pages.map(SodiumCheck::pageName)
+        check("Sodium pages are the settings sections", names == expected, names.joinToString(" | "))
+        for ((index, page) in pages.withIndex()) {
+            minecraft.gui.setScreen(SodiumCheck.screen(TitleScreen(), page))
+            yield(ticks(10))
+            val shot = "sodium-page-${index + 1}"
+            screenshot(minecraft, shot)
+            yield(until("screenshot $shot", 10) { shotDone })
+        }
         check("Sodium option names translated", SodiumCheck.optionNames().none { "mobium." in it }, SodiumCheck.optionNames().joinToString(" | "))
 
         // Apply through Sodium's own path, as its Apply button does: the binding writes the config, the storage

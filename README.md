@@ -81,8 +81,8 @@ on Minecraft's Vulkan renderer too (see the FAQ).
 
 Mobium works out of the box.
 
-- **Settings:** Mod Menu (Fabric), the mods list (NeoForge) or Mobium's page in Sodium's video settings, with a switch
-  for each module and every cached type.
+- **Settings:** Mod Menu (Fabric), the mods list (NeoForge) or Mobium's pages in Sodium's video settings, with a
+  switch for each module and every cached type.
 - **Toggle key:** switches Mobium off and on live, to compare in the same spot. It is the key right of <kbd>P</kbd>
   (<kbd>]</kbd> on a US keyboard, <kbd>+</kbd> on a German one), listed as "Toggle Mobium" in the controls.
 - **F3:** the debug entries `mobium:modules` and `mobium:timings` show what Mobium does and where the frame time goes.
@@ -95,7 +95,7 @@ usual.
 
 | Mod | Status |
 | --- | --- |
-| Sodium | Works, and Mobium adds a page to Sodium's video settings |
+| Sodium | Works, and Mobium adds its pages to Sodium's video settings |
 | Iris with shader packs | Works, shadow pass included, tested with Complementary Reimagined. On Vulkan Iris draws no shader packs yet, and Mobium works as without Iris |
 | Entity Model Features / Entity Texture Features, Fresh Animations | Works |
 | Mod Menu | Opens Mobium's settings |
@@ -137,5 +137,5 @@ Yes, on OpenGL and on Minecraft's Vulkan renderer alike. Two things differ on Vu
 
 ## Support
 
-If you need help with any of my mods, join my [Discord server](https://nyon.dev/discord), or open an issue on
+If you need help with any of my mods, join my [Discord server](https://nyon.dev/discord?utm_source=mobium), or open an issue on
 [GitHub](https://github.com/btwonion/mobium/issues).

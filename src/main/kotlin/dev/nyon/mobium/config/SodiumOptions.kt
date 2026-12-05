@@ -8,12 +8,14 @@ import net.caffeinemc.mods.sodium.api.config.ConfigEntryPointForge
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder
 import net.caffeinemc.mods.sodium.api.config.structure.OptionGroupBuilder
+import net.caffeinemc.mods.sodium.api.config.structure.OptionPageBuilder
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 
 /**
- * Mobium's page in Sodium's video settings. Only Sodium loads this class (Fabric entrypoint `sodium:config_api_user`,
- * the annotation on NeoForge). The bindings read and write the live config. Sodium's Apply saves it once.
+ * Mobium's pages in Sodium's video settings, one per section of [MobiumSettingsScreen]. Only Sodium loads this class
+ * (Fabric entrypoint `sodium:config_api_user`, the annotation on NeoForge). The bindings read and write the live
+ * config. Sodium's Apply saves it once.
  */
 @ConfigEntryPointForge(Mobium.MOD_ID)
 class SodiumOptions : ConfigEntryPoint {
@@ -22,7 +24,6 @@ class SodiumOptions : ConfigEntryPoint {
 
     override fun registerConfigLate(builder: ConfigBuilder) {
         val general = builder.createOptionGroup()
-            .setName(Component.translatable("mobium.settings.general"))
             .addOption(
                 builder.createBooleanOption(id("enabled"))
                     .setName(Component.translatable("mobium.settings.enabled"))
@@ -33,7 +34,6 @@ class SodiumOptions : ConfigEntryPoint {
             )
 
         val cache = builder.createOptionGroup()
-            .setName(Component.translatable("mobium.module.static_cache"))
             .addOption(
                 builder.createBooleanOption(id("cache_enabled"))
                     .setName(Component.translatable("mobium.settings.module_enabled"))
@@ -54,8 +54,7 @@ class SodiumOptions : ConfigEntryPoint {
             )
         addTypeSwitches(builder, cache)
 
-        val parts = builder.createOptionGroup()
-            .setName(Component.translatable("mobium.module.vertex_offload"))
+        val offload = builder.createOptionGroup()
             .addOption(
                 builder.createBooleanOption(id("parts_enabled"))
                     .setName(Component.translatable("mobium.settings.module_enabled"))
@@ -74,14 +73,14 @@ class SodiumOptions : ConfigEntryPoint {
             )
 
         builder.registerModOptions(Mobium.MOD_ID)
-            .addPage(
-                builder.createOptionPage()
-                    .setName(Component.translatable("mobium.settings.title"))
-                    .addOptionGroup(general)
-                    .addOptionGroup(cache)
-                    .addOptionGroup(parts)
-            )
+            .addPage(page(builder, "mobium.settings.general", general))
+            .addPage(page(builder, "mobium.module.static_cache", cache))
+            .addPage(page(builder, "mobium.module.vertex_offload", offload))
     }
+
+    /** The group stays unnamed: Sodium heads it with the page's name already, as on its own pages. */
+    private fun page(builder: ConfigBuilder, nameKey: String, group: OptionGroupBuilder): OptionPageBuilder =
+        builder.createOptionPage().setName(Component.translatable(nameKey)).addOptionGroup(group)
 
     /** One switch per static cache type, resolved through the live config on every read and write. */
     private fun addTypeSwitches(builder: ConfigBuilder, group: OptionGroupBuilder) {

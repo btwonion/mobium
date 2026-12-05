@@ -262,7 +262,7 @@ upload buffers of its own per frame in flight (`RingAllocator.FRAMES_IN_FLIGHT`)
   `versions/<target>/build/run/clientGameTest/screenshots/`.
 - **Self-check** (`benchmark/self_check.py [fabric|neoforge] [--api opengl|vulkan] [--minecraft 26.4]`,
   `debug/selfcheck/`): starts each dev client with a request file. Inside the game it walks through the checks
-  (screens opened the loader's way, both languages, the Sodium page, and in the benchmark world key presses, commands
+  (screens opened the loader's way, both languages, the Sodium pages, and in the benchmark world key presses, commands
   and pixel comparisons against vanilla), writes `<game dir>/mobium-selfcheck/report.txt` plus screenshots, restores
   every option it touched and closes the game. `--minecraft 26.4` runs the pre-release target (its world from `./gradlew :26.4-fabric:runBenchWorld`), where the steps for
   Sodium, Iris and EMF are skipped (none has a 26.4 build). On Vulkan it runs with the validation layer and fails on any message Mobium's objects or calls raise.
@@ -292,8 +292,9 @@ keep failing. Contents (`config/Config.kt`): the global switch, the static cache
 budget and eight type switches, and vertex offload's switch (`offload`) with its item switch and excluded entity types.
 One settings screen built from vanilla's option widgets (`config/screen/MobiumSettingsScreen.kt`) edits a copy and
 applies it on Done and Escape, as vanilla's options screens keep their changes. Cancel drops it. It opens from Mod Menu
-(Fabric) and the NeoForge mod list. With Sodium, Mobium's page in its video settings (`config/SodiumOptions.kt`, Sodium
-Config API) has the same options. On both, a module switch's tooltip adds why the module draws vanilla when it is
+(Fabric) and the NeoForge mod list. With Sodium, Mobium's pages in its video settings (`config/SodiumOptions.kt`,
+Sodium Config API), one per section of the settings screen (General, Static cache, Vertex offload), have the same
+options. On both, a module switch's tooltip adds why the module draws vanilla when it is
 switched on (`ModuleStates.statusIfSwitchedOn`: another mod, the GPU, a failure, the A/B key). `en_us` and `de_de` keep
 identical keys (`LangKeysTest`).
 
