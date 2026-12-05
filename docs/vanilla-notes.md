@@ -14,6 +14,8 @@ Sources read:
 | Iris | `1.11.7+26.3-fabric` | Vineflower on the Modrinth jar |
 | Entity Model Features | `3.3.12-fabric-26.3` | Vineflower on the Modrinth jar |
 | Entity Texture Features | `7.2.6-fabric-26.3` | Vineflower on the Modrinth jar |
+| ImmediatelyFast | `1.17.1+26.3` (Fabric and NeoForge) | Its source at the tag `v1.17.1` (§30) |
+| Enhanced Block Entities Reloaded | `0.13.3` (26.3) | Its source at the tag `0.13.3` (§30) |
 
 Excerpts are shortened (`…`) and use the decompiler's names. Local variable names may differ from Mojang's.
 
@@ -547,7 +549,7 @@ Looked up for the static cache. The self-check compares every finding below agai
 | --- | --- |
 | Signs | The board is part of the terrain mesh. `AbstractSignRenderer.submit` only submits the text, one `submitText(…, Font.DisplayMode.POLYGON_OFFSET, light, color, 0, outlineColor)` per line and side. Glowing text uses light `15728880`. Glowing text gets the 8× outline (`Font.prepare8xTextOutline`, drawn in `DisplayMode.NORMAL` before the text) when its colour is black or `isOutlineVisible(pos)`: the camera entity is within 16 blocks of the sign's centre, or the first-person player is scoping. `HangingSignRenderer` is the same with other transformations. |
 | Sign text phase | `SubmitNodeCollection.submitTextPart` puts text into the **solid** phase when `canRenderAsSolid`: content is `Content.Text`, `alpha(color) == 255`, `alpha(backgroundColor) == 0` and `RenderSystem.isRenderingLevel`. Sign text always qualifies (`DyeColor` stores `ARGB.opaque(textColor)`, `ARGB.scaleRGB` keeps alpha), so it is drawn in `executeSolid`, not with the translucent features. |
-| Text pipelines | `RenderPipelines.TEXT` / `TEXT_POLYGON_OFFSET`: blend `TRANSLUCENT`, depth test `GREATER_THAN_OR_EQUAL` with depth write (polygon offset bias `1, 10` for the latter). `text.fsh` discards `alpha < 0.1`. Text render types do not `sortOnUpload`, so quad order is submission order. |
+| Text pipelines | `RenderPipelines.TEXT` / `TEXT_POLYGON_OFFSET`: blend `TRANSLUCENT`, depth test `GREATER_THAN_OR_EQUAL` with depth write (polygon offset bias `1, 10` for the latter). `text.fsh` discards `alpha < 0.1`. `text`, `text_grayscale` and `text_see_through` do not `sortOnUpload`, so their quads keep submission order. `text_polygon_offset`, `text_grayscale_polygon_offset` and `text_grayscale_see_through` do (`RenderTypes`): without improved transparency vanilla sorts their quads by distance on upload (`RenderTypeFeatureRenderer.Group.getOrAddDraw`). Sign text is drawn in `POLYGON_OFFSET` mode (`GlyphRenderTypes.select`), the glow-ink outline in `NORMAL` mode. The static cache draws captured quads in the order it captured them. |
 | Text input | `SignText` is immutable (every `with…` returns a new object) except `getRenderMessages`, which **caches the first caller's line splitting**. Read styles through `getMessages(filtered)` and `Component.visit` instead. Obfuscated styles pick a random glyph on every `Font.getGlyph`. `ObjectContents` (sprites, player heads) switch the style's font to `FontDescription.AtlasSprite` / `PlayerSprite` (`ObjectContents.visit`). |
 | Beds | No block entity any more: `BlockEntityTypes` has no `BED` and there is no `BedRenderer`. Beds are terrain like sign boards. |
 | Chests | `ChestRenderer` handles chests, trapped, copper and ender chests (`LidBlockEntity.getOpenNess`). A double chest is two block entities, each drawing its half (`DOUBLE_CHEST_LEFT/RIGHT`), with the lid openness and `BrightnessCombiner` light of both. Shulker boxes: `ShulkerBoxBlockEntity.getProgress(partialTicks)`. |
@@ -848,3 +850,48 @@ dev client. Used by `bench/BenchAutorun.kt`.
 | Where it really is | On Wayland SDL learns the output from `wl_surface.enter`/`leave`: `Wayland_move_window` sends `SDL_EVENT_WINDOW_MOVED` with that output's logical origin (`display->x/y`, the same as `SDL_GetDisplayBounds`) and `SDL_EVENT_WINDOW_DISPLAY_CHANGED` when it changes. A fullscreen window on two outputs waits for the `leave`. Vanilla's `Window.onMove` stores the move event's coordinates, so `Window.getX()/getY()` is the origin of the monitor the compositor shows the window on. |
 | Moving | `SDL_SetWindowFullscreenMode` with another display's mode, then `SDL_SetWindowFullscreen(true)`, ends in `Wayland_SetWindowFullscreen`, which sends `xdg_toplevel.set_fullscreen(output)` when that output is not the last entered one, and returns at once (`SDL_FULLSCREEN_PENDING`). Both calls report success before the compositor answers. |
 | Observed | Laptop (built-in panel 1728×1080 at (0,335)) with an external AOC 1920×1080, GNOME, Mesa 26.2.7, game started by Prism (Flatpak). On OpenGL the window moves to the AOC at the first try. On Vulkan it stayed on the built-in panel through ten tries, 3 s apart. With the built-in panel turned off the game opens on the AOC and needs no move. |
+
+## 30. ImmediatelyFast 1.17.1 and Enhanced Block Entities Reloaded 0.13.3 (26.3)
+
+Read: ImmediatelyFast's source at the tag `v1.17.1` (its `26.3` branch has since added only a GUI feature), Enhanced
+Block Entities Reloaded's at the tag `0.13.3`, and vanilla's `RenderTypeFeatureRenderer`, `TextFeatureRenderer`,
+`GlyphRenderTypes`, `RenderTypes` (its bytecode too, for the lambda names), `BeaconRenderer`, `GlCommandEncoder` and
+the feature render phases (Vineflower 1.12). What Mobium does next to each and what was tested: `docs/compat.md`.
+
+| Topic | Finding |
+| --- | --- |
+| EBE | Mod id `enhancedblockentities` (`mod.id` in its `gradle.properties`, the original mod's id), builds for Fabric, NeoForge and Forge. It draws chests, signs, bells, shulker boxes and decorated pots as baked block models in the terrain mesh, one config switch per type, all on by default (beds have no block entity in 26.3, §15). `BlockEntityRenderDispatcherMixin` cancels `tryExtractRenderState` at its head with no state while such a block entity stands still (`EnhancedBlockEntityRegistry.Entry.condition`), and cancels `BlockEntityRenderDispatcher.submit` for its types to draw them with its own renderer while they animate. |
+| ImmediatelyFast | Mod id `immediatelyfast`, builds for Fabric and NeoForge. Each feature is a switch in `config/immediatelyfast.json`, read once at startup: `ImmediatelyFastMixinPlugin` leaves out the mixins of a switched-off feature. On by default: `enhanced_batching`, `skip_text_translucency_sorting`, `fast_text_lookup`, `map_atlas_generation`, `font_atlas_resizing`, `batch_animated_item_updates` (GUI), `avoid_redundant_framebuffer_switching` (switched off by itself on Intel UHD and Xe Graphics on OpenGL) and `fix_slow_buffer_upload_on_apple_gpu` (active only on Apple GPUs on OpenGL without `GL_ARB_direct_state_access` and `GL_ARB_buffer_storage`). Off by default: `experimental_sign_text_buffering`, which it also switches off itself while Iris is installed. Iris is the only mod it looks for. |
+| Enhanced batching | `enhanced_batching.MixinRenderTypeFeatureRenderer_Group` makes every `RenderTypeFeatureRenderer.Group` reorderable (`canReorder` true, where vanilla passes `!strictlyOrdered`). Groups of the solid phases may reorder in vanilla already (`SimpleFeatureRenderPhase.sortFeatureInto`). Groups of the translucent phases, whose submits arrive in distance order (`TranslucentFeatureRenderPhase.sortInto`), may not. With it `getOrAddDraw` also hands a translucent submit the first draw of its render type when that type consolidates. With Iris installed, banner pattern render types (`Sheets.BANNER_SHEET`, also inside Iris's `OuterWrappedRenderType`) never take an earlier draw, in any phase (`enhanced_batching.compat.iris`). `MixinScissorState` gives `ScissorState` an `equals` and a `hashCode`. |
+| Text sorting | `skip_text_translucency_sorting.MixinRenderTypes` redirects the `sortOnUpload` call in `lambda$static$22`, `lambda$static$23` and `lambda$static$25`, which its comments name as the polygon-offset and grayscale see-through text types. In 26.3 those lambdas build `end_crystal_beam`, `beacon_beam` and `entity_shadow`: the text types are `lambda$static$28` to `lambda$static$33`, in Mojang's jar and in Loom's alike. Only `beacon_beam`'s lambda calls `sortOnUpload`, and that one match meets the mixin config's `defaultRequire` of 1. Text therefore stays sorted as in vanilla (§15), and both beacon beam render types lose their sorting instead. |
+| Text lookup | `fast_text_lookup` keeps the builder of the last render type in `TextFeatureRenderer.GlyphRenderer` and calls `getVertexBuilder` only when the render type changes. `TextFeatureRenderer.buildGroup` makes a new `GlyphRenderer` per call, so a kept builder never outlives one group. |
+| Sign text buffering | With `experimental_sign_text_buffering` on (and Iris absent), `MixinAbstractSignRenderer` cancels `AbstractSignRenderer.submitSignText` and submits one custom geometry quad on its atlas instead (`submitCustomGeometry` with `RenderTypes.text` of the atlas). A text without a slot is drawn into the atlas first, inside that submit, through `FeatureRenderDispatcher.prepareFrame` and `renderAllFeatures`. A slot is freed 5 seconds after the last `submitSignText` that used it (`SignTextCache.slotCache`, `expireAfterAccess`). Obfuscated text is never buffered. |
+| Maps | `map_atlas_generation` draws maps from shared atlas textures: `MapRenderer.extractRenderState` puts the atlas into `MapRenderState.texture`, and `render` writes the map's UVs in it. A map keeps its place in the atlas until `MapTextureManager.resetData`, and its updates are copied into the atlas (`MapInstance.updateTextureIfNeeded`). |
+| Font atlas | `font_atlas_resizing` replaces the 256 in every `FontTexture` method with `font_atlas_size` (1024 by default), so glyph pages are larger. |
+| OpenGL state | `avoid_redundant_framebuffer_switching` skips the `glBindFramebuffer(GL_FRAMEBUFFER, 0)` at the start of `GlCommandEncoder.submitRenderPass` (and binds 0 before presenting), so a pass's framebuffer stays bound until the next pass binds its own. `fix_slow_buffer_upload_on_apple_gpu` turns a `writeToBuffer` that covers a whole buffer into `glBufferData`. Neither touches the Vulkan backend. |
+| Beacon beams | `BeaconRenderer` submits its beam as custom geometry with `RenderTypes.beaconBeam(texture, false)` and `(texture, true)`. |
+
+**What this means for Mobium:**
+
+- EBE and the static cache take over the same block entities in the same two methods: the cache skips unchanged
+  objects in `tryExtractRenderState` and captures new ones through `submit`, where EBE draws its own renderer or
+  nothing. Hence the static cache stays off while EBE is installed (`OverlappingMod`). Vertex offload hooks neither
+  method (it replaces `ModelPart.compile` and items' quads, §16, §25) and keeps running.
+- No ImmediatelyFast injection is in a method Mobium hooks (§10). The classes both touch (`Minecraft`,
+  `DebugScreenEntries`, `AbstractSignRenderer`) are hooked in other methods, or Mobium only calls into them. Mobium
+  detects nothing for it. Per feature:
+  - Enhanced batching: the static cache captures only the solid phase, through `buildGroup` with `getVertexBuilder`
+    redirected (§13), where no `Group` exists. Vertex offload works on the builder a group hands out (§16), and
+    solid-phase groups merge draws in vanilla already.
+  - Text sorting: misses text in 26.3 (above). Beacon beams are custom geometry, which neither module takes.
+  - Text lookup: the capture's `buildGroup` makes its own `GlyphRenderer`, so its glyphs go into the capture buffer.
+  - Sign text buffering: the buffered quad is custom geometry, which the capture rejects (`Capture.Collector`). Each
+    sign fails its capture once and stays vanilla until its inputs change, and its slot stays alive because vanilla
+    submits it every frame. The capture runs after vanilla's own submit of the same frame, so the slot exists and no
+    atlas draw runs inside it.
+  - Maps: item frames holding a map are not cached (`ItemFrameRenderState.mapId`, `cache/EntityPolicy.kt`), and a map
+    is custom geometry, which vertex offload does not take.
+  - Font atlas: the cache captures glyphs with the UVs vanilla writes, whatever the page size.
+  - OpenGL state: vertex offload's vertex-stage pass draws its points with `GL_RASTERIZER_DISCARD` and binds no
+    framebuffer (`offload/ExpandPass.kt`), so the framebuffer left bound does not matter. The static cache's buffer
+    writes keep their bytes under `glBufferData`.

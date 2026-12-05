@@ -99,6 +99,7 @@ usual.
 | Iris with shader packs | Works, shadow pass included, tested with Complementary Reimagined. On Vulkan Iris draws no shader packs yet, and Mobium works as without Iris |
 | Entity Model Features / Entity Texture Features, Fresh Animations | Works |
 | Mod Menu | Opens Mobium's settings |
+| ImmediatelyFast | Works |
 | Enhanced Block Entities, Vanillate, Accelerated Rendering | These do the same job, so Mobium switches off its overlapping part |
 | Vitrail (shader packs on Vulkan) | Partly: vertex offload works, the static cache stays off while Vitrail is installed |
 

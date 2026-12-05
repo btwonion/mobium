@@ -18,8 +18,8 @@ Both run on OpenGL and on Minecraft's Vulkan backend. While Vitrail is installed
 (`OffReason.UNTESTED`).
 
 - **Must-have compatibility:** Iris shader packs, and EMF/ETF including Fresh Animations. Never bypass `setupAnim`.
-- **Coexists with:** Sodium 0.9, Entity Culling, Mod Menu. Mods that do the same job (Enhanced Block Entities,
-  Vanillate, Accelerated Rendering) switch off the module they overlap (`docs/compat.md`).
+- **Coexists with:** Sodium 0.9, Entity Culling, ImmediatelyFast, Mod Menu. Mods that do the same job (Enhanced Block
+  Entities, Vanillate, Accelerated Rendering) switch off the module they overlap (`docs/compat.md`).
 - **Non-goals:** game logic (Mobium is client-only), terrain (Sodium's job), occlusion culling (Entity Culling's),
   hiding or capping entities, shader packs that need patching.
 

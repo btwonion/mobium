@@ -22,6 +22,8 @@ sections of `docs/vanilla-notes.md`.
   *Latest results*). Next: the release checklist (`docs/releasing.md`).
 - The config format is 1 on `master`: settings files of released versions do not decode and reset to the defaults
   once.
+- ImmediatelyFast 1.17.1 works beside both modules. Enhanced Block Entities Reloaded 0.13.3 keeps the static cache off
+  (§30, `docs/compat.md`).
 
 ---
 

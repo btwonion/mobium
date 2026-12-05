@@ -9,7 +9,7 @@ While one of these is installed, the Mobium modules it overlaps stay on the vani
 
 | Mod | Mod id | Overlaps | Notes |
 | --- | --- | --- | --- |
-| Enhanced Block Entities, Enhanced Block Entities Reloaded | `enhancedblockentities` | Static cache | Reloaded (Modrinth `ebe-reloaded`) has 26.3 builds and keeps the original id |
+| Enhanced Block Entities, Enhanced Block Entities Reloaded | `enhancedblockentities` | Static cache | Reloaded (Modrinth `ebe-reloaded`, 0.13.3 for Fabric and NeoForge) has 26.3 builds and keeps the original id. It turns chests, signs, bells, shulker boxes and decorated pots into baked block models in the terrain mesh by skipping the same vanilla methods the static cache uses (`docs/vanilla-notes.md` §30). The whole static cache stays off, item frames, armor stands and display entities included. Vertex offload keeps running. Not tried beside Mobium |
 | Vanillate (part of CrankShaft, a Flywheel port) | `vanillate` | Static cache, vertex offload | CrankShaft itself (`crankshaft`) is only the engine and does not count |
 | Accelerated Rendering | `acceleratedrendering` | Both | No 26.x build yet. Detected in case one appears |
 
@@ -22,6 +22,7 @@ While one of these is installed, the Mobium modules it overlaps stay on the vani
 | Entity Model Features, Entity Texture Features | Run unchanged on every path Mobium uses: the cache captures through vanilla's own submit and prepare, so EMF's replaced models and ETF's emissive layers are captured as drawn. Models EMF animates (`containsCustomAnims`) stay on vanilla. Vertex offload hooks below EMF: its part walk, animations (evaluated inside `ModelPart.render`), per-part texture overrides and ETF's emissive re-renders run as before, and only each part's `compile` is replaced (an optional mixin into EMF's `EMFModelPart.compile`, which overrides vanilla's). Fresh Animations' cubes are EMF's `EMFCube`. Emissive passes into sorted (translucent) draws stay vanilla |
 | Fabric API renderer API (Fabric) | Block models (item frames' frames, block displays) arrive as `ExtendedBlockModelSubmit`. The cache lets the feature renderer registered for them (Sodium's or Indigo's) write the captured vertices, like vanilla's own. Items whose model is a renderer API mesh (`ExtendedItemSubmit`, e.g. lanterns and flower pots) stay vanilla: the cache's item comparison cannot see a mesh |
 | Entity Culling | Detected. No interaction expected (it decides what is extracted, Mobium how it is drawn) |
+| ImmediatelyFast 1.17.1 | Works. Not detected: both modules run beside it. It speeds up the HUD, text, maps and OpenGL state changes, and none of its hooks is in a method Mobium hooks (`docs/vanilla-notes.md` §30). With its experimental sign text buffering on (off by default, and off while Iris is installed), signs stay vanilla and ImmediatelyFast draws their text. Its text sorting switch misses the text render types on 26.3 and stops sorting beacon beams instead, which Mobium does not draw |
 | Mod Menu | Opens Mobium's settings |
 
 ## Minecraft's Vulkan renderer
@@ -39,7 +40,7 @@ differs there, on Fabric and on NeoForge.
 | Iris 1.11.7 | Does not draw shader packs on Vulkan. With Vulkan chosen in the video settings (`preferredGraphicsBackend` in `options.txt`) Iris switches itself off: the game starts without shaders and both modules run as without Iris, identical to vanilla on both loaders (tables below, F3 `mobium:modules`: `static_cache active \| vertex_offload active`). Only a start on Vulkan by the launch argument `--graphicsBackend vulkan` while `options.txt` names another renderer, as the dev runs do, makes Iris stop the game before the title screen, with no Mobium code involved (seen on Fabric). No Iris release draws on Vulkan, so shader packs are untested there (§21) |
 | Vitrail 0.13.0-beta (OptiFine-format shader packs on the Vulkan renderer, mod id `vitrail`) | Vertex offload works beside it: without a shader pack as usual, with one it leaves models to the game by itself. The static cache stays off while it is installed (F3: `untested: Vitrail`): under a pack its objects would be missing or lit wrongly (§27) |
 | Enhanced Block Entities, Vanillate, Accelerated Rendering | As on OpenGL: the overlapping modules stay off. Not tried on Vulkan |
-| Entity Culling | Not tested |
+| ImmediatelyFast, Entity Culling | Not tested |
 
 Tested on Vulkan on one GPU: an Intel Arc 140V on Linux (Fedora 44, Mesa 26.2's ANV), plus Mesa's lavapipe (software
 Vulkan) in CI. The dev runs use Khronos' validation layer and fail on any message that Mobium's objects or calls
@@ -131,9 +132,11 @@ always get the CPU's bytes in their frame and the comparison follows a few frame
   ANV), which Intel documents as by design (support article 000089817). Qualcomm Snapdragon X on Windows on ARM. Every
   Mac (MoltenVK). Nvidia's and AMD's GPUs on Windows and Linux, Intel's Xe2 (Lunar Lake's Arc 130V/140V, Arc B-series)
   and, in most reports, Intel's Gen9 (HD and UHD 5xx–6xx of 6th to 10th gen Core) have it.
-- Text drawn with a resource pack's antialiased (TrueType) font: vanilla draws a sign's glyphs in submission order
-  among all solid-phase text. Overlapping half-transparent glyph edges of the 8× glow-ink outline could blend in a
-  different order. Not seen with the default font, whose glyphs are fully opaque or fully transparent.
+- Text drawn with a resource pack's antialiased (TrueType) font: vanilla draws the 8× glow-ink outline's glyphs in
+  submission order among all solid-phase text and, without improved transparency, sorts the sign text's own glyphs by
+  distance (`docs/vanilla-notes.md` §15). The cache draws both in the order it captured them. Overlapping
+  half-transparent glyph edges could blend in a different order. Not seen with the default font, whose glyphs are
+  fully opaque or fully transparent.
 - Entities are compared with what was captured through their render state (and, for armor and block displays, the
   entity's equipment and block state). Something a mod draws for an entity from data outside those inputs would keep
   its captured picture while the entity stands still: an ETF random or emissive texture whose rule depends on time or
