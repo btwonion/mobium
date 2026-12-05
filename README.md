@@ -137,5 +137,5 @@ Yes, on OpenGL and on Minecraft's Vulkan renderer alike. Two things differ on Vu
 
 ## Support
 
-If you need help with any of my mods, join my [Discord server](https://nyon.dev/discord), or open an issue on
+If you need help with any of my mods, join my [Discord server](https://nyon.dev/discord?utm_source=mobium), or open an issue on
 [GitHub](https://github.com/btwonion/mobium/issues).
