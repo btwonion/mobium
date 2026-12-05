@@ -8,20 +8,19 @@ sections of `docs/vanilla-notes.md`.
 
 ## Current state
 
-- Both modules run on Vulkan on `master`, vertex offload with doubles where the GPU has `shaderFloat64` and with
-  integers elsewhere. The released mod has only the static cache there. The static cache stays off while Vitrail is
-  installed.
+- Both modules run on Vulkan, vertex offload with doubles where the GPU has `shaderFloat64` and with integers
+  elsewhere. The static cache stays off while Vitrail is installed.
 - Vertex offload on Vulkan writes 0 differing vertices (self-check on both loaders, gametests on lavapipe in CI).
-- Vertex offload for items (dropped items, items in hands, frames and displays) is on `master`, not released yet
-  (`docs/benchmarks.md`, *Dropped items*, *Latest results*).
+- Vertex offload draws items: dropped items, items in hands, frames and displays (`docs/benchmarks.md`, *Dropped
+  items*, *Latest results*).
 - The `26.4-fabric` target builds against `26.4-pre-2` with Fabric API `0.167.1+26.4`, Fabric API's pre-1 build.
   Gametests and self-check pass there on OpenGL and Vulkan. NeoForge has no 26.4 build yet (`docs/vanilla-notes.md`
   §28).
-- Step 6's rounds ran on a desktop (Ryzen 7 7800X3D, RTX 4070 Ti, Windows 11) with `master`'s rendering: every
-  `/mobium compare` on Vulkan (A, C) and OpenGL (A–D) holds the release bar, at most 1.012× (`docs/benchmarks.md`,
-  *Latest results*). Next: the release checklist (`docs/releasing.md`).
-- The config format is 1 on `master`: settings files of released versions do not decode and reset to the defaults
-  once.
+- Step 6's rounds ran on a desktop (Ryzen 7 7800X3D, RTX 4070 Ti, Windows 11) with the latest release's rendering:
+  every `/mobium compare` on Vulkan (A, C) and OpenGL (A–D) holds the release bar, at most 1.012×
+  (`docs/benchmarks.md`, *Latest results*).
+- Open: step 1 (26.4) and the two checks under *Vertex offload without 64-bit floats*.
+- The config format is 1. Settings files of older formats do not decode and reset to the defaults once.
 - ImmediatelyFast 1.17.1 works beside both modules. Enhanced Block Entities Reloaded 0.13.3 keeps the static cache off
   (§30, `docs/compat.md`).
 
