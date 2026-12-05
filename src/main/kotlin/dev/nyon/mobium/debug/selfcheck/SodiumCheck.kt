@@ -21,9 +21,12 @@ internal object SodiumCheck {
 
     private fun modOptions(): List<Any> = (config()?.call("getModOptions") as? List<*>)?.filterNotNull() ?: emptyList()
 
-    /** Mobium's option page, or null if Sodium did not pick it up. */
-    fun mobiumPage(): Any? =
-        modOptions().firstOrNull { it.call("configId") == Mobium.MOD_ID }?.let { (it.call("pages") as List<*>).firstOrNull() }
+    /** Mobium's option pages in sidebar order, empty if Sodium did not pick them up. */
+    fun mobiumPages(): List<Any> =
+        modOptions().firstOrNull { it.call("configId") == Mobium.MOD_ID }?.let { (it.call("pages") as List<*>).filterNotNull() }
+            ?: emptyList()
+
+    fun pageName(page: Any): String = (page.call("name") as Component).string
 
     fun describe(): String = modOptions().joinToString { "${it.call("configId")}" }
 
@@ -34,12 +37,12 @@ internal object SodiumCheck {
             .invoke(null, parent, page) as Screen
     }
 
-    fun optionNames(): List<String> {
-        val page = mobiumPage() ?: return emptyList()
-        return (page.call("groups") as List<*>).flatMap { group ->
-            (group!!.call("options") as List<*>).map { (it!!.call("getName") as Component).string }
+    fun optionNames(): List<String> =
+        mobiumPages().flatMap { page ->
+            (page.call("groups") as List<*>).flatMap { group ->
+                (group!!.call("options") as List<*>).map { (it!!.call("getName") as Component).string }
+            }
         }
-    }
 
     fun setAndApply(id: Identifier, value: Boolean) {
         checkNotNull(option(id)) { "no Sodium option $id" }.call("modifyValue", value)
