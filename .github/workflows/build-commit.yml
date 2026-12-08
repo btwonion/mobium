@@ -40,9 +40,10 @@ jobs:
             loader: fabric
           - version: "26.3"
             loader: neoforge
-          # The 26.4 pre-release, Fabric only: NeoForge has no 26.4 build yet
           - version: "26.4"
             loader: fabric
+          - version: "26.4"
+            loader: neoforge
 
     steps:
       - uses: actions/checkout@v7

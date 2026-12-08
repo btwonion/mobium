@@ -255,8 +255,8 @@ object PartTransform {
     internal fun reserve(builder: BufferBuilder, quads: Int, iris: Boolean): Int {
         val offset = (builder as PartTarget).`mobium$reserve`(quads * 4)
         // Iris counts each vertex at the next endLastVertex to extend it, except after a Sodium push. An empty push
-        // marks the reserved vertices as pushed (Iris's push TAIL hook), as Sodium's cube path would have. Neither has a
-        // build for 26.4, where the target compiles against their 26.3 builds.
+        // marks the reserved vertices as pushed (Iris's push TAIL hook), as Sodium's cube path would have. Iris has no
+        // build for 26.4, where the target compiles against its 26.3 build.
         //? if <26.4
         if (iris) (builder as VertexBufferWriter).push(MemoryStack.stackGet(), emptyPush, 0, builder.`mobium$format`())
         return offset

@@ -41,9 +41,17 @@ object ItemMeshes {
 
     private val sodium = Compat.isLoaded(CompatMod.SODIUM)
 
-    /** Sodium's `ModelQuadView.getAccurateNormal(int)` and `getColor(int)`, which its item path writes from. */
+    /**
+     * Sodium's `ModelQuadView.getAccurateNormal(int)` and `getColor(int)`, which its item path writes from. Sodium for
+     * 26.4 names every method of its interfaces on vanilla classes with a `sodium$` prefix.
+     */
+    //? if >=26.4 {
+    /*private val accurateNormal: MethodHandle? = sodiumMethod("sodium\$getAccurateNormal")
+    private val sodiumColor: MethodHandle? = sodiumMethod("sodium\$getColor")
+    *///?} else {
     private val accurateNormal: MethodHandle? = sodiumMethod("getAccurateNormal")
     private val sodiumColor: MethodHandle? = sodiumMethod("getColor")
+    //?}
 
     /** The meshes hold Sodium's normals: Sodium's item path can be expanded (false if Sodium changed these methods). */
     @JvmField

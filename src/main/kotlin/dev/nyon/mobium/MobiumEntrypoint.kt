@@ -51,7 +51,6 @@ import net.neoforged.fml.common.Mod
 import net.neoforged.fml.loading.FMLLoader
 import net.neoforged.neoforge.client.event.ClientResourceLoadFinishedEvent
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent
-import net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory
 import net.neoforged.neoforge.common.NeoForge
@@ -59,6 +58,12 @@ import net.neoforged.neoforge.event.AddPackFindersEvent
 import net.minecraft.resources.Identifier
 import net.minecraft.server.packs.PackType
 import net.minecraft.server.packs.repository.Pack
+//? if >=26.4 {
+/*import net.minecraft.client.core.registries.ClientRegistries
+import net.neoforged.neoforge.registries.RegisterEvent
+*///?} else {
+import net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent
+//?}
 
 @Mod("mobium")
 object MobiumEntrypoint {
@@ -72,10 +77,18 @@ object MobiumEntrypoint {
         NeoForge.EVENT_BUS.addListener<RegisterClientCommandsEvent> { event ->
             event.dispatcher.register(BenchCommand.create())
         }
+        // 26.4 keeps F3 entries in a client registry, which NeoForge fills through RegisterEvent like the others.
+        //? if >=26.4 {
+        /*MOD_BUS.addListener<RegisterEvent> { event ->
+            event.register(ClientRegistries.DEBUG_SCREEN_ENTRY, DebugLines.ID) { DebugLines }
+            event.register(ClientRegistries.DEBUG_SCREEN_ENTRY, ModuleLines.ID) { ModuleLines }
+        }
+        *///?} else {
         MOD_BUS.addListener<RegisterDebugEntriesEvent> { event ->
             event.register(DebugLines.ID, DebugLines)
             event.register(ModuleLines.ID, ModuleLines)
         }
+        //?}
         MOD_BUS.addListener<RegisterKeyMappingsEvent> { event ->
             event.registerCategory(MobiumKeys.CATEGORY)
             MobiumKeys.ALL.forEach(event::register)

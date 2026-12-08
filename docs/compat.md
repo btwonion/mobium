@@ -122,6 +122,25 @@ always get the CPU's bytes in their frame and the comparison follows a few frame
 | Nvidia GeForce RTX 4070 Laptop GPU, driver not recorded | Linux | No difference, as above ([#31](https://github.com/btwonion/mobium/issues/31)) |
 | AMD, Intel on Windows, others. On Vulkan every GPU but the Arc 140V and the RTX 4070 Ti | | Not tested yet. F3 `mobium:modules` and the log tell |
 
+## Minecraft 26.4
+
+Everything above describes 26.3. On 26.4 (`docs/vanilla-notes.md` §28) both loaders run with Sodium 0.9.4. Iris,
+Entity Model Features, Entity Texture Features and Vitrail have no 26.4 builds, so shader packs and Fresh Animations are
+untested there. Fabric API's renderer API is on 26.4 as on 26.3.
+
+On NeoForge Mobium loads only with a KotlinLangForge build that lists 26.4, which none of the published ones do. The
+runs below used a local build of KotlinLangForge 3.1 with 26.4 added to its list. NeoForge 26.4.0.0-beta crashes at
+startup whenever any mod causes a loading warning (its warning screen, §28). Mobium causes none.
+
+| Check (`self_check.py <loader> --minecraft 26.4`) | Fabric | NeoForge |
+| --- | --- | --- |
+| Static cache on OpenGL, Sodium 0.9.4 | Identical in every comparison | Identical in every comparison |
+| Static cache on Vulkan by launch argument (`--api vulkan`) | Identical in every comparison. No validation-layer messages from Mobium | Identical in every comparison. No validation-layer messages from Mobium |
+| Vertex offload on OpenGL (`--mode offload`): vanilla models (Sodium's cube path), both expand stages, doubles and integers | 0 differing vertices, pictures identical | 0 differing vertices, pictures identical |
+| Vertex offload on Vulkan (`--mode offload --api vulkan`), doubles and integers | 0 differing vertices, pictures identical, no validation-layer messages from Mobium | 0 differing vertices, pictures identical, no validation-layer messages from Mobium |
+
+The Fabric gametests run on the `26.4-fabric` target as well (`./gradlew :26.4-fabric:runClientGameTest`).
+
 ## Known differences and limits
 
 - GPUs without `shaderFloat64` on Vulkan, where vertex offload computes its square roots and divisions with integers

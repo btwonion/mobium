@@ -1,1 +1,2 @@
 - Sodium's video settings: Mobium's options are on three pages, General, Static cache and Vertex offload
+- Minecraft 26.4 on Fabric and NeoForge, with Sodium 0.9.4

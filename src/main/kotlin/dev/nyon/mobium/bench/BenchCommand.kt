@@ -6,12 +6,16 @@ import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.builder.RequiredArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
+import com.mojang.brigadier.suggestion.SuggestionProvider
 import dev.nyon.mobium.core.Compat
 import dev.nyon.mobium.core.Fallback
 import dev.nyon.mobium.core.Module
 import dev.nyon.mobium.debug.Validation
 import dev.nyon.mobium.offload.OffloadCheck
 import net.minecraft.client.Minecraft
+//? if >=26.4 {
+/*import net.minecraft.commands.suggestions.SuggestLiteralString
+*///?}
 import net.minecraft.network.chat.Component
 
 /**
@@ -27,7 +31,7 @@ object BenchCommand {
     const val MAX_RUNS = 20
     private const val STAGES_SCENE = "mob_pen_live"
 
-    fun <S> create(): LiteralArgumentBuilder<S> = LiteralArgumentBuilder.literal<S>("mobium")
+    fun <S : Any> create(): LiteralArgumentBuilder<S> = LiteralArgumentBuilder.literal<S>("mobium")
         .then(
             LiteralArgumentBuilder.literal<S>("bench").then(
                 RequiredArgumentBuilder.argument<S, String>("scene", StringArgumentType.word()).then(
@@ -53,10 +57,7 @@ object BenchCommand {
                                 .executes { suite(seconds(it), runs(it), BenchSuite.SCENES) }
                                 .then(
                                     RequiredArgumentBuilder.argument<S, String>("scenes", StringArgumentType.greedyString())
-                                        .suggests { _, builder ->
-                                            BenchSuite.SCENES.forEach(builder::suggest)
-                                            builder.buildFuture()
-                                        }
+                                        .suggests(suggest(BenchSuite.SCENES))
                                         .executes {
                                             val scenes = StringArgumentType.getString(it, "scenes").split(' ').filter(String::isNotBlank)
                                             suite(seconds(it), runs(it), scenes)
@@ -122,14 +123,11 @@ object BenchCommand {
      * frame, and `/mobium debug gpucheck` makes vertex offload's GPU check find a difference, as on a driver that
      * rounds otherwise.
      */
-    private fun <S> debug(): LiteralArgumentBuilder<S> = LiteralArgumentBuilder.literal<S>("debug")
+    private fun <S : Any> debug(): LiteralArgumentBuilder<S> = LiteralArgumentBuilder.literal<S>("debug")
         .then(
             LiteralArgumentBuilder.literal<S>("fail").then(
                 RequiredArgumentBuilder.argument<S, String>("module", StringArgumentType.word())
-                    .suggests { _, builder ->
-                        Module.entries.forEach { builder.suggest(it.key) }
-                        builder.buildFuture()
-                    }
+                    .suggests(suggest(Module.entries.map(Module::key)))
                     .executes {
                         val module = Module.byKey(StringArgumentType.getString(it, "module"))
                         if (module == null) {
@@ -153,7 +151,7 @@ object BenchCommand {
         })
 
     /** `/mobium compare <module> [seconds] [runs] [scene]`, by default in the module's own scene. */
-    private fun <S> compareModule(module: Module): LiteralArgumentBuilder<S> {
+    private fun <S : Any> compareModule(module: Module): LiteralArgumentBuilder<S> {
         val scene = BenchSuite.compareScene(module)
         return LiteralArgumentBuilder.literal<S>(module.key)
             .executes { compare(module, BenchSuite.DEFAULT_SECONDS, BenchSuite.DEFAULT_RUNS, scene) }
@@ -169,13 +167,24 @@ object BenchCommand {
     }
 
     /** A `scene` argument with the benchmark scenes as suggestions. The plan checks it against [BenchSuite.SCENES]. */
-    private fun <S> sceneArgument(command: Command<S>): RequiredArgumentBuilder<S, String> =
+    private fun <S : Any> sceneArgument(command: Command<S>): RequiredArgumentBuilder<S, String> =
         RequiredArgumentBuilder.argument<S, String>("scene", StringArgumentType.word())
-            .suggests { _, builder ->
-                BenchSuite.SCENES.forEach(builder::suggest)
-                builder.buildFuture()
-            }
+            .suggests(suggest(BenchSuite.SCENES))
             .executes(command)
+
+    /**
+     * Suggests [values]. On 26.4 the client completes commands in a tree of vanilla's own suggestion types, and
+     * NeoForge stops the login when a client command brings any other provider (`docs/vanilla-notes.md` §28).
+     */
+    private fun <S : Any> suggest(values: List<String>): SuggestionProvider<S> =
+        //? if >=26.4 {
+        /*SuggestLiteralString(values).toBrigadier()
+        *///?} else {
+        SuggestionProvider { _, builder ->
+            values.forEach(builder::suggest)
+            builder.buildFuture()
+        }
+        //?}
 
     private fun <S> seconds(context: CommandContext<S>) = IntegerArgumentType.getInteger(context, "seconds")
 

@@ -7,6 +7,12 @@ import net.fabricmc.loom.task.AbstractRunTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
+// Modstitch 0.8.5 brings Loom 1.15.5, which cannot read the library versions of 26.4 (LWJGL 3.4.3-mojang)
+buildscript {
+    repositories { maven("https://maven.fabricmc.net/") }
+    dependencies { classpath("net.fabricmc:fabric-loom:1.19.7") }
+}
+
 plugins {
     alias(libs.plugins.kotlin)
     alias(libs.plugins.kotlinx.serialization)
@@ -113,7 +119,9 @@ modstitch {
                 register("mainClient") {
                     client()
                     sourceSet = sourceSets.main.get()
-                    gameDirectory = layout.projectDirectory.dir("../../run")
+                    // 26.3's is the repository's run/. Newer versions keep their own: a world a newer version opened
+                    // no longer opens on an older one.
+                    gameDirectory = layout.projectDirectory.dir(if (mcVersion == "26.3") "../../run" else "run")
                     environment("WAYLAND_DISPLAY", "")
                     environment("XDG_SESSION_TYPE", "x11")
                     programArguments.addAll(launchArguments)
@@ -293,13 +301,13 @@ dependencies {
     }
 
     // Mobium must load without these. They are compiled against and put on the dev runtime classpath only. A target
-    // whose Minecraft version they have no builds for yet compiles against older ones and leaves them off the runtime
-    // classpath (vers.compatRuntime=false).
-    val compatRuntime = prop("vers.compatRuntime") { it != "false" } ?: true
+    // whose Minecraft version some of them have no builds for yet compiles against older ones and puts only those
+    // named in vers.compatRuntime on the runtime classpath.
+    val compatRuntime: Set<String>? = prop("vers.compatRuntime") { it.split(',').map(String::trim).toSet() }
     fun compatDependency(id: String, runtime: Boolean = true, artifactGetter: (String) -> String) {
         prop("vers.deps.$id") { modVersion ->
             "modstitchModCompileOnly"(artifactGetter(modVersion))
-            if (runtime && compatRuntime) "modstitchModLocalRuntime"(artifactGetter(modVersion))
+            if (runtime && compatRuntime?.contains(id) != false) "modstitchModLocalRuntime"(artifactGetter(modVersion))
         }
     }
 
@@ -395,7 +403,7 @@ publishMods {
         projectId = "1759818"
         accessToken = providers.environmentVariable("CURSEFORGE_API_KEY")
         // CurseForge has one game version for a version's snapshots, pre-releases and release candidates together:
-        // 26.4-pre-2 goes up as 26.4-snapshot (docs/vanilla-notes.md §28)
+        // 26.5-pre-1 would go up as 26.5-snapshot (docs/vanilla-notes.md §28)
         minecraftVersions.addAll(supportedMcVersions.map { it.replace(Regex("-(snapshot|pre|rc)-\\d+$"), "-snapshot") })
         client = true
         server = false

@@ -13,13 +13,14 @@ sections of `docs/vanilla-notes.md`.
 - Vertex offload on Vulkan writes 0 differing vertices (self-check on both loaders, gametests on lavapipe in CI).
 - Vertex offload draws items: dropped items, items in hands, frames and displays (`docs/benchmarks.md`, *Dropped
   items*, *Latest results*).
-- The `26.4-fabric` target builds against `26.4-pre-2` with Fabric API `0.167.1+26.4`, Fabric API's pre-1 build.
-  Gametests and self-check pass there on OpenGL and Vulkan. NeoForge has no 26.4 build yet (`docs/vanilla-notes.md`
-  §28).
+- The 26.4 targets (`26.4-fabric`, `26.4-neoforge`) build against the 26.4 release with Sodium 0.9.4. Gametests
+  (Fabric) and self-check (both loaders, regular and `--mode offload`) pass there on OpenGL and Vulkan
+  (`docs/compat.md`, *Minecraft 26.4*). On NeoForge Mobium needs a KotlinLangForge release that lists 26.4 (§28).
 - Step 6's rounds ran on a desktop (Ryzen 7 7800X3D, RTX 4070 Ti, Windows 11) with the latest release's rendering:
   every `/mobium compare` on Vulkan (A, C) and OpenGL (A–D) holds the release bar, at most 1.012×
   (`docs/benchmarks.md`, *Latest results*).
-- Open: step 1 (26.4) and the two checks under *Vertex offload without 64-bit floats*.
+- Open: the KotlinLangForge release for 26.4 (step 1) and the two checks under *Vertex offload without 64-bit
+  floats*.
 - The config format is 1. Settings files of older formats do not decode and reset to the defaults once.
 - ImmediatelyFast 1.17.1 works beside both modules. Enhanced Block Entities Reloaded 0.13.3 keeps the static cache off
   (§30, `docs/compat.md`).
@@ -31,8 +32,8 @@ sections of `docs/vanilla-notes.md`.
 **Goal:** both modules on Minecraft's Vulkan backend, with the same guarantee as on OpenGL: the same pixels and, for
 vertex offload, the same vertex bytes as the game's own path.
 
-1. **26.4.** The `26.4-fabric` target follows the pre-releases and release candidates. Check every hook again with each
-   new one (§20, §28). A `26.4-neoforge` target follows once NeoForge publishes a 26.4 build (§28).
+1. **26.4.** The `26.4-fabric` and `26.4-neoforge` targets build against the 26.4 release (§20, §28). Before a release
+   with them: a KotlinLangForge release that lists 26.4 (§28), and `vers.deps.klf` on it.
 2. **Tooling.** Done (§21).
 3. **The static cache on Vulkan.** Done (§22).
 4. **Vertex offload's dispatch on Vulkan.** Done (§23).

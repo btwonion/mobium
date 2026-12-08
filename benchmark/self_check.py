@@ -15,18 +15,18 @@
     python3 benchmark/self_check.py fabric --api vulkan --from-options   # Vulkan chosen in options.txt, Iris installed
     python3 benchmark/self_check.py fabric --api vulkan --vitrail --mode offload   # with Vitrail, packs load through it
     python3 benchmark/self_check.py fabric --mode offload --api vulkan --arithmetic integer   # as without shaderFloat64
-    python3 benchmark/self_check.py --minecraft 26.4 --api vulkan   # the 26.4 pre-release target (Fabric only)
+    python3 benchmark/self_check.py --minecraft 26.4 --api vulkan   # the 26.4 targets, Fabric then NeoForge
 
 The self-check walks through the current PR's "How to verify" inside the dev client (settings opened the loader's way,
 both languages, Sodium's page, and in the benchmark world's storage_room the A/B key, F3 and a forced module failure,
 with pixel comparisons against vanilla), saves screenshots and report.txt to <game dir>/mobium-selfcheck/ and closes
 the game. A game window opens while it runs. Leave it alone. Needs the benchmark world from
-./gradlew :26.3-fabric:runBenchWorld (with --minecraft 26.4: :26.4-fabric:runBenchWorld). Exit code 0 when every check
-passed.
+./gradlew :26.3-fabric:runBenchWorld (with --minecraft 26.4: :26.4-fabric:runBenchWorld, for both loaders). Exit code 0
+when every check passed.
 
---minecraft 26.4 runs the pre-release target, which has Fabric only and none of Sodium, Iris, EMF, ETF and Vitrail (no
-26.4 builds), so the steps that need them are skipped. Name the API there: 26.4's "Default" picks Vulkan or OpenGL at
-random at every start, and Vulkan on Mesa's lavapipe also needs -Pmobium.vulkanCpuDevice (docs/vanilla-notes.md §20).
+--minecraft 26.4 runs the 26.4 targets, which have Sodium but none of Iris, EMF, ETF and Vitrail (no 26.4 builds), so
+the steps that need those are skipped. Name the API there: 26.4's "Default" picks Vulkan or OpenGL at random at every
+start, and Vulkan on Mesa's lavapipe also needs -Pmobium.vulkanCpuDevice (docs/vanilla-notes.md §20).
 
 --api picks the graphics API (Gradle property mobium.graphicsBackend). The self-check fails when the game runs on the
 other one. On Vulkan the checking modes also enable the validation layer (mobium.vulkanValidation, Fedora package
@@ -56,6 +56,7 @@ TARGETS = {
     },
     "26.4": {
         "fabric": (":26.4-fabric:runClient", ROOT / "versions/26.4-fabric/run"),
+        "neoforge": (":26.4-neoforge:runMainClient", ROOT / "versions/26.4-neoforge/run"),
     },
 }
 TIMEOUT_SECONDS = 20 * 60
@@ -160,7 +161,7 @@ def main() -> None:
                              "Create New World with the built-in Mobium Benchmark pack, plus /mobium stop, leaving the world, "
                              "the refusal without the pack and the pack staying off elsewhere")
     parser.add_argument("--minecraft", default="26.3", choices=list(TARGETS),
-                        help="the target's Minecraft version (default: 26.3), 26.4 is the pre-release target (Fabric only)")
+                        help="the target's Minecraft version (default: 26.3)")
     parser.add_argument("--api", default="opengl", choices=["opengl", "vulkan"],
                         help="graphics API of the dev client (default: opengl)")
     parser.add_argument("--from-options", action="store_true",
