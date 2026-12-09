@@ -343,7 +343,7 @@ Vulkan backend in `vulkan/`), shaders in
 | Maven group, package | `dev.nyon`, `dev.nyon.mobium` (mixins in `dev.nyon.mobium.mixins`) |
 | Author, repository | `btwonion`, `btwonion/mobium`. Modrinth `mobium`, CurseForge `mobium-perf` |
 | License | GPL-3.0 |
-| Loaders | Fabric (and Quilt) and NeoForge from one source tree (Stonecutter, modstitch). Client only |
+| Loaders | Fabric (and Quilt) and NeoForge from one source tree (Stonecutter, Modstitch Toolkit). Client only |
 | Targets | `26.3-fabric`, `26.3-neoforge`, `26.4-fabric`, `26.4-neoforge` (`settings.gradle.kts`) |
 | Languages | Kotlin for all logic, Java for mixins. Java 25 |
 | Config | konfig, `config/mobium.json` |

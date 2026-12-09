@@ -1,6 +1,4 @@
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.json.*
-import org.gradle.kotlin.dsl.support.uppercaseFirstChar
+import groovy.json.JsonOutput
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -9,97 +7,86 @@ import java.time.Instant
 
 plugins {
     id("dev.kikugie.stonecutter")
+    alias(libs.plugins.mod.publish)
 }
 stonecutter active "26.3-fabric" /* [SC] DO NOT EDIT */
 
-buildscript {
-    repositories { mavenCentral() }
-    dependencies {
-        classpath("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0")
-    }
-}
+fun prop(name: String): String = property(name).toString()
 
-private data class Field(val name: String, val value: String, val inline: Boolean)
+val beta = prop("mod.beta").toInt()
+val modVersion = prop("mod.major-version") + if (beta != 0) "-beta$beta" else ""
+val repo = prop("mod.repo")
+val changelogFile = layout.projectDirectory.file("changelog.md")
 
-private data class Embed(
-    val title: String, val description: String, val timestamp: String, val color: Int, val fields: List<Field>
-)
-
-private data class DiscordWebhook(
-    val username: String, val avatarUrl: String, val embeds: List<Embed>
-)
-
-val majorVersion = property("mod.major-version").toString()
-val betaVersion = property("mod.beta").toString().toInt()
-val slug = property("mod.slug").toString()
-val curseforgeSlug = property("mod.curseforge-slug").toString()
-val repo = property("mod.repo").toString()
-val avatar = property("mod.icon-url").toString()
-val color = property("mod.color").toString().toInt()
-val supportedLoaders = property("mod.supported-loaders").toString().split(',').map(String::uppercaseFirstChar)
 tasks.register("postUpdate") {
-    group = "mod"
+    group = "publishing"
+    description = "Announces the release on Discord"
 
-    val featureVersion = "$majorVersion${if (betaVersion != 0) "-beta$betaVersion" else ""}"
+    val webhookUrl = providers.environmentVariable("DISCORD_WEBHOOK")
+    val roleId = providers.environmentVariable("DISCORD_ROLE_ID")
+    val changelog = providers.fileContents(changelogFile).asText
+    val modName = rootProject.name
+    val title = "v$modVersion of $modName released!"
+    val avatar = prop("mod.icon-url")
+    val color = prop("mod.color").toInt()
+    val slug = prop("mod.slug")
+    val curseforgeSlug = prop("mod.curseforge-slug")
+    val github = "https://github.com/$repo"
+    val loaderNames = mapOf("fabric" to "Fabric", "quilt" to "Quilt", "neoforge" to "NeoForge")
+    val loaders = prop("mod.supported-loaders").split(',').map(String::trim).map { loaderNames[it] ?: it }
+    val minecraftVersions = stonecutter.tree.nodes
+        .flatMap { it.project.property("vers.supportedMcVersions").toString().split(',') }
+        .map(String::trim).filter(String::isNotEmpty).distinct()
 
-    val url = providers.environmentVariable("DISCORD_WEBHOOK").orNull ?: return@register
-    val roleId = providers.environmentVariable("DISCORD_ROLE_ID").orNull ?: return@register
-    val changelogText = rootProject.file("changelog.md").readText()
+    doLast {
+        fun field(name: String, value: String, inline: Boolean) =
+            mapOf("name" to name, "value" to value, "inline" to inline)
 
-    val webhook = DiscordWebhook(
-        username = "${rootProject.name} Release Notifier", avatarUrl = avatar, embeds = listOf(
-            Embed(
-                title = "v$featureVersion of ${rootProject.name} released!",
-                description = "# Changelog\n$changelogText",
-                timestamp = Instant.now().toString(),
-                color = color,
-                fields = listOf(
-                    Field(
-                        "Supported versions", stonecutter.tree.nodes.map { it.project.property("vers.supportedMcVersions").toString().split(',') }
-                            .flatten().toSet().joinToString(), false
-                    ),
-                    Field(
-                        "Supported loaders", supportedLoaders.joinToString(), false
-                    ),
-                    Field("Modrinth", "https://modrinth.com/mod/$slug", true),
-                    Field("CurseForge", "https://www.curseforge.com/minecraft/mc-mods/$curseforgeSlug", true),
-                    Field("GitHub", "https://github.com/$repo", true)
+        val payload = mapOf(
+            "username" to "$modName Release Notifier",
+            "avatar_url" to avatar,
+            "content" to "<@&${roleId.get()}>",
+            "embeds" to listOf(
+                mapOf(
+                    "title" to title,
+                    "description" to "# Changelog\n${changelog.get()}",
+                    "timestamp" to Instant.now().toString(),
+                    "color" to color,
+                    "fields" to listOf(
+                        field("Supported versions", minecraftVersions.joinToString(), false),
+                        field("Supported loaders", loaders.joinToString(), false),
+                        field("Modrinth", "https://modrinth.com/mod/$slug", true),
+                        field("CurseForge", "https://www.curseforge.com/minecraft/mc-mods/$curseforgeSlug", true),
+                        field("GitHub", github, true)
+                    )
                 )
             )
         )
-    )
 
-    @OptIn(ExperimentalSerializationApi::class)
-    val embedsJson = buildJsonArray {
-        webhook.embeds.map { embed ->
-            add(buildJsonObject {
-                put("title", embed.title)
-                put("description", embed.description)
-                put("timestamp", embed.timestamp)
-                put("color", embed.color)
-                putJsonArray("fields") {
-                    addAll(embed.fields.map { field ->
-                        buildJsonObject {
-                            put("name", field.name)
-                            put("value", field.value)
-                            put("inline", field.inline)
-                        }
-                    })
-                }
-            })
+        val request = HttpRequest.newBuilder(URI.create(webhookUrl.get()))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(JsonOutput.toJson(payload)))
+            .build()
+        val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
+        check(response.statusCode() in 200..299) {
+            "Discord webhook answered ${response.statusCode()}: ${response.body()}"
         }
     }
+}
 
-    val json = buildJsonObject {
-        put("username", webhook.username)
-        put("avatar_url", webhook.avatarUrl)
-        put("content", "<@&$roleId>")
-        put("embeds", embedsJson)
+publishMods {
+    val betaNote = if (beta == 0) "" else "### As this is still a beta version, this version can contain bugs. " +
+        "Feel free to report ANY misbehaviours and errors!\n"
+    val versionName = "v$modVersion"
+    version = modVersion
+    displayName = versionName
+    changelog = providers.fileContents(changelogFile).asText.map { notes -> "# $versionName\n$betaNote$notes" }
+    type = if (beta != 0) BETA else STABLE
+
+    github {
+        repository = repo
+        accessToken = providers.environmentVariable("GITHUB_TOKEN")
+        commitish = prop("mod.main-branch")
+        allowEmptyFiles = true
     }
-
-    val jsonString = Json.encodeToString(json)
-    HttpClient.newHttpClient().send(
-        HttpRequest.newBuilder(URI.create(url)).header("Content-Type", "application/json")
-            .POST(HttpRequest.BodyPublishers.ofString(jsonString)).build(), HttpResponse.BodyHandlers.ofString()
-    )
 }
