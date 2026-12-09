@@ -15,12 +15,12 @@ sections of `docs/vanilla-notes.md`.
   items*, *Latest results*).
 - The 26.4 targets (`26.4-fabric`, `26.4-neoforge`) build against the 26.4 release with Sodium 0.9.4. Gametests
   (Fabric) and self-check (both loaders, regular and `--mode offload`) pass there on OpenGL and Vulkan
-  (`docs/compat.md`, *Minecraft 26.4*). On NeoForge Mobium needs a KotlinLangForge release that lists 26.4 (§28).
+  (`docs/compat.md`, *Minecraft 26.4*).
 - Step 6's rounds ran on a desktop (Ryzen 7 7800X3D, RTX 4070 Ti, Windows 11) with the latest release's rendering:
   every `/mobium compare` on Vulkan (A, C) and OpenGL (A–D) holds the release bar, at most 1.012×
   (`docs/benchmarks.md`, *Latest results*).
-- Open: the KotlinLangForge release for 26.4 (step 1) and the two checks under *Vertex offload without 64-bit
-  floats*.
+- Open: the two checks under *Vertex offload without 64-bit floats*, and Iris, EMF, ETF and Vitrail on 26.4 once
+  they publish builds for it (step 1).
 - The config format is 1. Settings files of older formats do not decode and reset to the defaults once.
 - ImmediatelyFast 1.17.1 works beside both modules. Enhanced Block Entities Reloaded 0.13.3 keeps the static cache off
   (§30, `docs/compat.md`).
@@ -32,8 +32,9 @@ sections of `docs/vanilla-notes.md`.
 **Goal:** both modules on Minecraft's Vulkan backend, with the same guarantee as on OpenGL: the same pixels and, for
 vertex offload, the same vertex bytes as the game's own path.
 
-1. **26.4.** The `26.4-fabric` and `26.4-neoforge` targets build against the 26.4 release (§20, §28). Before a release
-   with them: a KotlinLangForge release that lists 26.4 (§28), and `vers.deps.klf` on it.
+1. **26.4.** The `26.4-fabric` and `26.4-neoforge` targets build against the 26.4 release (§20, §28). Iris, EMF, ETF
+   and Vitrail have no 26.4 builds yet. Once one does, it goes on the 26.4 dev runtime (`vers.compatRuntime`) and the
+   self-check covers it there.
 2. **Tooling.** Done (§21).
 3. **The static cache on Vulkan.** Done (§22).
 4. **Vertex offload's dispatch on Vulkan.** Done (§23).

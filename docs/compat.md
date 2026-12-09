@@ -128,9 +128,9 @@ Everything above describes 26.3. On 26.4 (`docs/vanilla-notes.md` §28) both loa
 Entity Model Features, Entity Texture Features and Vitrail have no 26.4 builds, so shader packs and Fresh Animations are
 untested there. Fabric API's renderer API is on 26.4 as on 26.3.
 
-On NeoForge Mobium loads only with a KotlinLangForge build that lists 26.4, which none of the published ones do. The
-runs below used a local build of KotlinLangForge 3.1 with 26.4 added to its list. NeoForge 26.4.0.0-beta crashes at
-startup whenever any mod causes a loading warning (its warning screen, §28). Mobium causes none.
+On NeoForge 26.4 Mobium needs KotlinLangForge 2.20.2 or newer, the first build that accepts 26.4. NeoForge
+26.4.0.0-beta crashes at startup whenever any mod causes a loading warning (its warning screen, §28). Mobium causes
+none.
 
 | Check (`self_check.py <loader> --minecraft 26.4`) | Fabric | NeoForge |
 | --- | --- | --- |

@@ -87,9 +87,8 @@ opens and closes by itself. Self-check modes and tests: `docs/architecture.md` (
   the pack there.
 - **26.4 targets** (`26.4-fabric`, `26.4-neoforge`): run with Sodium but without Iris, EMF, ETF and Vitrail (no 26.4
   builds). Name the API in every run, and lavapipe needs `-Pmobium.vulkanCpuDevice`. NeoForge's game dir is
-  `versions/26.4-neoforge/run`, and Mobium loads there only with a KotlinLangForge build that lists 26.4 (§28). For a
-  new 26.4 version follow §28 and bring §20 and §28 up to it: they describe the version the targets build against,
-  never earlier ones.
+  `versions/26.4-neoforge/run`. For a new 26.4 version follow §28 and bring §20 and §28 up to it: they describe the
+  version the targets build against, never earlier ones.
 - **Benchmark data** lives in `../mobium-benchmarks` (`btwonion/mobium-benchmarks`).
 
 ## Config and translations
