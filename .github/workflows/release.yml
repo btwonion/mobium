@@ -17,8 +17,6 @@ jobs:
         with:
           java-version: 25
           distribution: temurin
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
       # `build` runs the Fabric client gametests, which need the same display as in build-commit.yml: xvfb with Mesa's

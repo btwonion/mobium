@@ -52,11 +52,11 @@ PACK = ROOT / "benchmark/mobium-bench"
 TARGETS = {
     "26.3": {
         "fabric": (":26.3-fabric:runClient", ROOT / "versions/26.3-fabric/run"),
-        "neoforge": (":26.3-neoforge:runMainClient", ROOT / "run"),
+        "neoforge": (":26.3-neoforge:runClient", ROOT / "versions/26.3-neoforge/run"),
     },
     "26.4": {
         "fabric": (":26.4-fabric:runClient", ROOT / "versions/26.4-fabric/run"),
-        "neoforge": (":26.4-neoforge:runMainClient", ROOT / "versions/26.4-neoforge/run"),
+        "neoforge": (":26.4-neoforge:runClient", ROOT / "versions/26.4-neoforge/run"),
     },
 }
 TIMEOUT_SECONDS = 20 * 60

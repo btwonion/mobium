@@ -1,10 +1,10 @@
 # Releasing
 
 Releases run from the manually dispatched `release.yml` workflow (`./gradlew releaseMod`), only while the release bar
-below holds. The maintainer runs it, never Claude Code. They go to Modrinth `mobium` (`8i5oedw8`) and CurseForge
-`mobium-perf` (`1759818`). Publishing and the Discord post read `changelog.md`, and `release.yml` also makes
-`README.md` the Modrinth and CurseForge description. Between releases only the manually dispatched
-`readme-modrinth-sync.yml` does that, so README changes can merge at any time.
+below holds. The maintainer runs it, never Claude Code. They go to Modrinth `mobium` (`8i5oedw8`), CurseForge
+`mobium-perf` (`1759818`) and one GitHub release per version with every target's jar. Publishing and the Discord post
+read `changelog.md`, and `release.yml` also makes `README.md` the Modrinth and CurseForge description. Between
+releases only the manually dispatched `readme-modrinth-sync.yml` does that, so README changes can merge at any time.
 
 The next version follows the latest release (`gh release list`): a new module is a new minor version, betas count up
 `mod.beta`, `mod.beta=0` publishes as stable.

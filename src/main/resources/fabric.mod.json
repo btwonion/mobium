@@ -16,6 +16,9 @@
         "${mod_license}"
     ],
     "environment": "client",
+    "mixins": [
+        "mobium.mixins.json"
+    ],
     "depends": {
         "fabricloader": ">=${fabric_loader}",
         "fabric-language-kotlin": ">=${flk}",

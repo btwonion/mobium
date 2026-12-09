@@ -20,3 +20,6 @@ modId = "minecraft"
 versionRange = "${mc}"
 ordering = "NONE"
 side = "CLIENT"
+
+[[mixins]]
+config = "mobium.mixins.json"

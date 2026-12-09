@@ -6,8 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Mobium is a client-side Minecraft performance mod (Kotlin, mixins in Java) that draws entities and block entities
 from GPU buffers instead of rebuilding them on the CPU every frame. One source tree targets Fabric/Quilt and NeoForge
-via [Stonecutter](https://stonecutter.kikugie.dev/) and [modstitch](https://github.com/isXander/modstitch). The
-targets are in `settings.gradle.kts`. The structure follows `btwonion/autodrop`. Check it first when unsure.
+via [Stonecutter](https://stonecutter.kikugie.dev/) and
+[Modstitch Toolkit](https://github.com/isXander/modstitch-toolkit). The targets are in `settings.gradle.kts`. The
+structure follows `btwonion/autodrop`. Check it first when unsure.
 
 **Start with `PLAN.md`:** tick its checkboxes as tasks land, treat the release bar (`docs/releasing.md`) as a hard
 stop, and keep its *Current state* up to date at the end of every session. How Mobium works: `docs/architecture.md`
@@ -21,7 +22,7 @@ Requires JDK 25 (same as CI).
 ```bash
 ./gradlew build                            # all targets (what CI runs). Jars land in versions/<target>/build/libs/
 ./gradlew :26.3-fabric:test                # unit tests only (src/test, pure Kotlin)
-./gradlew :26.3-fabric:runClient           # dev client, Fabric (NeoForge: :26.3-neoforge:runMainClient, game dir run/)
+./gradlew :26.3-fabric:runClient           # dev client (game dir versions/<target>/run)
 ./gradlew :26.3-fabric:runClientGameTest   # Fabric client gametests
 ./gradlew "Set active project to 26.3-neoforge"   # switch the version the src/ comments are written for
 python3 benchmark/self_check.py [fabric|neoforge] [--api vulkan] [--minecraft 26.4] [--mode …]   # in-game self-check
@@ -74,21 +75,31 @@ opens and closes by itself. Self-check modes and tests: `docs/architecture.md` (
 - A class that only moved package between versions is swapped by a string replacement in `build.gradle.kts`
   (`stonecutter { replacements }`).
 
+## Build
+
+- `propapply` applies Loom or ModDevGradle per `modstitch.platform`, `commonconf` sets the Minecraft and loader
+  version and `ccJarInJar` (jar-in-jar on both).
+- `fabric.mod.json` and `META-INF/neoforge.mods.toml` in `src/main/resources` are templates expanded by
+  `processResources`.
+- Dev-client-only mods go in `localRuntime`, which stays out of the published POM.
+- The configuration cache is on: task actions and provider lambdas capture locals, never `project` or script-level
+  values.
+
 ## Dev environment
 
-- **Worktrees** lack the gitignored dev run folders. Copy `versions/26.3-fabric/run/` and `run/` (`options.txt`,
-  `config`, `saves`, `shaderpacks`, `resourcepacks`), `versions/26.3-fabric/build/bench-world` and
+- **Worktrees** lack the gitignored dev run folders. Copy `versions/26.3-fabric/run/` and `versions/26.3-neoforge/run/`
+  (`options.txt`, `config`, `saves`, `shaderpacks`, `resourcepacks`), `versions/26.3-fabric/build/bench-world` and
   `versions/26.3-fabric/build/bench-packs` from the main checkout before running the self-check or the Prism script.
 - **Test assets** (gitignored): `shaderpacks/ComplementaryReimagined_r5.9.3.zip` and
-  `resourcepacks/FreshAnimations_v1.10.3.zip` in `versions/26.3-fabric/run/` and `run/`. The self-check uses them.
+  `resourcepacks/FreshAnimations_v1.10.3.zip` in `versions/26.3-fabric/run/` and `versions/26.3-neoforge/run/`. The
+  self-check uses them.
 - **Vulkan:** `--api vulkan` needs Khronos' validation layer (without root: `VK_ADD_LAYER_PATH`, §21). Iris stays off
   the dev classpath on Vulkan chosen by launch argument. `--from-options` keeps it (§21).
 - **Iris on NeoForge** crashes with Complementary Reimagined, Mobium or not (`docs/compat.md`). The self-check skips
   the pack there.
 - **26.4 targets** (`26.4-fabric`, `26.4-neoforge`): run with Sodium but without Iris, EMF, ETF and Vitrail (no 26.4
-  builds). Name the API in every run, and lavapipe needs `-Pmobium.vulkanCpuDevice`. NeoForge's game dir is
-  `versions/26.4-neoforge/run`. For a new 26.4 version follow §28 and bring §20 and §28 up to it: they describe the
-  version the targets build against, never earlier ones.
+  builds). Name the API in every run, and lavapipe needs `-Pmobium.vulkanCpuDevice`. For a new 26.4 version follow §28
+  and bring §20 and §28 up to it: they describe the version the targets build against, never earlier ones.
 - **Benchmark data** lives in `../mobium-benchmarks` (`btwonion/mobium-benchmarks`).
 
 ## Config and translations
