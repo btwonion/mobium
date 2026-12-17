@@ -1,3 +1,1 @@
-- Sodium's video settings: Mobium's options are on three pages, General, Static cache and Vertex offload
-- Minecraft 26.4 on Fabric and NeoForge, with Sodium 0.9.4
-- Needs Fabric Language Kotlin 1.14.4 or newer on Fabric and KotlinLangForge 2.20.2 or newer on NeoForge
+- Vulkan: vertex offload no longer freezes the game and the GPU on AMD graphics

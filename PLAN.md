@@ -21,6 +21,8 @@ sections of `docs/vanilla-notes.md`.
   (`docs/benchmarks.md`, *Latest results*).
 - Open: the two checks under *Vertex offload without 64-bit floats*, and Iris, EMF, ETF and Vitrail on 26.4 once
   they publish builds for it (step 1).
+- Open: on AMD's OpenGL driver the check finds positions one last bit off in the vertex stage and switches vertex
+  offload off (`docs/compat.md`, [#70](https://github.com/btwonion/mobium/issues/70)).
 - The config format is 1. Settings files of older formats do not decode and reset to the defaults once.
 - ImmediatelyFast 1.17.1 works beside both modules. Enhanced Block Entities Reloaded 0.13.3 keeps the static cache off
   (§30, `docs/compat.md`).

@@ -120,7 +120,8 @@ always get the CPU's bytes in their frame and the comparison follows a few frame
 | Nvidia GeForce RTX 4070 Ti, driver 566.14 (OpenGL and Vulkan) | Windows 11 | No difference: in the desktop's benchmark rounds every run with vertex offload on still recorded it in its setup, so the check switched nothing off (OpenGL in both stages and Vulkan, with Sodium, Complementary Reimagined and Fresh Animations, `docs/benchmarks.md`, *Latest results*) |
 | Nvidia GeForce RTX 4070 Ti, driver not recorded | Not recorded | No difference: both runs with Mobium on in each scene of `/mobium benchmark` recorded `+parts-vertex`, so the check switched nothing off (vertex stage, vanilla cubes, no shader pack, [#32](https://github.com/btwonion/mobium/issues/32)) |
 | Nvidia GeForce RTX 4070 Laptop GPU, driver not recorded | Linux | No difference, as above ([#31](https://github.com/btwonion/mobium/issues/31)) |
-| AMD, Intel on Windows, others. On Vulkan every GPU but the Arc 140V and the RTX 4070 Ti | | Not tested yet. F3 `mobium:modules` and the log tell |
+| AMD Radeon Graphics (Ryzen 5 PRO 4650U), Adrenalin 26.12.1 (OpenGL) | Windows 11 | Differs: positions one last bit off in the vertex stage, so the check switches vertex offload off ([#70](https://github.com/btwonion/mobium/issues/70)) |
+| Other AMD GPUs, Intel on Windows, others. On Vulkan every GPU but the Arc 140V and the RTX 4070 Ti | | Not tested yet. F3 `mobium:modules` and the log tell |
 
 ## Minecraft 26.4
 
