@@ -1,7 +1,7 @@
 package dev.nyon.mobium.bench
 
 /**
- * `/mobium cachecost`'s numbers (docs/benchmarks.md, *Tools*), without the GPU cost of drawing the objects, which
+ * `/mobium cachecost`'s numbers, without the GPU cost of drawing the objects, which
  * vanilla pays as well:
  *
  * - **[cost]**: what 1,000 cached chests and 300 signs cost Mobium. `storage_room` with the cache and its draw calls

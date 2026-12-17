@@ -1,8 +1,7 @@
 # Vanilla notes (Minecraft 26.3)
 
 How Minecraft 26.3 draws entities and block entities, where Sodium, Iris, EMF and ETF change that, and where Mobium
-hooks in, read from the decompiled sources. Every claim below names the class and method it comes from. How Mobium
-uses all this: `docs/architecture.md`. Section numbers are referenced from the code. New findings get a new section at
+hooks in, read from the decompiled sources. Every claim below names the class and method it comes from. Section numbers are referenced from the code. New findings get a new section at
 the end.
 
 Sources read:
@@ -536,7 +535,7 @@ Looked up for the settings screens, the fallback toast and the benchmark's envir
 | Dev environment | Fabric `FabricLoader.isDevelopmentEnvironment`. NeoForge (FML 12) `FMLLoader.getCurrent().isProduction()`. |
 | NeoForge config button | `ModLoadingContext.get().registerExtensionPoint(IConfigScreenFactory::class.java) { IConfigScreenFactory { container, parent -> screen } }` from the `@Mod` object's constructor (same as autodrop). |
 | Sodium Config API (0.9.2 Fabric, 0.9.3-beta.1 NeoForge) | `ConfigEntryPoint.registerConfigLate(ConfigBuilder)`. Fabric entrypoint `sodium:config_api_user`, NeoForge class annotation `@ConfigEntryPointForge("<modid>")` (the annotation is in both API jars). `builder.registerModOptions(modId).addPage(builder.createOptionPage().setName(…).addOptionGroup(…))`. Each page is one entry in the sidebar under the mod's header. The option list scrolls through every page with a header per mod and per page, and a header per group only when the group has a name (`OptionGroupBuilder.setName` is optional, Sodium's own groups have none). Options from `createBooleanOption / createIntegerOption / createEnumOption(Identifier, Class) / createExternalButtonOption(Identifier)` with `setName`, `setTooltip`, `setDefaultValue`, `setBinding(Consumer, Supplier)`, `setStorageHandler(StorageEventHandler)` (called once after Apply), `setRange(min, max, step)`, `setValueFormatter`, `setElementNameProvider`, `setScreenConsumer(Consumer<Screen>)`. A boolean option also takes `setTooltip(Function<Boolean, Component>)`, which `StatefulOption.getTooltip()` calls with the current value every time it is read. |
-| Overlapping mods | See `docs/compat.md`. |
+| Overlapping mods | `Compat.kt`. |
 | Driving the client in-process (self-check) | `KeyMapping.click(InputConstants.Key)` counts a press for every mapping on that key (the keyboard handler's path). `Screenshot.takeScreenshot(RenderTarget, Consumer<NativeImage>)` / `Screenshot.grab(dir, name, target, 1, callback)` read the last frame asynchronously (`gameRenderer.mainRenderTarget()`). `minecraft.createWorldOpenFlows().openWorld(levelId, onCancel)` opens a save. `disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE)` returns to the title screen like "Save and Quit" (`disconnectWithSavingScreen` alone stays on "Saving world"). `ClientPacketListener.sendUnattendedCommand` runs client commands on both loaders (NeoForge patches it through `ClientCommandHandler`). Changing `options.cloudStatus()` switches `graphicsPreset` to custom, and `OptionsSubScreen.removed()` saves `options.txt`. |
 | NeoForge mod list (26.3.0.94) | `net.neoforged.neoforge.client.gui.modlist.ModListScreen.create(lastScreen)`. Its Config button's message is `neoforge.screen.mods.button.config`, active when `IConfigScreenFactory.getForMod` finds a factory. Startup warnings show `LoadingErrorScreen` ("Proceed" runs its `nextScreenTask`). `logoFile` in `neoforge.mods.toml` is deprecated (`iconFile` for square icons, `bannerFile`). |
 | Sodium internals (both loaders) | `ConfigManager.CONFIG` (`client.config.structure.Config`): `getModOptions()` (records with `configId()`, `pages()` of `OptionPage` records with `name()`, `groups()`), `getOption(Identifier)`, `applyAllOptions()`. `StatefulOption.modifyValue(v)` is what a control does. `VideoSettingsScreen.createScreen(parent, OptionPage)` opens on a page. The NeoForge jar nests these classes, so Mobium reaches them by reflection (dev self-check only). |
@@ -748,7 +747,7 @@ Read from the pack's `shaders/shaders.properties` and `shaders/lib/config.glsl` 
 | Topic | Finding |
 | --- | --- |
 | Shadows | `SHADOW_CASTING` is on by default (`config.glsl`) and enables `program.shadow` (and the per-dimension shadow programs). The defaults match the `medium` profile (`SHADOW_QTY_SLIDER` 2, `SHADOW_DISTANCE_SLIDER` 1). The `no_effects` and `shadowless_*` profiles turn it off. `shadow.culling = true` |
-| Entities in the shadow pass | `shaders.properties` sets neither `shadowEntities` nor `shadowBlockEntities` nor `shadowPlayer`, so Iris's defaults apply: `PackShadowDirectives` sets `shouldRenderEntities` and `shouldRenderBlockEntities` from `OptionalBoolean.orElse(true)` and `shouldRenderPlayer` from `orElse(false)`. Block entities therefore cast shadows, unlike with Complementary Reimagined (`shadowBlockEntities = false`, `docs/benchmarks.md`) |
+| Entities in the shadow pass | `shaders.properties` sets neither `shadowEntities` nor `shadowBlockEntities` nor `shadowPlayer`, so Iris's defaults apply: `PackShadowDirectives` sets `shouldRenderEntities` and `shouldRenderBlockEntities` from `OptionalBoolean.orElse(true)` and `shouldRenderPlayer` from `orElse(false)`. Block entities therefore cast shadows, unlike with Complementary Reimagined (`shadowBlockEntities = false`) |
 | Distant Horizons | `dhShadow.enabled = false` |
 
 ## 25. Vertex offload for items (26.3)
@@ -862,7 +861,7 @@ dev client. Used by `bench/BenchAutorun.kt`.
 Read: ImmediatelyFast's source at the tag `v1.17.1` (its `26.3` branch has since added only a GUI feature), Enhanced
 Block Entities Reloaded's at the tag `0.13.3`, and vanilla's `RenderTypeFeatureRenderer`, `TextFeatureRenderer`,
 `GlyphRenderTypes`, `RenderTypes` (its bytecode too, for the lambda names), `BeaconRenderer`, `GlCommandEncoder` and
-the feature render phases (Vineflower 1.12). What Mobium does next to each and what was tested: `docs/compat.md`.
+the feature render phases (Vineflower 1.12).
 
 | Topic | Finding |
 | --- | --- |

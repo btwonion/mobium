@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState
 import java.util.IdentityHashMap
 
 /**
- * An entity row of the static cache's policy table (docs/architecture.md). Entities are extracted by vanilla every
+ * An entity row of the static cache's policy table. Entities are extracted by vanilla every
  * frame (render states have no "unchanged" signal), so a rule compares the freshly extracted state with what it kept
  * when the entity was captured. While everything matches, the entity is drawn from the cache and vanilla's submit and
  * tessellation are skipped. Position (render state x/y/z, compared exactly) and light are compared by [StaticCache] for

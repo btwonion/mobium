@@ -25,7 +25,7 @@ import org.lwjgl.opengl.GL43C
  * The shader runs as a compute dispatch ([STAGE_COMPUTE]) or, compiled as a vertex shader, as a point draw with
  * rasterisation off ([STAGE_VERTEX]), which keeps it in the graphics pipeline: Mesa's iris records a dispatch in a
  * batch of its own and flushes both batches around it, a fixed GPU cost per frame however few parts there are
- * (docs/vanilla-notes.md §16, docs/benchmarks.md *Vertex offload's fixed cost*). Both write the same bytes. [stage]
+ * (docs/vanilla-notes.md §16). Both write the same bytes. [stage]
  * picks one per pass.
  *
  * The shader's square roots and divisions exist twice as well ([arithmetic]): corrected with 64-bit floats
@@ -67,7 +67,7 @@ object ExpandPass {
      * The stage the next pass uses: the vertex stage where vertex shaders can write storage buffers and no shader pack
      * is in use. With a shader pack, compute: there the frame's GPU work is large, and the batch flushes that a
      * dispatch causes on iris submit the frame's first part early, which made frames faster in the dev client than
-     * the vertex stage's lower cost (docs/benchmarks.md *Vertex offload's fixed cost*).
+     * the vertex stage's lower cost.
      */
     val stage: Int
         get() = when {
@@ -83,7 +83,7 @@ object ExpandPass {
 
     /**
      * The arithmetic the next pass uses: 64-bit floats where shaders have them, 32-bit integers elsewhere (the only
-     * choice there, whatever is forced). Which of the two is faster is not measured (`PLAN.md`), so a GPU with 64-bit
+     * choice there, whatever is forced). Which of the two is faster is not measured, so a GPU with 64-bit
      * floats keeps doubles.
      */
     val arithmetic: Int

@@ -1,9 +1,9 @@
 package dev.nyon.mobium.bench
 
 /**
- * `/mobium compare`'s numbers: one scene with a module off and on in one session (docs/benchmarks.md, *Tools*).
+ * `/mobium compare`'s numbers: one scene with a module off and on in one session.
  *
- * - **[frame]**: the frame time with the module over without it. The release bar (docs/releasing.md) allows at most
+ * - **[frame]**: the frame time with the module over without it. The release bar (CLAUDE.md) allows at most
  *   [FRAME_TOLERANCE].
  * - [cpu]: the entity CPU work of the frame, `prepare` + `shadow_prepare` (posing, tessellation and upload of the
  *   level's and Iris's shadow pass's prepare stages), without the module over with it. What vertex offload takes away.

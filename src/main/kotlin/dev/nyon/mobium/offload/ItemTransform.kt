@@ -18,7 +18,7 @@ import net.minecraft.util.ARGB
 import org.lwjgl.system.MemoryUtil
 
 /**
- * Vertex offload for items (docs/architecture.md): an item submit's baked quads are not written vertex by vertex on the
+ * Vertex offload for items: an item submit's baked quads are not written vertex by vertex on the
  * CPU. [prepare] replaces `ItemFeatureRenderer.prepareMainSubmit` and, per run of quads with the same render type,
  * fetches the builder once, reserves the run's vertices and writes one part record and one record for the run, from the
  * list's mesh ([ItemMeshes]). The expand pass writes the vertices as the path that would have drawn them

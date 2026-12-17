@@ -13,7 +13,7 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.walk
 
 /**
- * Not a test: creates the benchmark world for `docs/benchmarks.md` when `./gradlew :26.3-fabric:runBenchWorld` sets
+ * Not a test: creates the benchmark world when `./gradlew :26.3-fabric:runBenchWorld` sets
  * [OUTPUT_PROPERTY] (classic superflat, seed "mobium", creative, commands on, the mobium-bench datapack enabled and the
  * empty `control` scene built) and copies the saved world to that directory. Does nothing in normal test runs.
  */

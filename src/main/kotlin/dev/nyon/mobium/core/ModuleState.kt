@@ -2,7 +2,7 @@ package dev.nyon.mobium.core
 
 import dev.nyon.mobium.config.Config
 
-/** Mobium's two modules (docs/architecture.md). [key] names them in logs, commands and translation keys. */
+/** Mobium's two modules. [key] names them in logs, commands and translation keys. */
 enum class Module(val key: String) {
     STATIC_CACHE("static_cache"),
     VERTEX_OFFLOAD("vertex_offload");

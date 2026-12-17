@@ -13,7 +13,7 @@
     "key.category.mobium.main": "Mobium",
     "mobium.bench.capped": "Die Bildrate ist begrenzt (max. Bildrate %s, VSync %s). Stelle die max. Bildrate auf Unbegrenzt und VSync aus, sonst enden die Ergebnisse an der Grenze",
     "mobium.bench.throttled": "%s von %s Bildern hat das Spiel selbst gebremst (Fenster minimiert oder nicht im Fokus): dieser Lauf zählt nicht. Lass das Spiel im Fokus, während es misst.",
-    "mobium.bench.wrong_setup": "Diese Instanz ist für das Setup %s gedacht, aktiv ist aber %s: wähle das Shaderpack (Grafikeinstellungen → Shaderpakete) oder aktiviere Fresh Animations (Ressourcenpakete) wie in docs/benchmarks.md beschrieben, oder entferne -Dmobium.bench.expect aus den Java-Argumenten der Instanz",
+    "mobium.bench.wrong_setup": "Diese Instanz ist für das Setup %s gedacht, aktiv ist aber %s: wähle das Shaderpack (Grafikeinstellungen → Shaderpakete) oder aktiviere Fresh Animations (Ressourcenpakete), oder entferne -Dmobium.bench.expect aus den Java-Argumenten der Instanz",
     "mobium.bench.on_battery": "Läuft im Akkubetrieb: die Ergebnisse sind nicht vergleichbar, schließe das Netzteil an",
     "mobium.bench.low_power": "Energieprofil ist %s: die Ergebnisse sind nicht vergleichbar, wechsle auf Ausgeglichen oder Leistung",
     "mobium.bench.resolution": "Das Fenster ist %s statt %s groß (Bildschirm: %s). Verschiebe das Vollbild auf einen 1920×1080-Monitor",

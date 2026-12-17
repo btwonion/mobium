@@ -8,7 +8,7 @@ import java.util.Locale
 
 /**
  * Vertex offload's check on the player's GPU. `expand.comp` is written to give exactly the CPU's bytes, but the dev
- * validation runs on a few GPUs only (`docs/compat.md`). Another driver may round or fuse operations differently. So
+ * validation runs on a few GPUs only. Another driver may round or fuse operations differently. So
  * for each path through the shader ([path]: the part's flags, the cube layout, the stage, the arithmetic) the first
  * [PER_PATH] parts, at most [PER_FRAME] per frame, are also compiled on the CPU and compared after the expand pass
  * ([OffloadValidation], which waits for the GPU once per staged buffer in those frames). On a difference the compared

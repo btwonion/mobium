@@ -18,8 +18,8 @@ enum class CompatMod(val modId: String, val displayName: String) {
 }
 
 /**
- * Mods that do one of Mobium's jobs. While one is installed, the modules it overlaps take the vanilla path
- * (docs/compat.md). Mod ids as the mods' own sources declare them.
+ * Mods that do one of Mobium's jobs. While one is installed, the modules it overlaps take the vanilla path.
+ * Mod ids as the mods' own sources declare them.
  */
 enum class OverlappingMod(val modId: String, val displayName: String, val modules: Set<Module>) {
     /** Enhanced Block Entities and its "Reloaded" port (same id) turn block entities into baked block models. */
@@ -37,7 +37,7 @@ enum class OverlappingMod(val modId: String, val displayName: String, val module
 
 /**
  * Mods that hook the same rendering paths as Mobium in a way not tested with it. While one is installed, the modules
- * it may break take the vanilla path until a test shows otherwise (docs/compat.md).
+ * it may break take the vanilla path until a test shows otherwise.
  */
 enum class UntestedMod(val modId: String, val displayName: String, val modules: Set<Module>) {
     /**

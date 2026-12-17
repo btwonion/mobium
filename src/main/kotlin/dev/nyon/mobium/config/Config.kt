@@ -21,7 +21,7 @@ data class Config(
  *
  * @param memoryBudgetMb is the memory the cached vertex data may use (it is held once on the GPU and once in system
  * memory). The farthest objects are evicted first above it.
- * @param types are the per-type switches (docs/architecture.md, `CachePolicy`).
+ * @param types are the per-type switches (`CachePolicy`).
  */
 @Serializable
 data class CacheConfig(

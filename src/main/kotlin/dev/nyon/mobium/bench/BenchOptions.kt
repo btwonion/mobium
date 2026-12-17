@@ -5,7 +5,7 @@ import net.minecraft.client.Options
 
 /**
  * The game options `/mobium benchmark` measures with, so that players' results compare: render distance, FOV and
- * entity distance as in docs/benchmarks.md, and no frame cap or VSync, which would hide the difference. [apply]
+ * entity distance as in the benchmark instances, and no frame cap or VSync, which would hide the difference. [apply]
  * remembers the player's values, [restore] puts them back and saves `options.txt`, in case the game saved the
  * benchmark's values in between (it does on F11). The render and entity distance are changed as if a graphics preset
  * were being applied, so the player's preset does not turn into Custom.

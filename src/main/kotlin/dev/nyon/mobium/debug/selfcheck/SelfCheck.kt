@@ -826,7 +826,7 @@ object SelfCheck {
      * The last is the most vertex offload can take off the CPU. A seventh run with vertex offload, which the averages
      * leave out, is recorded with Java Flight Recorder (method samples every millisecond, allocation samples): its
      * sampling stops the render thread a thousand times a second, and the scheduler then moves it to the slower cores
-     * now and then (docs/benchmarks.md, *Extract and submit follow the CPU's clock*).
+     * now and then.
      */
     private suspend fun SequenceScope<Wait>.recordMobs(minecraft: Minecraft, scene: String, setup: String) {
         yield(ticks(10 * TICKS_PER_SECOND))
@@ -875,7 +875,7 @@ object SelfCheck {
     }
 
     /**
-     * `--mode expand-cost`: vertex offload's fixed cost per frame (docs/benchmarks.md, *Vertex offload's fixed cost*)
+     * `--mode expand-cost`: vertex offload's fixed cost per frame
      * in [scene] (default `display_build`, where vertex offload takes only the 17 shields) with the default config, the
      * static cache on as in the benchmark. `mob_pen_live` also with Fresh Animations (setup C) and with the first
      * shader pack on top (setup D). Each setup is measured by [recordExpand]. With [only] set, only those conditions:
