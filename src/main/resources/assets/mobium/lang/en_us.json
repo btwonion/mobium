@@ -13,7 +13,7 @@
     "key.category.mobium.main": "Mobium",
     "mobium.bench.capped": "Frame rate is capped (max framerate %s, VSync %s). Set max framerate to Unlimited and VSync off, or the results stop at the cap",
     "mobium.bench.throttled": "%s of %s frames ran under the game's own frame cap (window minimized or not focused): this run does not count. Keep the game focused while it measures.",
-    "mobium.bench.wrong_setup": "This instance is meant for setup %s, but %s is active: select the shader pack (Video Settings → Shader Packs) or enable Fresh Animations (Resource Packs) as docs/benchmarks.md says, or remove -Dmobium.bench.expect from the instance's Java arguments",
+    "mobium.bench.wrong_setup": "This instance is meant for setup %s, but %s is active: select the shader pack (Video Settings → Shader Packs) or enable Fresh Animations (Resource Packs), or remove -Dmobium.bench.expect from the instance's Java arguments",
     "mobium.bench.on_battery": "Running on battery: results are not comparable, plug in the power supply",
     "mobium.bench.low_power": "Power profile is %s: results are not comparable, switch to Balanced or Performance",
     "mobium.bench.resolution": "The window is %s instead of %s (display: %s). Move the fullscreen window to a 1920×1080 monitor",

@@ -1,1 +1,2 @@
+- Minecraft 26.4.1
 - Vulkan: vertex offload no longer freezes the game and the GPU on AMD graphics

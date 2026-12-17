@@ -5,8 +5,7 @@ import java.nio.file.Path
 
 /**
  * Power, GPU clock and GPU throttle state of the machine, read from Linux sysfs (empty strings and no files elsewhere).
- * Benchmarks record it because it changes results without changing anything visible (docs/benchmarks.md,
- * *Measurement pitfalls*).
+ * Benchmarks record it because it changes results without changing anything visible.
  *
  * Pure file reading, so the unit tests run it against a fake sysfs tree.
  */
@@ -40,8 +39,7 @@ class MachineState(private val sys: Path) {
     /**
      * The file saying why the render GPU's clock is not higher, read by [readThrottle]: `xe` lists the active reasons
      * per GT (`device/tile0/gt0/freq0/throttle/reasons`), `i915` has a 0/1 file per reason next to
-     * `gt/gt0/throttle_reason_status`, which this returns. Null when there is none. docs/benchmarks.md, *Frames between
-     * sessions follow the GPU clock*, says what the reasons showed.
+     * `gt/gt0/throttle_reason_status`, which this returns. Null when there is none.
      */
     fun gpuThrottleFile(): Path? {
         for (card in list(sys.resolve("class/drm"))) {

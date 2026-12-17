@@ -34,7 +34,7 @@ import java.util.Locale
 
 /**
  * Runs benchmark plans unattended: `/mobium suite`, `compare` ([ModuleComparison]), `cachecost` ([CacheCost]), `stages`
- * and the players' `/mobium benchmark` (docs/benchmarks.md, *Tools*). A plan builds each scene through the integrated
+ * and the players' `/mobium benchmark`. A plan builds each scene through the integrated
  * server (singleplayer, no cheats needed), lets it settle for at least [SETTLE_SECONDS] and until section rebuilds,
  * light updates and server ticks have calmed down, then records. The medians are rewritten after every run, so quitting
  * halfway keeps what was measured. A plan does not start when the instance declares another setup than the active one

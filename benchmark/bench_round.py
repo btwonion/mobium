@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs a benchmark round unattended in the Prism instances "Mobium Bench A–D" (docs/benchmarks.md).
+"""Runs a benchmark round unattended in the Prism instances "Mobium Bench A–D".
 
     python3 benchmark/bench_round.py              # setups A, B, C, D in turn, about 4 hours
     python3 benchmark/bench_round.py A D          # some setups only
@@ -10,7 +10,7 @@
 
 --api picks the graphics API (default opengl): for each setup the script sets it in the instance's options.txt
 (preferredGraphicsBackend, as a player chooses it in the video settings) and puts the old value back afterwards. On
-Vulkan only setups A and C run: B and D need Iris, which draws no shader pack there (PLAN.md, Decisions). Vulkan has
+Vulkan only setups A and C run: B and D need Iris, which draws no shader pack there. Vulkan has
 no vertex-stage expand pass, so its plans leave out /mobium stages. A game that
 fails to start on the chosen API carries on with the other one without saying so. The script reads the backend of
 every run from summary.csv and names the runs on the wrong one, which then have to run again, as does a setup with a
@@ -54,9 +54,9 @@ PRISM = ["flatpak", "run", "org.prismlauncher.PrismLauncher"]
 IDLE_TIME = ["gdbus", "call", "--session", "--dest", "org.gnome.Mutter.IdleMonitor", "--object-path",
              "/org/gnome/Mutter/IdleMonitor/Core", "--method", "org.gnome.Mutter.IdleMonitor.GetIdletime"]
 
-# Per API and setup: the client commands of the round, in order (docs/benchmarks.md "Tools"). The compare commands give
-# the release bar's numbers (docs/releasing.md). On Vulkan /mobium stages is refused (no vertex-stage expand pass). B
-# and D need Iris, which draws no shader pack on Vulkan (PLAN.md, Decisions).
+# Per API and setup: the client commands of the round, in order. The compare commands give
+# the release bar's numbers (CLAUDE.md). On Vulkan /mobium stages is refused (no vertex-stage expand pass). B
+# and D need Iris, which draws no shader pack on Vulkan.
 PLANS = {
     "opengl": {
         "A": ["mobium suite", "mobium compare vertex_offload", "mobium stages", "mobium stages 60 3 display_build",

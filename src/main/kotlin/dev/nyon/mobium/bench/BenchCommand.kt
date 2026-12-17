@@ -119,7 +119,7 @@ object BenchCommand {
 
     /**
      * Dev environments only: `/mobium debug fail <module>` throws inside the module's fallback path, which must switch
-     * the module off with one toast (docs/architecture.md, *Core*), `/mobium debug validate` requests a validation
+     * the module off with one toast, `/mobium debug validate` requests a validation
      * frame, and `/mobium debug gpucheck` makes vertex offload's GPU check find a difference, as on a driver that
      * rounds otherwise.
      */

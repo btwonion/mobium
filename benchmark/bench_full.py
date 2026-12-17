@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs every benchmark the release bar needs, in one go, unattended (docs/benchmarks.md, docs/releasing.md).
+"""Runs every benchmark the release bar needs, in one go, unattended (the release bar: CLAUDE.md).
 
     python3 benchmark/bench_full.py             # about 6.5 hours. Nobody may use the computer meanwhile
     python3 benchmark/bench_full.py --dry-run   # the checks and the plans. Builds and launches nothing
@@ -29,7 +29,7 @@ import bench_round  # noqa: E402
 ROOT = bench_round.ROOT
 BENCH = ROOT / "benchmark"
 WORLD = ROOT / "versions/26.3-fabric/build/bench-world" / bench_round.WORLD
-# The release bar (docs/releasing.md): every /mobium compare of a round, the frame with the module over the frame
+# The release bar (CLAUDE.md): every /mobium compare of a round, the frame with the module over the frame
 # without it, at most this much.
 RELEASE_BAR = 1.03
 # /mobium compare's scene when the command names none (BenchSuite.compareScene).
@@ -99,7 +99,7 @@ def release_bar(data: Path, since: float) -> list[str]:
                     lines.append(f"    {label}: {value:.3f} {'ok' if value <= RELEASE_BAR else 'TOO SLOW'} ({file.name})")
     verdict = "NOT passed" if slow else "incomplete: run the missing setups again" if missing else "passed"
     return [f"Release bar, benchmark part (with over without, at most {RELEASE_BAR}×): {verdict}", *lines,
-            "Its pixel, vertex and validation-layer checks are the self-check's and the gametests' (docs/releasing.md)."]
+            "Its pixel, vertex and validation-layer checks are the self-check's and the gametests'."]
 
 
 def main() -> None:

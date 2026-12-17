@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Creates or updates Prism Launcher instances for the four benchmark setups of docs/benchmarks.md.
+"""Creates or updates Prism Launcher instances for the four benchmark setups.
 
     ./gradlew :26.3-fabric:benchKit            # mods per setup + datapack -> versions/26.3-fabric/build/bench-kit
     ./gradlew :26.3-fabric:runBenchWorld       # once: the benchmark world -> versions/26.3-fabric/build/bench-world
@@ -37,14 +37,14 @@ SETUPS = {
     "D-all": ("mobium-bench-d", "Mobium Bench D (all)", "Sodium + Iris + EMF/ETF, shader pack and Fresh Animations", "sodium+iris+emf+fa", True, True),
 }
 
-# The packs of the setups (docs/benchmarks.md, none of them with the light pack yet), pinned so every round
+# The packs of the setups, pinned so every round
 # measures the same thing.
 SHADER_PACK = ("complementary-reimagined", "r5.9.3")
 FRESH_ANIMATIONS = ("fresh-animations", "1.11.1")
 MODRINTH = "https://api.modrinth.com/v2"
 USER_AGENT = "btwonion/mobium benchmark/prism_instances.py"
 
-# docs/benchmarks.md "Settings". Only written when the instance has no options.txt yet.
+# The benchmark settings. Only written when the instance has no options.txt yet.
 OPTIONS = {
     "version": str(DATA_VERSION),
     "fullscreen": "true",
@@ -98,7 +98,7 @@ def write_config(instance: Path, name: str, notes: str) -> None:
         "OverrideMemory=true\n"
         "MinMemAlloc=1024\n"
         "MaxMemAlloc=6144\n"
-        f"notes={notes}. Benchmark protocol: docs/benchmarks.md in the Mobium repository.\n"
+        f"notes={notes}.\n"
     )
 
 

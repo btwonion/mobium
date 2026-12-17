@@ -18,8 +18,8 @@ never what ends up on screen. It is a client-side performance mod for Fabric, Qu
 | 500 mobs with Fresh Animations | 101 FPS | 136 FPS | **+35 %** |
 | 500 mobs with Fresh Animations and Complementary Reimagined | 13.6 FPS | 16.4 FPS | **+20 %** |
 
-<sub>Average FPS on a laptop with Intel Arc 140V graphics, Sodium, OpenGL, 1920×1080. Details:
-[docs/benchmarks.md](https://github.com/btwonion/mobium/blob/master/docs/benchmarks.md).</sub>
+<sub>Average FPS on a laptop with Intel Arc 140V graphics, Sodium, OpenGL, 1920×1080. Raw data:
+[btwonion/mobium-benchmarks](https://github.com/btwonion/mobium-benchmarks).</sub>
 
 ### Benchmarks wanted
 
@@ -102,9 +102,6 @@ usual.
 | ImmediatelyFast | Works |
 | Enhanced Block Entities, Vanillate, Accelerated Rendering | These do the same job, so Mobium switches off its overlapping part |
 | Vitrail (shader packs on Vulkan) | Partly: vertex offload works, the static cache stays off while Vitrail is installed |
-
-Details, tested versions and known limits:
-[docs/compat.md](https://github.com/btwonion/mobium/blob/master/docs/compat.md).
 
 ## FAQ
 
