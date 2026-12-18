@@ -1,1 +1,3 @@
 - Minecraft 26.4.1
+- Vulkan: vertex offload no longer freezes the game and the GPU on AMD graphics
+- Vertex offload no longer switches itself off with Entity Model Features 3.3.16

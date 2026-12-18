@@ -366,7 +366,7 @@ object VulkanExpand {
             val properties = VkPhysicalDeviceProperties2.calloc(stack).`sType$Default`().pNext(vulkan12.address())
             VK11.vkGetPhysicalDeviceProperties2(physical, properties)
             val limits = properties.properties().limits()
-            maxGroups = limits.maxComputeWorkGroupCount(0)
+            maxGroups = minOf(Integer.toUnsignedLong(limits.maxComputeWorkGroupCount(0)), Int.MAX_VALUE.toLong()).toInt()
             alignment = maxOf(4L, limits.minStorageBufferOffsetAlignment())
             val allWidthsAlike = vulkan12.roundingModeIndependence() == VK12.VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_NONE
             val rounding64 = vulkan12.shaderRoundingModeRTEFloat64()
