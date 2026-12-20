@@ -928,3 +928,19 @@ the same `VertexBufferWriter`.
   handles cannot be made, EMF's cubes stay on the CPU.
 - The validation compiles into a `BufferBuilder` or a sprite over one, for which `tryOf` answers as for the staged
   builder, so the CPU's reference takes the path the staged builder would have.
+
+## 32. Sodium 0.9.4 for 26.3
+
+Read: `javap -p` on Sodium `mc26.3-0.9.4-fabric` and `mc26.3-0.9.4-neoforge` (its nested `-mod` jar) from Modrinth,
+against every Sodium member Mobium's 26.3 classes reference.
+
+| Topic | Finding |
+| --- | --- |
+| Names | As on 26.4 (§28), every method of Sodium's interfaces that vanilla classes implement carries a `sodium$` prefix: `VertexBufferWriter.sodium$tryOf`, `sodium$of`, `sodium$push`, `ModelQuadView.sodium$getAccurateNormal`, `sodium$getColor` and the rest. `0.9.2` (Fabric) and `0.9.3-beta.1` (NeoForge) have them without. A call compiled against one name throws `NoSuchMethodError` on the other. |
+| Iris | Iris `1.12.3+26.3` needs Sodium 0.9.4 (Sodium `breaks` Iris up to 1.12.0). Its `ShadowRenderer.renderShadows` calls a new private `renderShadowPass`, which now holds the shadow pass's `FeatureRenderDispatcher.prepareFrame` call. |
+| Unchanged | `ModelCuboid`'s fields and `shouldDrawFace` (`SodiumCubes`), `SpriteUtil.markSpriteActive` and the config builder API. `push` takes `com.mojang.renderpearl.api.vertex.VertexFormat` on 26.3, as in 0.9.2. |
+
+**What this means for Mobium:** `SodiumCompat` looks up `tryOf`, `push` and the two `ModelQuadView` methods once,
+`sodium$` name first, so one jar runs with either Sodium. Without `push` Iris's vertices stay on the CPU, without the
+quad methods Sodium's item path does, and without `tryOf` EMF's cubes never take `FLAG_EMF_WRITER` (EMF's own writer is
+then off too, its `Bridge.AVAILABLE` needs one of the names).

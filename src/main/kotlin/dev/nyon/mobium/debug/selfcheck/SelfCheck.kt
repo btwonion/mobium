@@ -36,6 +36,7 @@ import dev.nyon.mobium.core.IrisCompat
 import dev.nyon.mobium.core.Module
 import dev.nyon.mobium.core.ModuleStates
 import dev.nyon.mobium.core.OffReason
+import dev.nyon.mobium.core.SodiumCompat
 import dev.nyon.mobium.debug.AbToggle
 import dev.nyon.mobium.debug.ExpandProfile
 import dev.nyon.mobium.debug.ModuleLines
@@ -44,6 +45,7 @@ import dev.nyon.mobium.debug.Validation
 import dev.nyon.mobium.debug.VulkanValidation
 import dev.nyon.mobium.gpu.vk.VulkanSupport
 import dev.nyon.mobium.offload.ExpandPass
+import dev.nyon.mobium.offload.ItemMeshes
 import dev.nyon.mobium.offload.OffloadCheck
 import dev.nyon.mobium.offload.PartTransform
 import dev.nyon.mobium.offload.OffloadValidation
@@ -359,7 +361,14 @@ object SelfCheck {
         setLanguage(minecraft, "en_us")
         closeSettings(minecraft)
 
-        if (Compat.isLoaded(CompatMod.SODIUM)) sodiumPages(minecraft)
+        if (Compat.isLoaded(CompatMod.SODIUM)) {
+            check(
+                "Sodium's vertex writer and quad methods found",
+                SodiumCompat.canTryOf && SodiumCompat.canPush && ItemMeshes.sodiumNormals,
+                "tryOf ${SodiumCompat.canTryOf}, push ${SodiumCompat.canPush}, quad normals ${ItemMeshes.sodiumNormals}"
+            )
+            sodiumPages(minecraft)
+        }
 
         minecraft.gui.setScreen(TitleScreen())
         yield(ticks(5))

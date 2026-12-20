@@ -2,7 +2,6 @@ package dev.nyon.mobium.core
 
 import com.mojang.blaze3d.vertex.VertexConsumer
 import dev.nyon.mobium.Mobium
-import net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter
 import net.minecraft.client.model.Model
 import traben.entity_model_features.EMF
 import traben.entity_model_features.models.parts.EMFModelPartRoot
@@ -85,11 +84,7 @@ object EmfCompat {
     @JvmStatic
     fun sodiumWriter(consumer: VertexConsumer): Boolean {
         if (!sodiumWriterOn()) return false
-        //? if >=26.4 {
-        /*return VertexBufferWriter.`sodium$tryOf`(consumer) != null
-        *///?} else {
-        return VertexBufferWriter.tryOf(consumer) != null
-        //?}
+        return SodiumCompat.isWriter(consumer)
     }
 
     /**

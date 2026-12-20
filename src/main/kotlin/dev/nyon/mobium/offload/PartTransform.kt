@@ -16,10 +16,10 @@ import dev.nyon.mobium.core.EmfCompat
 import dev.nyon.mobium.core.Fallback
 import dev.nyon.mobium.core.IrisCompat
 import dev.nyon.mobium.core.Module
+import dev.nyon.mobium.core.SodiumCompat
 import dev.nyon.mobium.debug.ExpandProfile
 import dev.nyon.mobium.debug.Sections
 import dev.nyon.mobium.gpu.gl.GlCompute
-import net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter
 import net.minecraft.client.model.geom.ModelPart
 import net.minecraft.client.renderer.SpriteCoordinateExpander
 import net.minecraft.client.renderer.StagedVertexBuffer
@@ -263,7 +263,7 @@ object PartTransform {
         // marks the reserved vertices as pushed (Iris's push TAIL hook), as Sodium's cube path would have. Iris has no
         // build for 26.4, where the target compiles against its 26.3 build.
         //? if <26.4
-        if (iris) (builder as VertexBufferWriter).push(MemoryStack.stackGet(), emptyPush, 0, builder.`mobium$format`())
+        if (iris) SodiumCompat.push(builder, MemoryStack.stackGet(), emptyPush, 0, builder.`mobium$format`())
         return offset
     }
 
@@ -386,7 +386,7 @@ object PartTransform {
     internal fun irisFormat(): VertexFormat? {
         if (!irisFormatLooked) {
             irisFormatLooked = true
-            irisFormat = if (Compat.isLoaded(CompatMod.IRIS)) IrisCompat.entityFormat() else null
+            irisFormat = if (Compat.isLoaded(CompatMod.IRIS) && SodiumCompat.canPush) IrisCompat.entityFormat() else null
         }
         return irisFormat
     }
