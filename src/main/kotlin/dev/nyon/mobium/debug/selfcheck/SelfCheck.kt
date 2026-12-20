@@ -29,12 +29,14 @@ import dev.nyon.mobium.config.screen.MobiumSettingsScreen
 import dev.nyon.mobium.core.Capabilities
 import dev.nyon.mobium.core.Compat
 import dev.nyon.mobium.core.CompatMod
+import dev.nyon.mobium.core.EmfCompat
 import dev.nyon.mobium.core.Fallback
 import dev.nyon.mobium.core.GraphicsBackend
 import dev.nyon.mobium.core.IrisCompat
 import dev.nyon.mobium.core.Module
 import dev.nyon.mobium.core.ModuleStates
 import dev.nyon.mobium.core.OffReason
+import dev.nyon.mobium.core.SodiumCompat
 import dev.nyon.mobium.debug.AbToggle
 import dev.nyon.mobium.debug.ExpandProfile
 import dev.nyon.mobium.debug.ModuleLines
@@ -43,6 +45,7 @@ import dev.nyon.mobium.debug.Validation
 import dev.nyon.mobium.debug.VulkanValidation
 import dev.nyon.mobium.gpu.vk.VulkanSupport
 import dev.nyon.mobium.offload.ExpandPass
+import dev.nyon.mobium.offload.ItemMeshes
 import dev.nyon.mobium.offload.OffloadCheck
 import dev.nyon.mobium.offload.PartTransform
 import dev.nyon.mobium.offload.OffloadValidation
@@ -358,7 +361,14 @@ object SelfCheck {
         setLanguage(minecraft, "en_us")
         closeSettings(minecraft)
 
-        if (Compat.isLoaded(CompatMod.SODIUM)) sodiumPages(minecraft)
+        if (Compat.isLoaded(CompatMod.SODIUM)) {
+            check(
+                "Sodium's vertex writer and quad methods found",
+                SodiumCompat.canTryOf && SodiumCompat.canPush && ItemMeshes.sodiumNormals,
+                "tryOf ${SodiumCompat.canTryOf}, push ${SodiumCompat.canPush}, quad normals ${ItemMeshes.sodiumNormals}"
+            )
+            sodiumPages(minecraft)
+        }
 
         minecraft.gui.setScreen(TitleScreen())
         yield(ticks(5))
@@ -1074,10 +1084,10 @@ object SelfCheck {
 
     /**
      * `--mode offload`: vertex offload in `mob_pen_live` and `part_gallery` with the models of the four benchmark
-     * setups (vanilla, with the first shader pack, with the pack and Fresh Animations, with Fresh Animations). In each:
-     * the GPU's vertices against the CPU's for every part it takes over ([OffloadValidation], byte for byte), then
-     * Mobium's picture against vanilla's behind a pause screen, and two vanilla frames as the floor. Last, the GPU
-     * check of normal play ([gpuCheck]).
+     * setups (vanilla, with the first shader pack, with the pack and Fresh Animations, with Fresh Animations), the
+     * last two also with EMF's Sodium vertex writer off. In each: the GPU's vertices against the CPU's for every part
+     * it takes over ([OffloadValidation], byte for byte), then Mobium's picture against vanilla's behind a pause
+     * screen, and two vanilla frames as the floor. Last, the GPU check of normal play ([gpuCheck]).
      */
     private fun offload(minecraft: Minecraft) = sequence {
         snapshotOptions(minecraft)
@@ -1133,7 +1143,10 @@ object SelfCheck {
             yield(ticks(10))
             yield(until("resource pack $fresh loaded", 120) { minecraft.gui.overlay() == null })
             yield(ticks(5 * TICKS_PER_SECOND))
-            if (restorePack != null) partsScenes(minecraft, "Fresh Animations, shader pack")
+            if (restorePack != null) {
+                partsScenes(minecraft, "Fresh Animations, shader pack")
+                withoutEmfWriter(minecraft, "Fresh Animations, shader pack")
+            }
         }
         if (restorePack != null) {
             restorePack()
@@ -1142,6 +1155,7 @@ object SelfCheck {
         }
         if (fresh != null) {
             partsScenes(minecraft, "Fresh Animations")
+            withoutEmfWriter(minecraft, "Fresh Animations")
             repository.removePack(fresh)
             minecraft.options.updateResourcePacks(repository)
             yield(ticks(10))
@@ -1250,6 +1264,22 @@ object SelfCheck {
             ExpandPass.forcedArithmetic = -1
             comparePaused(minecraft, "parts: $name", "parts-${file}-${setup.replace(", ", "-").replace(' ', '-')}")
         }
+    }
+
+    /**
+     * [partsScenes] once more with EMF's Sodium vertex writer switched off by its setting, where EMF has it and it is
+     * on: its cubes are then written vertex by vertex again (docs/vanilla-notes.md §31).
+     */
+    private suspend fun SequenceScope<Wait>.withoutEmfWriter(minecraft: Minecraft, setup: String) {
+        if (!Compat.isLoaded(CompatMod.EMF)) return
+        if (!EmfCompat.sodiumWriterOn()) {
+            results += "NOTE $setup: EMF's Sodium vertex writer absent or off, its off checks were skipped"
+            return
+        }
+        EmfCompat.setSodiumWriting(false)
+        check("$setup: EMF's Sodium vertex writer off", !EmfCompat.sodiumWriterOn())
+        partsScenes(minecraft, "$setup, EMF writer off")
+        EmfCompat.setSodiumWriting(true)
     }
 
     /**

@@ -147,5 +147,8 @@ class OffloadBatch {
 
         /** An item written by Sodium's `BakedModelEncoder`: no matrix shortcuts, the quad's packed normal transformed. */
         const val FLAG_ITEM_SODIUM = 256
+
+        /** The part's `EMFCube`s as EMF's Sodium vertex writer writes them (`EmfCompat.sodiumWriter`). */
+        const val FLAG_EMF_WRITER = 512
     }
 }

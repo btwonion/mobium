@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * submit and prepare, which run inside the level render but outside the level's stages, so the level's timers never
  * saw them (docs/vanilla-notes.md, *Shader-pack reload and shadow pass*). Measurement only, nothing changes: with
  * timers off the handlers only read a flag. Every injection is optional, so another Iris version only loses these
- * timers. Iris 1.11.7, the same on Fabric and NeoForge.
+ * timers. Iris 1.11.7 and 1.12.3 (docs/vanilla-notes.md §32), the same on Fabric and NeoForge.
  */
 @Pseudo
 @Mixin(targets = "net.irisshaders.iris.shadows.ShadowRenderer", remap = false)
@@ -66,7 +66,7 @@ public class ShadowRendererMixin {
     }
 
     @WrapOperation(
-        method = "renderShadows",
+        method = {"renderShadows", "renderShadowPass"},
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;prepareFrame(Lnet/minecraft/client/renderer/SubmitNodeStorage;)Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;"

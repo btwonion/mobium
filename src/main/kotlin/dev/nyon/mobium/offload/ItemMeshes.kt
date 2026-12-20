@@ -2,13 +2,12 @@ package dev.nyon.mobium.offload
 
 import dev.nyon.mobium.core.Compat
 import dev.nyon.mobium.core.CompatMod
+import dev.nyon.mobium.core.SodiumCompat
 import net.minecraft.client.model.geom.builders.UVPair
 import net.minecraft.client.renderer.texture.TextureAtlasSprite
 import net.minecraft.client.resources.model.geometry.BakedQuad
 import org.lwjgl.system.MemoryUtil
 import java.lang.invoke.MethodHandle
-import java.lang.invoke.MethodHandles
-import java.lang.invoke.MethodType
 import java.util.IdentityHashMap
 
 /**
@@ -41,17 +40,9 @@ object ItemMeshes {
 
     private val sodium = Compat.isLoaded(CompatMod.SODIUM)
 
-    /**
-     * Sodium's `ModelQuadView.getAccurateNormal(int)` and `getColor(int)`, which its item path writes from. Sodium for
-     * 26.4 names every method of its interfaces on vanilla classes with a `sodium$` prefix.
-     */
-    //? if >=26.4 {
-    /*private val accurateNormal: MethodHandle? = sodiumMethod("sodium\$getAccurateNormal")
-    private val sodiumColor: MethodHandle? = sodiumMethod("sodium\$getColor")
-    *///?} else {
-    private val accurateNormal: MethodHandle? = sodiumMethod("getAccurateNormal")
-    private val sodiumColor: MethodHandle? = sodiumMethod("getColor")
-    //?}
+    /** Sodium's `ModelQuadView.getAccurateNormal(int)` and `getColor(int)`, which its item path writes from. */
+    private val accurateNormal: MethodHandle? = if (sodium) SodiumCompat.quadViewMethod("getAccurateNormal") else null
+    private val sodiumColor: MethodHandle? = if (sodium) SodiumCompat.quadViewMethod("getColor") else null
 
     /** The meshes hold Sodium's normals: Sodium's item path can be expanded (false if Sodium changed these methods). */
     @JvmField
@@ -181,15 +172,5 @@ object ItemMeshes {
             if (color.invoke(quad, v) as Int != -1) return null
         }
         return first
-    }
-
-    private fun sodiumMethod(name: String): MethodHandle? {
-        if (!sodium) return null
-        return runCatching {
-            val view = Class.forName("net.caffeinemc.mods.sodium.client.model.quad.ModelQuadView")
-            val int = Int::class.javaPrimitiveType
-            MethodHandles.publicLookup().findVirtual(view, name, MethodType.methodType(int, int))
-                .asType(MethodType.methodType(Any::class.java, Any::class.java, int))
-        }.getOrNull()
     }
 }
