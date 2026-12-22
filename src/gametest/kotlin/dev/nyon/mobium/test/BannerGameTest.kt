@@ -2,6 +2,7 @@ package dev.nyon.mobium.test
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions
 import net.minecraft.client.CloudStatus
 import net.minecraft.server.level.ParticleStatus
@@ -32,29 +33,70 @@ class BannerGameTest : FabricClientGameTest {
                 it.options.ambientOcclusion().set(true)
             }
             val commands = settings() + room() + title() + labels() + droppedItems() + storage() + mobs() + camera()
-            singleplayer.server.runOnServer<RuntimeException> { server ->
-                val source = checkNotNull(server.createCommandSourceStack())
-                commands.forEach { server.commands.performPrefixedCommand(source, it) }
-            }
+            run(singleplayer, commands)
             context.waitTicks(SETTLE_TICKS)
             singleplayer.connection.waitForChunksRender()
             context.waitTicks(SETTLE_TICKS)
-            save(context, output)
+            val featured = scaled(photo(context), WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB)
+            ImageIO.write(featured, "png", output.resolve("mobium-featured.png").toFile())
+            ImageIO.write(featured, "gif", output.resolve("mobium-featured.gif").toFile())
+
+            run(singleplayer, sign())
+            context.waitTicks(SETTLE_TICKS)
+            singleplayer.connection.waitForChunksRender()
+            ImageIO.write(cutOut(photo(context)), "png", output.resolve("mobium-banner.png").toFile())
         }
     }
 
-    private fun save(context: ClientGameTestContext, output: Path) {
-        val photo = ImageIO.read(context.takeScreenshot(TestScreenshotOptions.of("banner").withSize(2 * WIDTH, 2 * HEIGHT)).toFile())
-        val image = BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB)
-        image.createGraphics().run {
+    private fun run(singleplayer: TestSingleplayerContext, commands: List<String>) {
+        singleplayer.server.runOnServer<RuntimeException> { server ->
+            val source = checkNotNull(server.createCommandSourceStack())
+            commands.forEach { server.commands.performPrefixedCommand(source, it) }
+        }
+    }
+
+    private fun photo(context: ClientGameTestContext): BufferedImage =
+        ImageIO.read(context.takeScreenshot(TestScreenshotOptions.of("banner").withSize(2 * WIDTH, 2 * HEIGHT)).toFile())
+
+    private fun scaled(image: BufferedImage, width: Int, height: Int, type: Int): BufferedImage {
+        val scaled = BufferedImage(width, height, type)
+        scaled.createGraphics().run {
             setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
-            drawImage(photo, 0, 0, WIDTH, HEIGHT, null)
+            drawImage(image, 0, 0, width, height, null)
             dispose()
         }
-        ImageIO.write(image.getSubimage(0, BANNER_TOP, WIDTH, BANNER_HEIGHT), "png", output.resolve("mobium-banner.png").toFile())
-        ImageIO.write(image, "png", output.resolve("mobium-featured.png").toFile())
-        ImageIO.write(image, "gif", output.resolve("mobium-featured.gif").toFile())
+        return scaled
     }
+
+    private fun cutOut(photo: BufferedImage): BufferedImage {
+        val background = photo.getRGB(0, 0)
+        val cutOut = BufferedImage(photo.width, SIGN_HEIGHT, BufferedImage.TYPE_INT_ARGB_PRE)
+        var left = photo.width
+        var right = 0
+        var top = SIGN_HEIGHT
+        var bottom = 0
+        for (y in 0 until SIGN_HEIGHT) for (x in 0 until photo.width) {
+            val color = photo.getRGB(x, y)
+            if (color == background) continue
+            cutOut.setRGB(x, y, color)
+            left = minOf(left, x)
+            right = maxOf(right, x)
+            top = minOf(top, y)
+            bottom = maxOf(bottom, y)
+        }
+        val sign = cutOut.getSubimage(left, top, right - left + 1, bottom - top + 1)
+        return scaled(sign, sign.width / 2, sign.height / 2, BufferedImage.TYPE_INT_ARGB)
+    }
+
+    private fun sign() = listOf(
+        "kill @e[type=minecraft:text_display]",
+        fill(-16, 6, 0, 16, 7, 0, "spruce_planks"),
+        fill(-17, 6, 1, 17, 7, 1, "light[level=15]"),
+        text(CAMERA_X, 6.38, 5.3, TAGLINE to "white", z = 1.05),
+        "summon minecraft:text_display $CAMERA_X ${Y + 4} 0.02 {text:\"MMMMMM\",text_opacity:4b,background:-65281,view_range:8f," +
+            "brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]," +
+            "translation:[0f,0f,0f],scale:[52f,52f,1f]}}"
+    )
 
     private fun settings() = listOf(
         "gamerule max_block_modifications 1000000", "gamerule spawn_mobs false", "gamerule random_tick_speed 0"
@@ -70,7 +112,7 @@ class BannerGameTest : FabricClientGameTest {
         "fill $x0 ${Y + y0} $z0 $x1 ${Y + y1} $z1 minecraft:$state strict"
 
     private fun room() = buildList {
-        add(fill(-21, -1, -1, 21, 16, 46, "polished_blackstone_bricks"))
+        add(fill(-21, -1, -1, 21, 16, 46, "warped_planks"))
         add(fill(-20, 0, 0, 20, 15, 45, "air"))
         add(fill(-20, -1, 0, 20, -1, 45, "spruce_planks"))
         add(fill(-17, TITLE_Y, 1, 17, TITLE_Y + 4, 1, "light[level=15]"))
@@ -90,19 +132,19 @@ class BannerGameTest : FabricClientGameTest {
         }
     }
 
-    private fun text(x: Double, y: Double, scale: Double, vararg runs: Pair<String, String>): String {
+    private fun text(x: Double, y: Double, scale: Double, vararg runs: Pair<String, String>, z: Double = 0.05): String {
         val text = runs.joinToString(",", "[", "]") { (text, color) -> "{text:\"$text\",color:\"$color\"}" }
-        return "summon minecraft:text_display $x ${Y + y} 0.05 {text:$text,background:0,shadow:1b,line_width:1000," +
+        return "summon minecraft:text_display $x ${Y + y} $z {text:$text,background:0,shadow:1b,line_width:1000," +
             "view_range:8f,brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f]," +
             "right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[${scale}f,${scale}f,${scale}f]}}"
     }
 
     private fun labels() = buildList {
-        add(text(CAMERA_X, 7.45, 4.4, "Faster chests, signs, mobs and dropped items" to "white"))
+        add(text(CAMERA_X, 7.45, 4.4, TAGLINE to "white"))
         for (row in ROWS) {
             add(text(row.x, 4.0, 10.0, "+${((row.after.toDouble() / row.before - 1) * 100).roundToInt()} %" to "green"))
             add(text(row.x, 3.05, 3.0, row.label to "white"))
-            add(text(row.x, 2.2, 3.0, "${row.before} → " to "gray", "${row.after} FPS" to "green"))
+            add(text(row.x, 2.2, 3.0, "${row.before} → " to "white", "${row.after} FPS" to "green"))
         }
     }
 
@@ -135,8 +177,7 @@ class BannerGameTest : FabricClientGameTest {
         const val OUTPUT_PROPERTY = "mobium.banner"
         private const val WIDTH = 1920
         private const val HEIGHT = 1080
-        private const val BANNER_TOP = 20
-        private const val BANNER_HEIGHT = 428
+        private const val SIGN_HEIGHT = 1100
         private const val SETTLE_TICKS = 60
 
         private const val Y = 100
@@ -146,6 +187,7 @@ class BannerGameTest : FabricClientGameTest {
         private const val EYE_HEIGHT = 1.62
 
         private const val TITLE = "MOBIUM"
+        private const val TAGLINE = "Faster chests, signs, mobs and dropped items"
         private const val TITLE_Y = 9
         private const val TITLE_BLOCK = "yellow_shulker_box[facing=south]"
         private val GLYPHS = mapOf(
