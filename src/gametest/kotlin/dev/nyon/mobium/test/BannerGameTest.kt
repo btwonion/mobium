@@ -11,12 +11,18 @@ import java.awt.image.BufferedImage
 import java.nio.file.Path
 import java.util.Locale
 import javax.imageio.ImageIO
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.tan
 import kotlin.random.Random
 
 @Suppress("unused")
 class BannerGameTest : FabricClientGameTest {
-    private class Row(val label: String, val before: Int, val after: Int, val x: Double)
+    private class Row(val label: String, val scene: String, val x: Double, val before: Int, val after: Int) {
+        val gain = "+${((after.toDouble() / before - 1) * 100).roundToInt()} %"
+    }
+
     private class Mob(val kind: String, val x: Double, val z: Double, val yaw: Int, val extra: String = "")
 
     override fun runTest(context: ClientGameTestContext) {
@@ -24,7 +30,7 @@ class BannerGameTest : FabricClientGameTest {
         context.worldBuilder().adjustSettings { it.setGenerateStructures(false) }.create().use { singleplayer ->
             context.runOnClient<RuntimeException> {
                 if (!it.gui.hud.isHidden) it.gui.hud.toggle()
-                it.options.fov().set(30)
+                it.options.fov().set(FOV)
                 it.options.fovEffectScale().set(0.0)
                 it.options.entityDistanceScaling().set(5.0)
                 it.options.cloudStatus().set(CloudStatus.OFF)
@@ -32,19 +38,23 @@ class BannerGameTest : FabricClientGameTest {
                 it.options.gamma().set(1.0)
                 it.options.ambientOcclusion().set(true)
             }
-            val commands = settings() + room() + title() + labels() + droppedItems() + storage() + mobs() + camera()
-            run(singleplayer, commands)
-            context.waitTicks(SETTLE_TICKS)
-            singleplayer.connection.waitForChunksRender()
-            context.waitTicks(SETTLE_TICKS)
-            val featured = scaled(photo(context), WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB)
-            ImageIO.write(featured, "png", output.resolve("mobium-featured.png").toFile())
-            ImageIO.write(featured, "gif", output.resolve("mobium-featured.gif").toFile())
+            run(singleplayer, settings() + camera(CAMERA_X, Y + CAMERA_Y, CAMERA_Z, 180.0, 7.5))
+            run(singleplayer, room() + title() + labels() + roomItems() + roomChests() + mobs(ROOM_MOBS, Y))
+            val stats = scaled(settledPhoto(context, singleplayer), WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB)
+            ImageIO.write(stats, "png", output.resolve("mobium-banner-stats.png").toFile())
 
             run(singleplayer, sign())
+            val banner = cutOut(settledPhoto(context, singleplayer))
+            ImageIO.write(banner, "png", output.resolve("mobium-banner.png").toFile())
+
+            val (x, y, z) = onScreen(WIDTH / 2.0, HEIGHT / 2.0, 0.0)
+            run(singleplayer, camera(x, y, z, VIEW_YAW, VIEW_PITCH))
             context.waitTicks(SETTLE_TICKS)
-            singleplayer.connection.waitForChunksRender()
-            ImageIO.write(cutOut(photo(context)), "png", output.resolve("mobium-banner.png").toFile())
+            run(singleplayer, storage() + storageItems() + mobs(STORAGE_MOBS, STORAGE_FLOOR))
+            run(singleplayer, stats { text -> context.computeOnClient<Int, RuntimeException> { it.font.width(text) } })
+            val featured = scaled(settledPhoto(context, singleplayer), WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB)
+            ImageIO.write(featured, "png", output.resolve("mobium-featured.png").toFile())
+            ImageIO.write(featured, "gif", output.resolve("mobium-featured.gif").toFile())
         }
     }
 
@@ -53,6 +63,13 @@ class BannerGameTest : FabricClientGameTest {
             val source = checkNotNull(server.createCommandSourceStack())
             commands.forEach { server.commands.performPrefixedCommand(source, it) }
         }
+    }
+
+    private fun settledPhoto(context: ClientGameTestContext, singleplayer: TestSingleplayerContext): BufferedImage {
+        context.waitTicks(SETTLE_TICKS)
+        singleplayer.connection.waitForChunksRender()
+        context.waitTicks(SETTLE_TICKS)
+        return photo(context)
     }
 
     private fun photo(context: ClientGameTestContext): BufferedImage =
@@ -99,12 +116,28 @@ class BannerGameTest : FabricClientGameTest {
     )
 
     private fun settings() = listOf(
-        "gamerule max_block_modifications 1000000", "gamerule spawn_mobs false", "gamerule random_tick_speed 0"
+        "gamerule max_block_modifications 1000000", "gamerule spawn_mobs false", "gamerule random_tick_speed 0",
+        "gamerule advance_time false", "time set noon"
     )
 
-    private fun camera() = listOf(
-        "gamemode spectator @a", "tp @a $CAMERA_X ${Y + CAMERA_Y - EYE_HEIGHT} $CAMERA_Z 180 7.5"
+    private fun camera(x: Double, y: Double, z: Double, yaw: Double, pitch: Double) = listOf(
+        "gamemode spectator @a", "tp @a $x ${y - EYE_HEIGHT} $z $yaw $pitch"
     )
+
+    private fun onScreen(x: Double, y: Double, depth: Double): Triple<Double, Double, Double> {
+        val (sinYaw, cosYaw) = Math.toRadians(VIEW_YAW).let { sin(it) to cos(it) }
+        val (sinPitch, cosPitch) = Math.toRadians(VIEW_PITCH).let { sin(it) to cos(it) }
+        val forward = depth - VIEW_DISTANCE
+        val right = (x - WIDTH / 2.0) * pixelSize(depth) + (WIDTH / 2.0 - STORAGE_X) * pixelSize(VIEW_DISTANCE)
+        val up = (HEIGHT / 2.0 - y) * pixelSize(depth) + (STORAGE_Y - HEIGHT / 2.0) * pixelSize(VIEW_DISTANCE)
+        return Triple(
+            SIZE_X / 2.0 - sinYaw * cosPitch * forward - cosYaw * right - sinYaw * sinPitch * up,
+            STORAGE_FLOOR - sinPitch * forward + cosPitch * up,
+            SIZE_Z / 2.0 + cosYaw * cosPitch * forward - sinYaw * right + cosYaw * sinPitch * up
+        )
+    }
+
+    private fun pixelSize(depth: Double) = 2 * depth * tan(Math.toRadians(FOV / 2.0)) / HEIGHT
 
     private fun block(x: Int, y: Int, z: Int, state: String) = "setblock $x ${Y + y} $z minecraft:$state strict"
 
@@ -142,35 +175,85 @@ class BannerGameTest : FabricClientGameTest {
     private fun labels() = buildList {
         add(text(CAMERA_X, 7.45, 4.4, TAGLINE to "white"))
         for (row in ROWS) {
-            add(text(row.x, 4.0, 10.0, "+${((row.after.toDouble() / row.before - 1) * 100).roundToInt()} %" to "green"))
-            add(text(row.x, 3.05, 3.0, row.label to "white"))
+            add(text(row.x, 4.0, 10.0, row.gain to "green"))
+            add(text(row.x, 3.05, 3.0, row.scene to "white"))
             add(text(row.x, 2.2, 3.0, "${row.before} → " to "white", "${row.after} FPS" to "green"))
         }
     }
 
-    private fun droppedItems(): List<String> {
+    private fun roomItems(): List<String> {
         val random = Random(7)
         return List(400) {
             val z = random.nextDouble(6.5, 15.0)
-            val x = CAMERA_X + random.nextDouble(-18.6, -8.0) * (CAMERA_Z - z) / CAMERA_Z
-            "summon minecraft:item %.2f $Y %.2f {Item:{id:\"minecraft:${ITEMS[it % ITEMS.size]}\",count:1},PickupDelay:32767,Age:-32768}"
-                .format(Locale.ROOT, x, z)
+            item(ROOM_ITEMS[it % ROOM_ITEMS.size], CAMERA_X + random.nextDouble(-18.6, -8.0) * (CAMERA_Z - z) / CAMERA_Z, Y, z)
         }
     }
 
-    private fun storage() = buildList {
+    private fun roomChests() = buildList {
         add(fill(-4, 0, 11, 4, 2, 11, "chest[facing=south]"))
         listOf("Ores", "Stone", "Wood", "Food").forEachIndexed { i, name ->
-            add("setblock ${-3 + 2 * i} ${Y + 1} 12 minecraft:oak_wall_sign[facing=south]{front_text:{messages:[\"\",\"$name\",\"\",\"\"]}} strict")
+            add(block(-3 + 2 * i, 1, 12, "oak_wall_sign[facing=south]${front(name)}"))
         }
         listOf("diamond", "iron_ingot", "apple", "redstone", "book").forEachIndexed { i, item ->
-            val x = -4 + 2 * i
-            add("summon minecraft:item_frame ${x + 0.5} ${Y + 2.5} 12.03 {Facing:3b,Fixed:1b,block_pos:[I;$x,${Y + 2},12],Item:{id:\"minecraft:$item\",count:1}}")
+            add(frame(-4 + 2 * i, Y + 2, 12, 3, item))
         }
     }
 
-    private fun mobs() = MOBS.map {
-        "summon minecraft:${it.kind} ${it.x} $Y ${it.z} {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[${it.yaw}f,0f]${it.extra}}"
+    private fun stats(widthOf: (String) -> Int) = buildList {
+        add(stat(STATS_Y, 7.0, widthOf("FPS with Mobium"), "FPS " to "white", "with Mobium" to "green"))
+        ROWS.forEachIndexed { i, row ->
+            val y = STATS_Y + 187.0 + i * 255.0
+            add(stat(y, 20.0, widthOf(row.gain), row.gain to "green"))
+            add(stat(y + 61.0, 5.5, widthOf(row.label), row.label to "white"))
+        }
+    }
+
+    private fun stat(y: Double, size: Double, width: Int, vararg runs: Pair<String, String>): String {
+        val (worldX, worldY, worldZ) = onScreen(STATS_X + (width / 2.0 - 1) * size, y + 2 * size, STATS_DEPTH)
+        val text = runs.joinToString(",", "[", "]") { (text, color) -> "{text:\"$text\",color:\"$color\"}" }
+        val scale = size * pixelSize(STATS_DEPTH) / 0.025
+        return "summon minecraft:text_display $worldX $worldY $worldZ {text:$text,billboard:\"center\",background:0,shadow:1b," +
+            "line_width:1000,brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f]," +
+            "right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[${scale}f,${scale}f,${scale}f]}}"
+    }
+
+    private fun storageBlock(x: Int, y: Int, z: Int, state: String) = "setblock $x ${STORAGE_FLOOR + y} $z minecraft:$state strict"
+
+    private fun storage() = buildList {
+        add("fill -55 ${STORAGE_FLOOR - 2} -55 40 ${STORAGE_FLOOR - 2} 40 minecraft:cyan_concrete strict")
+        add("fill 0 ${STORAGE_FLOOR - 1} 0 ${SIZE_X - 1} ${STORAGE_FLOOR - 1} ${SIZE_Z - 1} minecraft:stone_bricks strict")
+        add("fill 0 ${STORAGE_FLOOR + 30} 0 ${SIZE_X - 1} ${STORAGE_FLOOR + 30} ${SIZE_Z - 1} minecraft:oak_leaves[persistent=true]")
+        for (y in 0..1) {
+            for (x in 0 until SIZE_X) add(storageBlock(x, y, 0, "chest[facing=south]"))
+            for (z in 1 until SIZE_Z) add(storageBlock(0, y, z, "chest[facing=east]"))
+        }
+        SOUTH_SIGNS.forEachIndexed { i, name -> add(storageBlock(2 + 2 * i, 0, 1, "oak_wall_sign[facing=south]${front(name)}")) }
+        EAST_SIGNS.forEachIndexed { i, name -> add(storageBlock(1, 0, 2 + 2 * i, "oak_wall_sign[facing=east]${front(name)}")) }
+        SOUTH_FRAMES.forEachIndexed { i, item -> add(frame(1 + 2 * i, STORAGE_FLOOR + 1, 1, 3, item)) }
+        EAST_FRAMES.forEachIndexed { i, item -> add(frame(1, STORAGE_FLOOR + 1, 1 + 2 * i, 5, item)) }
+    }
+
+    private fun front(name: String) = "{front_text:{messages:[\"\",\"$name\",\"\",\"\"]}}"
+
+    private fun frame(x: Int, y: Int, z: Int, facing: Int, item: String) =
+        "summon minecraft:item_frame $x $y $z {Facing:${facing}b,Fixed:1b," +
+            "block_pos:[I;$x,$y,$z],Item:{id:\"minecraft:$item\",count:1}}"
+
+    private fun storageItems(): List<String> {
+        val random = Random(7)
+        return STORAGE_ITEMS.mapIndexed { i, item ->
+            val x = 2.3 + (i % 9 + random.nextDouble(-0.3, 0.3)) * 0.63
+            val z = 3.5 + (i / 9 + random.nextDouble(-0.3, 0.3)) * 0.68
+            item(item, x, STORAGE_FLOOR, z)
+        }
+    }
+
+    private fun item(id: String, x: Double, y: Int, z: Double) =
+        "summon minecraft:item %.2f $y %.2f {Item:{id:\"minecraft:$id\",count:1},PickupDelay:32767,Age:-32768}".format(Locale.ROOT, x, z)
+
+    private fun mobs(mobs: List<Mob>, y: Int) = mobs.map {
+        "summon minecraft:${it.kind} ${it.x} $y ${it.z} " +
+            "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[${it.yaw}f,0f]${it.extra}}"
     }
 
     companion object {
@@ -185,6 +268,19 @@ class BannerGameTest : FabricClientGameTest {
         private const val CAMERA_Y = 10.0
         private const val CAMERA_Z = 42.0
         private const val EYE_HEIGHT = 1.62
+        private const val FOV = 30
+
+        private const val STORAGE_FLOOR = 150
+        private const val SIZE_X = 8
+        private const val SIZE_Z = 6
+        private const val STORAGE_X = 555.0
+        private const val STORAGE_Y = 545.0
+        private const val VIEW_YAW = 135.0
+        private const val VIEW_PITCH = 32.0
+        private const val VIEW_DISTANCE = 20.0
+        private const val STATS_X = 1130.0
+        private const val STATS_Y = 178.0
+        private const val STATS_DEPTH = 6.0
 
         private const val TITLE = "MOBIUM"
         private const val TAGLINE = "Faster chests, signs, mobs and dropped items"
@@ -199,25 +295,42 @@ class BannerGameTest : FabricClientGameTest {
         )
 
         private val ROWS = listOf(
-            Row("1,000 dropped items", 83, 239, -12.8),
-            Row("1,000 chests and 300 signs", 300, 586, CAMERA_X),
-            Row("500 mobs with Fresh Animations", 101, 136, 13.8)
+            Row("dropped items", "1,000 dropped items", -12.8, 83, 239),
+            Row("chests and signs", "1,000 chests and 300 signs", CAMERA_X, 300, 586),
+            Row("mobs with Fresh Animations", "500 mobs with Fresh Animations", 13.8, 101, 136)
         )
 
-        private val MOBS = listOf(
+        private val SOUTH_SIGNS = listOf("Diamonds", "Iron", "Gold")
+        private val EAST_SIGNS = listOf("Ores", "Stone")
+        private val SOUTH_FRAMES = listOf("diamond", "iron_ingot", "gold_ingot", "redstone")
+        private val EAST_FRAMES = listOf("apple", "raw_iron", "bone")
+
+        private val ROOM_MOBS = listOf(
             Mob("iron_golem", 8.5, 7.5, 8), Mob("villager", 10.8, 7.5, -5), Mob("cow", 13.2, 7.5, 40),
             Mob("enderman", 15.5, 7.0, 12), Mob("zombie", 7.3, 10.5, -10), Mob("creeper", 9.2, 10.8, 5),
             Mob("skeleton", 11.0, 10.5, 12), Mob("sheep", 13.2, 11.0, 30, ",Color:6b"), Mob("pig", 7.8, 14.0, -30),
             Mob("wolf", 9.8, 14.2, 10), Mob("cat", 11.3, 14.4, 25, ",variant:\"minecraft:red\""), Mob("fox", 12.7, 14.2, 35)
         )
 
-        private val ITEMS = """
+        private val STORAGE_MOBS = listOf(
+            Mob("creeper", 2.6, 2.6, -45), Mob("villager", 4.6, 2.2, -30), Mob("zombie", 6.6, 2.4, -20),
+            Mob("pig", 1.9, 4.6, -60)
+        )
+
+        private val ROOM_ITEMS = """
             diamond emerald gold_ingot iron_ingot copper_ingot redstone lapis_lazuli amethyst_shard raw_gold raw_iron
             raw_copper netherite_ingot quartz coal apple golden_apple bread carrot baked_potato melon_slice sweet_berries
             cookie cooked_beef bone string feather leather slime_ball ender_pearl blaze_rod gunpowder arrow stick book paper
             egg bucket water_bucket lava_bucket diamond_pickaxe diamond_sword golden_axe iron_shovel bow compass clock
             name_tag red_dye blue_dye lime_dye yellow_dye oak_log cobblestone bricks tnt pumpkin melon hay_block glowstone
             sea_lantern bookshelf crafting_table red_wool light_blue_wool yellow_wool lime_wool oak_sapling poppy dandelion
+        """.split(Regex("\\s+")).filter(String::isNotEmpty)
+
+        private val STORAGE_ITEMS = """
+            diamond carrot raw_gold ender_pearl bone emerald redstone golden_axe apple
+            lapis_lazuli gold_ingot arrow iron_ingot melon_slice amethyst_shard bread diamond copper_ingot
+            slime_ball raw_iron diamond_pickaxe emerald feather gold_ingot tnt coal cookie
+            raw_copper compass diamond sweet_berries iron_ingot pumpkin emerald golden_apple redstone
         """.split(Regex("\\s+")).filter(String::isNotEmpty)
     }
 }
