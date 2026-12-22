@@ -80,7 +80,7 @@ if (isFabric) {
 
     extensions.configure<LoomGradleExtensionAPI> {
         runConfigs.configureEach { generateRunConfig = false }
-        runConfigs.matching { it.name != "benchWorld" }.configureEach {
+        runConfigs.matching { it.name != "benchWorld" && it.name != "banner" }.configureEach {
             programArguments.addAll(launchArguments)
             systemProperties.putAll(launchProperties)
             environmentVars.putAll(launchEnvironment)
@@ -94,6 +94,11 @@ if (isFabric) {
             runDirectory = layout.buildDirectory.dir("run/benchWorld")
             val benchWorld = layout.buildDirectory.dir("bench-world").map { it.asFile.absolutePath }
             systemProperties.put("mobium.benchWorld", benchWorld)
+        }
+        runConfigs.register("banner") {
+            inherit(clientGameTest.get())
+            runDirectory = layout.buildDirectory.dir("run/banner")
+            systemProperties.put("mobium.banner", rootDir.resolve("media").absolutePath)
         }
     }
 

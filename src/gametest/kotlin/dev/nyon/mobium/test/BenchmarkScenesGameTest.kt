@@ -54,7 +54,7 @@ import kotlin.math.sqrt
 @Suppress("unused")
 class BenchmarkScenesGameTest : FabricClientGameTest {
     override fun runTest(context: ClientGameTestContext) {
-        if (BenchWorldGameTest.creatingBenchWorld()) return
+        if (BenchWorldGameTest.notTesting()) return
         val pack = Path.of(checkNotNull(System.getProperty(PACK_PROPERTY)) { "$PACK_PROPERTY is not set" })
         check(Files.isRegularFile(pack.resolve("pack.mcmeta"))) { "No datapack at $pack" }
 

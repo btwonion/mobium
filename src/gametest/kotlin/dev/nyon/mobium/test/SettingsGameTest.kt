@@ -17,7 +17,7 @@ import net.minecraft.client.gui.screens.TitleScreen
 @Suppress("unused")
 class SettingsGameTest : FabricClientGameTest {
     override fun runTest(context: ClientGameTestContext) {
-        if (BenchWorldGameTest.creatingBenchWorld()) return
+        if (BenchWorldGameTest.notTesting()) return
         context.waitForScreen(TitleScreen::class.java)
 
         context.runOnClient<RuntimeException> { it.gui.setScreen(MobiumSettingsScreen(checkNotNull(it.gui.screen()))) }
