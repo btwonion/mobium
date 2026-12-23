@@ -1,8 +1,12 @@
 ![Mobium: faster chests, signs, mobs and dropped items](https://raw.githubusercontent.com/btwonion/mobium/refs/heads/master/media/mobium-banner.png)
 
 <!-- readme-sync:exclude -->
+<div align="center">
+
 [![Available on Modrinth](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/modrinth_vector.svg)](https://modrinth.com/mod/mobium)
 [![Available on CurseForge](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/curseforge_vector.svg)](https://www.curseforge.com/minecraft/mc-mods/mobium-perf)
+
+</div>
 <!-- readme-sync:end -->
 
 Mobium takes work off the CPU when the game draws chests, signs, mobs and dropped items. Every frame is still drawn
