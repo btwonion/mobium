@@ -1,1 +1,5 @@
 - Minecraft 26.4.1
+- Vulkan: vertex offload no longer freezes the game and the GPU on AMD graphics
+- Vertex offload works with Sodium 0.9.4 and Iris 1.12.3 on 26.3
+- Vulkan: vertex offload no longer switches itself off when many new items show at once, as with Roughly Enough Items
+- OpenGL: vertex offload no longer takes shader packs' own buffers away, such as for world space reflections

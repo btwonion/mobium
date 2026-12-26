@@ -1,5 +1,6 @@
 package dev.nyon.mobium.offload
 
+import dev.nyon.mobium.core.Reserve
 import net.minecraft.client.model.geom.ModelPart
 import org.lwjgl.system.MemoryUtil
 
@@ -21,6 +22,9 @@ import org.lwjgl.system.MemoryUtil
  * A cube that cannot be expanded (a polygon with other than four vertices, a normal that is not one of the six axis
  * directions, no `ModelCuboid`) is remembered as such and stays on the vanilla path. [clear] (resource reload, level
  * change) starts the pool over: every cube is written again when next drawn.
+ *
+ * Meshes are not dropped one by one, and a mod may build new models all the time. A pool that has reached [MAX_QUADS]
+ * therefore takes no more ([hasRoom]): what is new stays on the vanilla path until [endFrame] starts the pool over.
  */
 object MeshPool {
     const val QUAD_WORDS = 22
@@ -38,7 +42,14 @@ object MeshPool {
     /** Set in an item quad's direction word when NeoForge draws it with its baked normal (the quad's last word). */
     const val ITEM_BAKED_NORMAL = 0x200
     private const val QUAD_BYTES = QUAD_WORDS * 4
-    private const val INITIAL_PENDING_QUADS = 4096
+    private const val MAX_CUBOID_QUADS = 6
+    private val INITIAL_PENDING_QUADS = Reserve.start(4096)
+
+    /** 64 MB, half of what every Vulkan device can bind as one storage buffer. */
+    private val MAX_QUADS = if (Reserve.tiny) 4096 else (64 shl 20) / QUAD_BYTES
+
+    /** A pool that fills up again and again starts over this seldom, since every mesh in use is then written anew. */
+    private val FRAMES_BETWEEN_RESETS = if (Reserve.tiny) 1 else 600
 
     /** Bumped by [clear]. A cube's mesh is valid while its generation matches. Starts at 1 (0 means never seen). */
     @JvmField
@@ -52,20 +63,43 @@ object MeshPool {
     @JvmField
     var uploadedQuads = 0
 
-    private var pending = MemoryUtil.nmemAlloc(INITIAL_PENDING_QUADS.toLong() * QUAD_BYTES)
+    private var full = false
+    private var framesSinceReset = 0
+
+    /** How often the pool started over because it was full. */
+    var resets = 0
+        private set
+
+    private var pending = MemoryUtil.nmemAllocChecked(INITIAL_PENDING_QUADS.toLong() * QUAD_BYTES)
     private var pendingCapacity = INITIAL_PENDING_QUADS
 
     /** Address of the quads not uploaded yet ([quadCount] − [uploadedQuads] of them). */
     val pendingAddress: Long
         get() = pending
 
+    /** Whether [quads] more fit and [otherwise] holds, the caller's own condition for taking more. If not, the caller leaves them to vanilla without remembering that. */
+    fun hasRoom(quads: Int, otherwise: Boolean = true): Boolean {
+        if (otherwise && quads <= MAX_QUADS - quadCount) return true
+        full = true
+        return false
+    }
+
+    /** Called between frames, when no record points into the pool. */
+    fun endFrame() {
+        framesSinceReset++
+        if (!full || framesSinceReset < FRAMES_BETWEEN_RESETS) return
+        resets++
+        clear()
+    }
+
     /**
      * The first quad of [cube]'s mesh, writing it on first sight in Sodium's layout if [sodium]. -1 if the cube stays
-     * on the vanilla path. A cube's layout never changes: its class and Sodium's presence decide it.
+     * on the vanilla path, for good or while the pool is full. A cube's layout never changes: its class and Sodium's presence decide it.
      */
     fun firstQuad(cube: ModelPart.Cube, sodium: Boolean): Int {
         val holder = cube as PartMeshHolder
         if (holder.`mobium$meshGeneration`() == generation) return holder.`mobium$meshQuad`()
+        if (!hasRoom(if (sodium) MAX_CUBOID_QUADS else cube.polygons.size)) return -1
         val quad = if (sodium) writeSodium(cube) else write(cube)
         holder.`mobium$setMesh`(generation, quad, if (quad < 0) 0 else quadCount - quad)
         return quad
@@ -82,6 +116,8 @@ object MeshPool {
         generation++
         quadCount = 0
         uploadedQuads = 0
+        full = false
+        framesSinceReset = 0
         ItemMeshes.clear()
     }
 
@@ -154,9 +190,8 @@ object MeshPool {
 
     private fun ensurePending(quads: Int) {
         if (quads <= pendingCapacity) return
-        var capacity = pendingCapacity
-        while (capacity < quads) capacity *= 2
-        pending = MemoryUtil.nmemRealloc(pending, capacity.toLong() * QUAD_BYTES)
+        val capacity = Reserve.grown(pendingCapacity, quads)
+        pending = MemoryUtil.nmemReallocChecked(pending, capacity.toLong() * QUAD_BYTES)
         pendingCapacity = capacity
     }
 

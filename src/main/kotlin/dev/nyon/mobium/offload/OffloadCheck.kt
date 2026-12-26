@@ -17,13 +17,13 @@ import java.util.Locale
  * thread only.
  */
 object OffloadCheck {
-    private const val PATHS = 4096
+    private const val PATHS = 8192
     private const val PER_PATH = 64
     private const val PER_FRAME = 8
-    private const val FLAG_BITS = 0x1FF
-    private const val SODIUM_LAYOUT = 1 shl 9
-    private const val STAGE_SHIFT = 10
-    private const val ARITHMETIC_SHIFT = 11
+    private const val FLAG_BITS = 0x3FF
+    private const val SODIUM_LAYOUT = 1 shl 10
+    private const val STAGE_SHIFT = 11
+    private const val ARITHMETIC_SHIFT = 12
 
     private val sampler = PathSampler(PATHS, PER_PATH, PER_FRAME)
 
@@ -42,7 +42,7 @@ object OffloadCheck {
     var forcedDifference = false
 
     /**
-     * The path of a part or an item run with [flags] (`OffloadBatch` part flags, 9 bits), cubes in Sodium's layout or
+     * The path of a part or an item run with [flags] (`OffloadBatch` part flags, 10 bits), cubes in Sodium's layout or
      * not, expanded in [stage] with [arithmetic] (`ExpandPass.ARITHMETIC_*`). -1 (never sampled) before the first
      * expand pass has picked a stage.
      */

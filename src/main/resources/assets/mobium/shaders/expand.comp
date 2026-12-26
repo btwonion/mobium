@@ -100,6 +100,7 @@ const uint FLAG_PACKED_NORMALS = 32u;    // P_NORMALS holds the six packed norma
 const uint FLAG_TRUSTED_NORMALS = 64u;   // PoseStack.Pose.trustedNormals: no normalisation
 const uint FLAG_ITEM = 128u;             // an item's baked quads: tint colour and light emission per quad
 const uint FLAG_ITEM_SODIUM = 256u;      // written by Sodium's BakedModelEncoder: no matrix shortcuts, its own normal
+const uint FLAG_EMF_WRITER = 512u;       // EMFCubes pushed by EMF 3.3.16's Sodium vertex writer
 
 float partFloat(uint p, uint word) {
     return uintBitsToFloat(frame[p + word]);
@@ -124,6 +125,14 @@ vec3 transformPosition(uint p, uint kind, float x, float y, float z) {
         ry = partFloat(p, P_MATRIX + 1u) * x + (partFloat(p, P_MATRIX + 4u) * y + (partFloat(p, P_MATRIX + 7u) * z + partFloat(p, P_MATRIX + 10u)));
         rz = partFloat(p, P_MATRIX + 2u) * x + (partFloat(p, P_MATRIX + 5u) * y + (partFloat(p, P_MATRIX + 8u) * z + partFloat(p, P_MATRIX + 11u)));
     }
+    return vec3(rx, ry, rz);
+}
+
+// EMF's EMFSodiumVertexWriter.fill: ((m00 * x + m10 * y) + m20 * z) + m30, without shortcuts.
+vec3 emfPosition(uint p, float x, float y, float z) {
+    precise float rx = partFloat(p, P_MATRIX + 0u) * x + partFloat(p, P_MATRIX + 3u) * y + partFloat(p, P_MATRIX + 6u) * z + partFloat(p, P_MATRIX + 9u);
+    precise float ry = partFloat(p, P_MATRIX + 1u) * x + partFloat(p, P_MATRIX + 4u) * y + partFloat(p, P_MATRIX + 7u) * z + partFloat(p, P_MATRIX + 10u);
+    precise float rz = partFloat(p, P_MATRIX + 2u) * x + partFloat(p, P_MATRIX + 5u) * y + partFloat(p, P_MATRIX + 8u) * z + partFloat(p, P_MATRIX + 11u);
     return vec3(rx, ry, rz);
 }
 
@@ -577,6 +586,9 @@ void main() {
     // VertexConsumer.putBakedQuad transforms with JOML (shortcuts by the matrix's properties), BakedModelEncoder with
     // MatrixHelper.transformPosition*, the generic product.
     uint positionKind = itemSodium ? 0u : kind;
+    bool emfWriter = (flags & FLAG_EMF_WRITER) != 0u;
+    // Pushed through Sodium's VertexBufferWriter rather than written vertex by vertex.
+    bool pushed = sodiumLayout || emfWriter;
 
     vec3 position[4];
     vec2 uv[4];
@@ -590,7 +602,10 @@ void main() {
             w = uintBitsToFloat(meshes[v + 2u]);
         } else {
             uint v = m + i * 5u;
-            position[i] = transformPosition(p, positionKind, uintBitsToFloat(meshes[v]), uintBitsToFloat(meshes[v + 1u]), uintBitsToFloat(meshes[v + 2u]));
+            float x = uintBitsToFloat(meshes[v]);
+            float y = uintBitsToFloat(meshes[v + 1u]);
+            float z = uintBitsToFloat(meshes[v + 2u]);
+            position[i] = emfWriter ? emfPosition(p, x, y, z) : transformPosition(p, positionKind, x, y, z);
             u = uintBitsToFloat(meshes[v + 3u]);
             w = uintBitsToFloat(meshes[v + 4u]);
         }
@@ -601,8 +616,8 @@ void main() {
         }
         uv[i] = vec2(u, w);
     }
-    // Iris replaces the normals of vertices written one by one. Sodium's pushed cubes keep theirs.
-    bool faceNormal = iris && !sodiumLayout && (flags & FLAG_IRIS_FACE_NORMAL) != 0u;
+    // Iris replaces the normals of vertices written one by one. Pushed cubes keep theirs.
+    bool faceNormal = iris && !pushed && (flags & FLAG_IRIS_FACE_NORMAL) != 0u;
     bool bakedNormal = itemQuads && !itemSodium && (last & 0x200u) != 0u;
     uint normal = 0u;
     if (!faceNormal) {
@@ -621,7 +636,7 @@ void main() {
         item = frame[p + P_IDS + 1u] & 0xFFFFu;
         precise float su;
         precise float sv;
-        if (sodiumLayout) {
+        if (pushed) {
             // ModelToEntityVertexSerializer: (u0 + u1 + u2 + u3) * 0.25, tangent from the unpacked normal.
             su = uv[0].x + uv[1].x;
             su = su + uv[2].x;

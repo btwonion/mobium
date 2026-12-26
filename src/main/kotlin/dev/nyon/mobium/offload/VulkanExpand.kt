@@ -6,6 +6,7 @@ import com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuBuffer
 import dev.nyon.mobium.Mobium
+import dev.nyon.mobium.core.Reserve
 import dev.nyon.mobium.debug.ExpandProfile
 import dev.nyon.mobium.gpu.RingAllocator
 import dev.nyon.mobium.gpu.vk.VkCompute
@@ -18,6 +19,7 @@ import org.lwjgl.vulkan.VK12
 import org.lwjgl.vulkan.VkBufferCopy
 import org.lwjgl.vulkan.VkCommandBuffer
 import org.lwjgl.vulkan.VkDescriptorBufferInfo
+import org.lwjgl.vulkan.VkDevice
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties2
 import org.lwjgl.vulkan.VkPhysicalDeviceVulkan12Properties
 import org.lwjgl.vulkan.VkWriteDescriptorSet
@@ -31,7 +33,7 @@ import org.lwjgl.vulkan.VkWriteDescriptorSet
  *
  * Memory: per frame in flight ([SLOTS]) a persistently mapped upload buffer, into which the frame's records and new
  * mesh quads are copied with `memCopy` (no `ByteBuffer` or buffer slice per upload: LWJGL's struct wrappers for the
- * commands are the only objects per dispatch), and a descriptor pool. A slot is reused once its fence says the GPU
+ * commands are the only objects per dispatch), and descriptor pools ([DescriptorPools]). A slot is reused once its fence says the GPU
  * is done with it. The meshes live in a device-local buffer that grows by doubling. Buffers that are replaced go away
  * once the GPU is done with them ([retire]). Render thread only.
  */
@@ -40,9 +42,9 @@ object VulkanExpand {
     private const val SLOTS = RingAllocator.FRAMES_IN_FLIGHT
     private const val LOCAL_SIZE = 64
     private const val PUSH_WORDS = 6
-    private const val SETS_PER_FRAME = 64
-    private const val INITIAL_UPLOAD_BYTES = 1L shl 20
-    private const val INITIAL_MESH_BYTES = 1L shl 20
+    private val SETS_PER_POOL = Reserve.start(64)
+    private val INITIAL_UPLOAD_BYTES = Reserve.start(1L shl 20)
+    private val INITIAL_MESH_BYTES = Reserve.start(1L shl 20)
     private const val MESH_QUAD_BYTES = MeshPool.QUAD_WORDS * 4L
     private const val STORAGE = VK10.VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
     private const val ALL_MEMORY = VK10.VK_ACCESS_MEMORY_READ_BIT or VK10.VK_ACCESS_MEMORY_WRITE_BIT
@@ -52,15 +54,51 @@ object VulkanExpand {
     private val pipelines = arrayOfNulls<VkCompute.Pipeline>(2)
     private var maxGroups = 65535
     private var alignment = 256L
+    private var maxStorageRange = 0L
 
     private val upload = arrayOfNulls<VkCompute.Buffer>(SLOTS)
     private val uploadUsed = LongArray(SLOTS)
-    private val pools = LongArray(SLOTS)
+    private val pools = Array(SLOTS) { DescriptorPools() }
     private val slotFences = arrayOfNulls<GpuFence>(SLOTS)
     private var frame = 0L
     private var slotFrame = -1L
     private var slot = 0
     private var mesh: VkCompute.Buffer? = null
+
+    /**
+     * One frame's descriptor pools. A pass takes a set, and other mods decide how many passes a frame has (vanilla runs
+     * one per newly drawn item icon), so a used up pool is followed by another. All are kept for later frames.
+     */
+    private class DescriptorPools {
+        private var pools = LongArray(1)
+        private var count = 0
+        private var current = 0
+
+        fun reset(device: VkDevice) {
+            for (i in 0 until count) VK10.vkResetDescriptorPool(device, pools[i], 0)
+            current = 0
+        }
+
+        fun allocate(device: VkDevice, setLayout: Long, stack: MemoryStack): Long {
+            while (current < count) {
+                val set = VkCompute.allocateSet(device, pools[current], setLayout, stack)
+                if (set != 0L) return set
+                current++
+            }
+            if (count == pools.size) pools = pools.copyOf(count * 2)
+            pools[count] = VkCompute.createDescriptorPool(device, SETS_PER_POOL, 3)
+            count++
+            val set = VkCompute.allocateSet(device, pools[current], setLayout, stack)
+            check(set != 0L) { "a new descriptor pool has no set" }
+            return set
+        }
+
+        fun close(device: VkDevice) {
+            for (i in 0 until count) VK10.vkDestroyDescriptorPool(device, pools[i], null)
+            count = 0
+            current = 0
+        }
+    }
 
     private class Retired(val buffer: VkCompute.Buffer, val fence: GpuFence)
 
@@ -84,6 +122,7 @@ object VulkanExpand {
         val partBytes = batch.partCount.toLong() * OffloadBatch.PART_BYTES
         val slotBytes = batch.draws.size * 4L
         val frameBytes = cubeBytes + partBytes + slotBytes
+        ExpandPass.checkRange(maxOf(frameBytes, batch.vertexBytes), maxStorageRange)
         val pendingQuads = MeshPool.quadCount - MeshPool.uploadedQuads
         val meshBytes = pendingQuads * MESH_QUAD_BYTES
         // One reservation: a second one could grow the buffer and leave the first in the old one.
@@ -114,11 +153,12 @@ object VulkanExpand {
                 VK10.VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK10.VK_ACCESS_SHADER_READ_BIT, stack
             )
 
-            val set = VkCompute.allocateSet(device.vkDevice(), pools[slot], pipeline.setLayout, stack)
+            val set = pools[slot].allocate(device.vkDevice(), pipeline.setLayout, stack)
             val infos = VkDescriptorBufferInfo.calloc(3, stack)
             infos.get(0).buffer(meshes.handle).offset(0).range(VK10.VK_WHOLE_SIZE)
             infos.get(1).buffer(ring.handle).offset(framesAt).range(frameBytes)
-            infos.get(2).buffer(vertexBuffer.vkBuffer()).offset(0).range(VK10.VK_WHOLE_SIZE)
+            // Vanilla's pooled buffer can be four times as large as the frame needs, past what the GPU can bind.
+            infos.get(2).buffer(vertexBuffer.vkBuffer()).offset(0).range(batch.vertexBytes)
             val writes = VkWriteDescriptorSet.calloc(3, stack)
             for (binding in 0 until 3) {
                 writes.get(binding).`sType$Default`().dstSet(set).dstBinding(binding).descriptorCount(1)
@@ -270,8 +310,7 @@ object VulkanExpand {
         for (i in 0 until SLOTS) {
             upload[i]?.let { VkCompute.destroyBuffer(vma, it) }
             upload[i] = null
-            if (pools[i] != 0L) VK10.vkDestroyDescriptorPool(device.vkDevice(), pools[i], null)
-            pools[i] = 0L
+            pools[i].close(device.vkDevice())
             slotFences[i]?.close()
             slotFences[i] = null
         }
@@ -298,11 +337,7 @@ object VulkanExpand {
             slotFences[slot] = null
         }
         uploadUsed[slot] = 0
-        if (pools[slot] == 0L) {
-            pools[slot] = VkCompute.createDescriptorPool(device.vkDevice(), SETS_PER_FRAME, 3)
-        } else {
-            VK10.vkResetDescriptorPool(device.vkDevice(), pools[slot], 0)
-        }
+        pools[slot].reset(device.vkDevice())
     }
 
     private fun fenceSlot(encoder: VulkanCommandEncoder) {
@@ -318,8 +353,8 @@ object VulkanExpand {
             return offset
         }
         // Data of this frame already in the old buffer stays there. Commands recorded before still read it.
-        var size = maxOf(INITIAL_UPLOAD_BYTES, buffer?.size ?: 0L)
-        while (size < bytes) size *= 2
+        // The new one has room for all of the frame so far, so that the next frame like this one needs no other.
+        val size = Reserve.grown(maxOf(INITIAL_UPLOAD_BYTES, buffer?.size ?: 0L), offset + bytes)
         if (buffer != null) retire(buffer, encoder.createFence())
         upload[slot] = VkCompute.createBuffer(vma, size, STORAGE or VK10.VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VkCompute.UPLOAD)
         uploadUsed[slot] = bytes
@@ -330,8 +365,7 @@ object VulkanExpand {
     private fun meshBuffer(commands: VkCommandBuffer, encoder: VulkanCommandEncoder, vma: Long, bytes: Long, stack: MemoryStack): VkCompute.Buffer {
         val current = mesh
         if (current != null && current.size >= bytes) return current
-        var size = maxOf(INITIAL_MESH_BYTES, current?.size ?: 0L)
-        while (size < bytes) size *= 2
+        val size = Reserve.grown(maxOf(INITIAL_MESH_BYTES, current?.size ?: 0L), bytes)
         val usage = STORAGE or VK10.VK_BUFFER_USAGE_TRANSFER_DST_BIT or VK10.VK_BUFFER_USAGE_TRANSFER_SRC_BIT
         val grown = VkCompute.createBuffer(vma, size, usage, VkCompute.DEVICE)
         if (current != null) {
@@ -366,8 +400,9 @@ object VulkanExpand {
             val properties = VkPhysicalDeviceProperties2.calloc(stack).`sType$Default`().pNext(vulkan12.address())
             VK11.vkGetPhysicalDeviceProperties2(physical, properties)
             val limits = properties.properties().limits()
-            maxGroups = limits.maxComputeWorkGroupCount(0)
+            maxGroups = minOf(Integer.toUnsignedLong(limits.maxComputeWorkGroupCount(0)), Int.MAX_VALUE.toLong()).toInt()
             alignment = maxOf(4L, limits.minStorageBufferOffsetAlignment())
+            maxStorageRange = Integer.toUnsignedLong(limits.maxStorageBufferRange())
             val allWidthsAlike = vulkan12.roundingModeIndependence() == VK12.VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_NONE
             val rounding64 = vulkan12.shaderRoundingModeRTEFloat64()
             if (vulkan12.shaderRoundingModeRTEFloat32() && (rounding64 || (integer && !allWidthsAlike))) {

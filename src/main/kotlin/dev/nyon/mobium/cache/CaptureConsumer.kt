@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.renderpearl.api.GpuFormat
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
 import com.mojang.renderpearl.api.vertex.VertexFormat
+import dev.nyon.mobium.core.Reserve
 import net.minecraft.client.renderer.rendertype.RenderType
 import org.lwjgl.system.MemoryUtil
 import java.nio.ByteBuffer
@@ -18,12 +19,13 @@ import java.nio.ByteBuffer
  * keeps them, in the vertex format the render type has at that moment. Render thread only.
  */
 object CaptureConsumer {
-    private const val INITIAL_CAPACITY = 16 * 1024
+    private val INITIAL_CAPACITY = Reserve.start(16 * 1024)
 
     @JvmField
     var active = false
 
-    private val storage = HashMap<RenderType, ByteBufferBuilder>()
+    /** One per builder of a capture, in the order they are opened. Mods and player skins make ever new render types. */
+    private val storage = ArrayList<ByteBufferBuilder>()
     private val builders = LinkedHashMap<RenderType, BufferBuilder>()
 
     /** The format each builder writes in. 26.4's `MeshData` no longer names it. */
@@ -31,7 +33,8 @@ object CaptureConsumer {
 
     @JvmStatic
     fun vertexBuilder(renderType: RenderType): VertexConsumer = builders.getOrPut(renderType) {
-        val bytes = storage.getOrPut(renderType) { ByteBufferBuilder(INITIAL_CAPACITY) }
+        if (storage.size == builders.size) storage += ByteBufferBuilder(INITIAL_CAPACITY)
+        val bytes = storage[builders.size]
         val format = renderType.format()
         formats[renderType] = format
         BufferBuilder(bytes, renderType.primitiveTopology(), format)

@@ -2,6 +2,7 @@ package dev.nyon.mobium.cache
 
 import com.mojang.renderpearl.api.buffers.GpuBuffer
 import com.mojang.renderpearl.api.commands.RenderPass
+import dev.nyon.mobium.core.Reserve
 import dev.nyon.mobium.gpu.Gpu
 import net.minecraft.client.renderer.rendertype.PreparedRenderType
 import net.minecraft.client.renderer.rendertype.RenderType
@@ -182,6 +183,6 @@ class SectionBucket(@JvmField val sectionKey: Long, @JvmField val type: CachedRe
 
     private companion object {
         const val LABEL = "Mobium section bucket"
-        const val GROWTH_BYTES = 4096
+        val GROWTH_BYTES = Reserve.start(4096)
     }
 }

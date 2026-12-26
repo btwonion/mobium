@@ -18,6 +18,7 @@ import dev.nyon.mobium.core.Module
 import dev.nyon.mobium.core.ModuleStates
 import dev.nyon.mobium.debug.DebugLines
 import dev.nyon.mobium.debug.Sections
+import dev.nyon.mobium.debug.selfcheck.IconFloodScreen
 import dev.nyon.mobium.offload.ExpandPass
 import dev.nyon.mobium.offload.PartTransform
 import dev.nyon.mobium.offload.OffloadValidation
@@ -102,6 +103,28 @@ class BenchmarkScenesGameTest : FabricClientGameTest {
             checkCompareOffload(context, "item_drops")
             checkStages(context)
             setCache(context, true)
+            checkIconFlood(context)
+        }
+    }
+
+    private fun checkIconFlood(context: ClientGameTestContext) {
+        setOffload(context, true)
+        context.runOnClient<RuntimeException> {
+            OffloadValidation.reset()
+            PartTransform.validating = true
+            it.gui.setScreen(IconFloodScreen(0))
+        }
+        context.waitTicks(VALIDATION_TICKS)
+        context.runOnClient<RuntimeException> { PartTransform.validating = false }
+        context.waitFor({ OffloadValidation.settled }, SETTLE_TICKS)
+        context.takeScreenshot("icon-flood")
+        context.runOnClient<RuntimeException> {
+            it.gui.setScreen(null)
+            check(PartTransform.active) { "Vertex offload is off: ${ModuleStates.status(Module.VERTEX_OFFLOAD).describe()}" }
+            check(ExpandPass.peakPasses >= IconFloodScreen.MIN_PASSES) { "At most ${ExpandPass.peakPasses} expand passes in a frame" }
+            check(OffloadValidation.compared > 0 && OffloadValidation.mismatched == 0L && OffloadValidation.unmatchedParts == 0) {
+                "Item icons differ from the CPU's: ${OffloadValidation.summary()} ${OffloadValidation.reports}"
+            }
         }
     }
 
