@@ -2,6 +2,7 @@ package dev.nyon.mobium.offload
 
 import dev.nyon.mobium.core.Compat
 import dev.nyon.mobium.core.CompatMod
+import dev.nyon.mobium.core.Reserve
 import dev.nyon.mobium.core.SodiumCompat
 import net.minecraft.client.model.geom.builders.UVPair
 import net.minecraft.client.renderer.texture.TextureAtlasSprite
@@ -31,6 +32,7 @@ object ItemMeshes {
     )
 
     private val meshes = IdentityHashMap<List<BakedQuad>, Mesh>()
+    private val maxLists = if (Reserve.tiny) 256 else 65536
     private var lastQuads: List<BakedQuad>? = null
     private var lastMesh: Mesh? = null
     private val noSprites = arrayOf<TextureAtlasSprite>()
@@ -60,6 +62,8 @@ object ItemMeshes {
         } else {
             var found = meshes[quads]
             if (found == null || found.generation != MeshPool.generation) {
+                // The map holds on to every list, also those without a mesh.
+                if (!MeshPool.hasRoom(quads.size, meshes.size < maxLists)) return null
                 found = write(quads)
                 meshes[quads] = found
             }

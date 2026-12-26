@@ -5,14 +5,15 @@ import org.lwjgl.opengl.GL15C
 import org.lwjgl.opengl.GL20C
 import org.lwjgl.opengl.GL30C
 import org.lwjgl.opengl.GL31C
+import org.lwjgl.opengl.GL32C
 import org.lwjgl.opengl.GL43C
 
 /**
  * Raw OpenGL 4.3 for vertex offload's expand pass, which Renderpearl has no API for (docs/vanilla-notes.md §5, §16):
  * programs (compute, or a lone vertex shader for the point-draw variant), shader storage buffers and their uploads.
  * Renderpearl's GL backend does not cache the bound program, the vertex array or the storage buffer bindings, and binds
- * its pipeline anew in every render pass, so a pass between render passes only has to put back the program and vertex
- * array and unbind what it bound. Render thread only, with the game's GL context current.
+ * its pipeline anew in every render pass, so a pass between render passes only has to put back the program, the vertex
+ * array and the storage buffers it replaced ([StorageBindings]). Render thread only, with the game's GL context current.
  */
 object GlCompute {
     /**
@@ -90,6 +91,40 @@ object GlCompute {
         GL15C.glBindBuffer(GL43C.GL_SHADER_STORAGE_BUFFER, buffer)
         GL43C.nglClearBufferSubData(GL43C.GL_SHADER_STORAGE_BUFFER, GL30C.GL_R32UI, offset, bytes, GL30C.GL_RED_INTEGER, GL11C.GL_UNSIGNED_INT, 0L)
         GL15C.glBindBuffer(GL43C.GL_SHADER_STORAGE_BUFFER, 0)
+    }
+
+    /** The most bytes of a storage buffer a shader may reach through one binding. */
+    fun maxStorageRange(): Long = GL32C.glGetInteger64(GL43C.GL_MAX_SHADER_STORAGE_BLOCK_SIZE)
+
+    /**
+     * What is bound to the first [count] storage buffer binding points, to put back after a pass that uses them. Iris
+     * binds a shader pack's storage buffers once when the pack loads, so a pass that left its own or none there would
+     * take them away from the pack for good.
+     */
+    class StorageBindings(private val count: Int) {
+        private val buffers = IntArray(count)
+        private val starts = LongArray(count)
+        private val sizes = LongArray(count)
+
+        fun save() {
+            for (i in 0 until count) {
+                buffers[i] = GL30C.glGetIntegeri(GL43C.GL_SHADER_STORAGE_BUFFER_BINDING, i)
+                if (buffers[i] == 0) continue
+                starts[i] = GL32C.glGetInteger64i(GL43C.GL_SHADER_STORAGE_BUFFER_START, i)
+                sizes[i] = GL32C.glGetInteger64i(GL43C.GL_SHADER_STORAGE_BUFFER_SIZE, i)
+            }
+        }
+
+        fun restore() {
+            for (i in 0 until count) {
+                // A buffer bound whole reports size 0.
+                if (buffers[i] == 0 || sizes[i] == 0L) {
+                    GL30C.glBindBufferBase(GL43C.GL_SHADER_STORAGE_BUFFER, i, buffers[i])
+                } else {
+                    GL30C.glBindBufferRange(GL43C.GL_SHADER_STORAGE_BUFFER, i, buffers[i], starts[i], sizes[i])
+                }
+            }
+        }
     }
 
     fun deleteBuffer(buffer: Int) {

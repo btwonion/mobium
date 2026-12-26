@@ -1,5 +1,6 @@
 package dev.nyon.mobium.offload
 
+import dev.nyon.mobium.core.Reserve
 import org.lwjgl.system.MemoryUtil
 import java.nio.ByteBuffer
 
@@ -10,7 +11,7 @@ import java.nio.ByteBuffer
  * them. Render thread only.
  */
 class ReservedRanges {
-    private var bounds = IntArray(64)
+    private var bounds = IntArray(2 * Reserve.start(32))
     private var cursor = 0
 
     var count = 0

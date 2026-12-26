@@ -36,6 +36,7 @@ import dev.nyon.mobium.core.IrisCompat
 import dev.nyon.mobium.core.Module
 import dev.nyon.mobium.core.ModuleStates
 import dev.nyon.mobium.core.OffReason
+import dev.nyon.mobium.core.Reserve
 import dev.nyon.mobium.core.SodiumCompat
 import dev.nyon.mobium.debug.AbToggle
 import dev.nyon.mobium.debug.ExpandProfile
@@ -46,6 +47,7 @@ import dev.nyon.mobium.debug.VulkanValidation
 import dev.nyon.mobium.gpu.vk.VulkanSupport
 import dev.nyon.mobium.offload.ExpandPass
 import dev.nyon.mobium.offload.ItemMeshes
+import dev.nyon.mobium.offload.MeshPool
 import dev.nyon.mobium.offload.OffloadCheck
 import dev.nyon.mobium.offload.PartTransform
 import dev.nyon.mobium.offload.OffloadValidation
@@ -102,6 +104,8 @@ import net.minecraft.client.gui.components.Button
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.network.chat.contents.TranslatableContents
+import org.lwjgl.opengl.GL30C
+import org.lwjgl.opengl.GL43C
 
 /*? if fabric {*/
 import dev.nyon.mobium.config.ModMenuImpl
@@ -133,6 +137,7 @@ object SelfCheck {
     private const val EXPAND_COST = "expand-cost"
     private const val DISPLAY_SCENE = "display_build"
     private const val OFFLOAD = "offload"
+    private const val LOAD = "load"
     private const val MOB_SCENE = "mob_pen_live"
     private const val PART_GALLERY = "part_gallery"
     private const val CACHE_COST = "cachecost"
@@ -196,6 +201,7 @@ object SelfCheck {
                 }
             )
             OFFLOAD -> offload(minecraft)
+            LOAD -> load(minecraft)
             CACHE_COST -> cacheCost(minecraft)
             GALLERY_ONLY -> galleryOnly(minecraft)
             BENCHMARK -> benchmark(minecraft)
@@ -1161,11 +1167,95 @@ object SelfCheck {
             yield(ticks(10))
             yield(until("resource pack $fresh removed", 120) { minecraft.gui.overlay() == null })
         }
+        loadChecks(minecraft)
         gpuCheck(minecraft)
         applyConfig(saved)
         minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE)
         yield(until("back on the title screen", 120) { minecraft.level == null && minecraft.gui.screen() is TitleScreen })
         finish(minecraft)
+    }
+
+    /** `--mode load`: the mob pens and the part gallery with vanilla's models, then [loadChecks]. */
+    private fun load(minecraft: Minecraft) = sequence {
+        snapshotOptions(minecraft)
+        titleScreen(minecraft)
+        val saved = config.deepCopy()
+        applyConfig(Config())
+        minecraft.options.framerateLimit().set(Options.UNLIMITED_FRAMERATE_CUTOFF)
+        minecraft.options.enableVsync().set(false)
+        minecraft.options.glintSpeed().set(0.0)
+        minecraft.createWorldOpenFlows().openWorld(WORLD) { }
+        yield(until("world loaded", 180) { minecraft.level != null && minecraft.player != null && minecraft.gui.screen() == null })
+        yield(ticks(40))
+        minecraft.options.cloudStatus().set(CloudStatus.OFF)
+        if (!minecraft.gui.hud.isHidden) minecraft.gui.hud.toggle()
+        partsScenes(minecraft, "vanilla models")
+        loadChecks(minecraft)
+        applyConfig(saved)
+        minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE)
+        yield(until("back on the title screen", 120) { minecraft.level == null && minecraft.gui.screen() is TitleScreen })
+        finish(minecraft)
+    }
+
+    /**
+     * What other mods may do to vertex offload: a screen that draws hundreds of new item icons in one frame, each with
+     * an expand pass of its own, and storage buffers bound where the expand pass binds its own. With
+     * `-Pmobium.tinyReserves` everything Mobium reserves starts at its smallest, so every scene goes through growing.
+     */
+    private suspend fun SequenceScope<Wait>.loadChecks(minecraft: Minecraft) {
+        if (!buildScene(minecraft, MOB_SCENE)) return
+        if (Capabilities.current?.backend == GraphicsBackend.OPENGL) {
+            for (stage in intArrayOf(ExpandPass.STAGE_VERTEX, ExpandPass.STAGE_COMPUTE)) {
+                if (stage == ExpandPass.STAGE_VERTEX && !ExpandPass.vertexStores) continue
+                ExpandPass.forcedStage = stage
+                val foreign = ForeignStorageBuffers()
+                foreign.bind()
+                yield(ticks(5))
+                val problem = foreign.problem()
+                foreign.delete()
+                check("another mod's storage buffers stay bound, ${ExpandPass.stageName(stage, ExpandPass.arithmetic)}", problem == null, problem ?: "")
+            }
+            ExpandPass.forcedStage = -1
+            /*? if fabric {*/
+            val pack = if (ShaderPackCheck.available) ShaderPackCheck.firstPack() else null
+            /*?} else {*/
+            /*val pack: String? = null
+            *//*?}*/
+            if (pack == null) {
+                results += "NOTE no shader pack (none in shaderpacks/, NeoForge, or Iris not running), its storage buffers were not checked"
+            } else {
+                // Complementary's world space reflections keep their data in the pack's storage buffer 0.
+                val restore = ShaderPackCheck.select(pack, mapOf("COLORED_LIGHTING" to "128", "WORLD_SPACE_REFLECTIONS" to "1"))
+                yield(until("shader pack $pack in use", 120) { ShaderPackCheck.inUse() })
+                yield(ticks(3 * TICKS_PER_SECOND))
+                val buffer = GL30C.glGetIntegeri(GL43C.GL_SHADER_STORAGE_BUFFER_BINDING, 0)
+                check("the shader pack keeps its storage buffer 0", buffer != 0 && ExpandPass.lastPasses > 0, "buffer $buffer, ${ExpandPass.lastPasses} expand passes in the last frame")
+                restore()
+                yield(until("shader pack off", 120) { !ShaderPackCheck.inUse() })
+                yield(ticks(TICKS_PER_SECOND))
+            }
+        }
+        OffloadValidation.reset()
+        PartTransform.validating = true
+        minecraft.gui.setScreen(IconFloodScreen(0))
+        yield(ticks(10))
+        PartTransform.validating = false
+        yield(upTo("validation read-backs", 5) { OffloadValidation.settled })
+        check(
+            "${IconFloodScreen.ICONS} new item icons in one frame: GPU vertices equal the CPU's",
+            OffloadValidation.compared > 0 && OffloadValidation.mismatched == 0L && OffloadValidation.unmatchedParts == 0,
+            OffloadValidation.summary()
+        )
+        screenshot(minecraft, "icon-flood")
+        yield(until("screenshot icon-flood", 10) { shotDone })
+        minecraft.gui.setScreen(IconFloodScreen(IconFloodScreen.ICONS))
+        yield(ticks(10))
+        minecraft.gui.setScreen(null)
+        yield(ticks(TICKS_PER_SECOND))
+        check("a frame had ${IconFloodScreen.MIN_PASSES} expand passes", ExpandPass.peakPasses >= IconFloodScreen.MIN_PASSES, "at most ${ExpandPass.peakPasses}")
+        val status = ModuleStates.status(Module.VERTEX_OFFLOAD)
+        check("vertex offload is still on after the icons", ModuleStates.isActive(Module.VERTEX_OFFLOAD), status.describe())
+        if (Reserve.tiny) check("tiny reserves: the mesh pool filled up and started over", MeshPool.resets > 0, "${MeshPool.resets} times")
     }
 
     /**

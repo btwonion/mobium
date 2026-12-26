@@ -495,6 +495,8 @@ object PartTransform {
         OffloadCheck.endFrame()
         OffloadValidation.poll()
         VulkanExpand.endFrame()
+        ExpandPass.endFrame()
+        MeshPool.endFrame()
         lastParts = parts
         lastQuads = quads
         lastItems = items
@@ -510,8 +512,8 @@ object PartTransform {
      */
     fun debugLine(): String = String.format(
         java.util.Locale.ROOT,
-        "Mobium vertex offload: %d parts, %d quads, %d items, %d item quads last frame, meshes %d quads, GPU %.1f MB, %s",
-        lastParts, lastQuads, lastItems, lastItemQuads, MeshPool.quadCount, ExpandPass.bytesAllocated / 1048576.0,
+        "Mobium vertex offload: %d parts, %d quads, %d items, %d item quads in %d passes last frame, meshes %d quads, GPU %.1f MB, %s",
+        lastParts, lastQuads, lastItems, lastItemQuads, ExpandPass.lastPasses, MeshPool.quadCount, ExpandPass.bytesAllocated / 1048576.0,
         ExpandPass.stageName
     )
 

@@ -2,3 +2,5 @@
 - Vulkan: vertex offload no longer freezes the game and the GPU on AMD graphics
 - Vertex offload no longer switches itself off with Entity Model Features 3.3.16
 - Vertex offload works with Sodium 0.9.4 and Iris 1.12.3 on 26.3
+- Vulkan: vertex offload no longer switches itself off with recipe viewers that show many items at once
+- OpenGL: vertex offload no longer takes shader packs' own buffers away, such as for world space reflections

@@ -15,6 +15,7 @@
     python3 benchmark/self_check.py fabric --api vulkan --from-options   # Vulkan chosen in options.txt, Iris installed
     python3 benchmark/self_check.py fabric --api vulkan --vitrail --mode offload   # with Vitrail, packs load through it
     python3 benchmark/self_check.py fabric --mode offload --api vulkan --arithmetic integer   # as without shaderFloat64
+    python3 benchmark/self_check.py fabric --mode load --tiny-reserves   # what other mods may do, every buffer growing
     python3 benchmark/self_check.py --minecraft 26.4 --api vulkan   # the 26.4 targets, Fabric then NeoForge
 
 The self-check walks through the current PR's "How to verify" inside the dev client (settings opened the loader's way,
@@ -34,6 +35,10 @@ vulkan-validation-layers) and fail on any of its messages that come from Mobium 
 measuring modes run without it, as does --no-validation. --arithmetic integer starts the game as on a GPU without
 64-bit floats in shaders (Gradle property mobium.offloadArithmetic): vertex offload's expand pass computes in integers only, and
 on Vulkan the device is created without shaderFloat64, so the validation layer reports any shader that needs it.
+
+--tiny-reserves (Gradle property mobium.tinyReserves) starts every buffer, pool and list that Mobium reserves at its
+smallest, in any mode, so that ordinary scenes go through what otherwise only happens under more load than the scenes
+make. --mode load adds a screen with hundreds of new item icons in one frame and storage buffers of another mod.
 
 --from-options chooses the API the way a player does, in options.txt (preferredGraphicsBackend) instead of by launch
 argument, and keeps Iris on the dev classpath on Vulkan too: Iris 1.11.7 reads the option before the game starts and,
@@ -105,7 +110,7 @@ def run(loader: str, mode: str, api: str, validation: bool, from_options: bool, 
     properties = [f"-Pmobium.graphicsBackend={api}"] + (["-Pmobium.vulkanValidation=true"] if validation else []) + extra
     if arithmetic:
         properties.append(f"-Pmobium.offloadArithmetic={arithmetic}")
-    on = f"{api}{' with validation' if validation else ''}{' with Vitrail' if extra else ''}"
+    on = f"{api}{' with validation' if validation else ''}{' with Vitrail' if '-Pmobium.vitrail=true' in extra else ''}"
     on += f", {arithmetic} arithmetic" if arithmetic else ""
     restore: dict[str, str | None] = {}
     if from_options:
@@ -142,7 +147,7 @@ def run(loader: str, mode: str, api: str, validation: bool, from_options: bool, 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("loaders", nargs="*", help="fabric or neoforge (default: every loader the version has)")
-    parser.add_argument("--mode", default="", choices=["", "gallery", "iris-without-mobium", "profile", "profile-mobs", "offload", "cachecost", "expand-cost",
+    parser.add_argument("--mode", default="", choices=["", "gallery", "iris-without-mobium", "profile", "profile-mobs", "offload", "load", "cachecost", "expand-cost",
                                                      "benchmark"],
                         help="gallery: only the cache_gallery checks (quicker). "
                              "iris-without-mobium: only the first shader pack in shaderpacks/, with Mobium off. "
@@ -151,6 +156,8 @@ def main() -> None:
                              "then also with the first shader pack (setup D). "
                              "offload: vertex offload in mob_pen_live, GPU vertices against the CPU's and pictures against vanilla, "
                              "with vanilla models, Fresh Animations and the first shader pack. "
+                             "load: the same scenes with vanilla models only, then hundreds of item icons in one frame and "
+                             "another mod's storage buffers. "
                              "expand-cost: vertex offload off, with its compute dispatch and with its vertex-stage variant in display_build "
                              "(--scene mob_pen_live: setups A, C, D. --scene \"mob_pen_live stages\": only the two stages, setups A to D. "
                              "--scene \"display_build items\": vertex offload off and on with its items off and on), "
@@ -168,6 +175,8 @@ def main() -> None:
                         help="choose the API in options.txt instead of by launch argument. On Vulkan Iris stays installed")
     parser.add_argument("--arithmetic", default="", choices=["", "integer"],
                         help="integer: vertex offload's expand pass as on a GPU without 64-bit floats in shaders")
+    parser.add_argument("--tiny-reserves", action="store_true",
+                        help="everything Mobium reserves starts at its smallest and has to grow")
     parser.add_argument("--no-validation", action="store_true",
                         help="vulkan: without the validation layer (the measuring modes never use it)")
     parser.add_argument("--vitrail", action="store_true",
@@ -189,6 +198,7 @@ def main() -> None:
     if args.vitrail_cache and not args.vitrail:
         parser.error("--vitrail-cache needs --vitrail")
     extra = (["-Pmobium.vitrail=true"] if args.vitrail else []) + (["-Pmobium.vitrailCache=true"] if args.vitrail_cache else [])
+    extra += ["-Pmobium.tinyReserves=true"] if args.tiny_reserves else []
     results = [run(loader, mode, args.api, validation, args.from_options, extra, args.arithmetic, args.minecraft)
                for loader in (args.loaders or list(loaders))]
     sys.exit(0 if all(results) else 1)

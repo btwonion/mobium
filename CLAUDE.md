@@ -43,7 +43,7 @@ python3 benchmark/bench_full.py            # every benchmark round the release b
 ```
 
 Run tasks take `-Pmobium.graphicsBackend=opengl|vulkan`, `-Pmobium.vulkanValidation`, `-Pmobium.vulkanCpuDevice`
-(lavapipe on 26.4). The self-check writes `<game dir>/mobium-selfcheck/report.txt` and screenshots.
+(lavapipe on 26.4), `-Pmobium.tinyReserves`. The self-check writes `<game dir>/mobium-selfcheck/report.txt` and screenshots.
 
 ## Ground rules
 
@@ -59,6 +59,9 @@ Run tasks take `-Pmobium.graphicsBackend=opengl|vulkan`, `-Pmobium.vulkanValidat
   Never bypass `setupAnim`.
 - **Hot paths** (per frame, entity, part): no allocation, boxing, capturing lambdas or Kotlin collection operators.
   `@JvmField`, primitive arrays, `MemoryUtil`. Render thread only, Mobium starts no threads.
+- **Other mods decide the load.** Nothing Mobium reserves (buffers, pools, lists) may be a limit: start it with
+  `Reserve.start`, grow it with `Reserve.grown`, or leave the rest to vanilla. Put back every GL state a pass changes.
+  After touching a reservation run `self_check.py --mode load --tiny-reserves`, where everything has to grow.
 - **Mixins** stay thin: inject and forward to Kotlin, handlers prefixed `mobium$`, MixinExtras over `@Redirect` and
   `@Overwrite`, a comment naming the vanilla behaviour changed and its fallback. Compat mixins live in
   `mixins/compat/` and apply only when their mod is present (`MobiumMixinPlugin`).

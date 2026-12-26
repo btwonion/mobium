@@ -10,6 +10,7 @@ import com.mojang.renderpearl.api.vertex.VertexFormat
 import dev.nyon.mobium.gpu.gl.GlBufferHandle
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuBuffer
 import dev.nyon.mobium.Mobium
+import dev.nyon.mobium.core.Reserve
 import dev.nyon.mobium.gpu.gl.GlCompute
 import net.minecraft.client.renderer.SpriteCoordinateExpander
 import net.minecraft.client.renderer.StagedVertexBuffer
@@ -55,7 +56,7 @@ object OffloadValidation {
 
     val reports = ArrayList<String>()
 
-    private val bytes = ByteBufferBuilder(1 shl 20)
+    private val bytes = ByteBufferBuilder(Reserve.start(1 shl 20))
     private var builder: BufferBuilder? = null
     private var consumer: VertexConsumer? = null
     private var expectedFormat: VertexFormat? = null
@@ -145,7 +146,7 @@ object OffloadValidation {
             return
         }
         val size = expectedVertices.toLong() * last.vertexSize
-        val copy = MemoryUtil.nmemAlloc(size)
+        val copy = MemoryUtil.nmemAllocChecked(size)
         MemoryUtil.memCopy(MemoryUtil.memAddress(mesh.vertexBuffer()), copy, size)
         mesh.close()
         entries += Entry(last.staged, last.draw, last.firstVertex, last.vertexCount, last.vertexSize, copy)
@@ -201,7 +202,7 @@ object OffloadValidation {
             if (OffloadCheck.forcedDifference) forceDifference(vertexBuffer, start)
             if (end - start > readbackSize) {
                 if (readback != 0L) MemoryUtil.nmemFree(readback)
-                readback = MemoryUtil.nmemAlloc(end - start)
+                readback = MemoryUtil.nmemAllocChecked(end - start)
                 readbackSize = end - start
             }
             GlCompute.read(vertexBuffer, start, end - start, readback)

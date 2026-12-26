@@ -8,6 +8,7 @@ import dev.nyon.mobium.core.Compat
 import dev.nyon.mobium.core.GraphicsBackend
 import dev.nyon.mobium.core.CompatMod
 import dev.nyon.mobium.core.IrisCompat
+import dev.nyon.mobium.core.Reserve
 import dev.nyon.mobium.debug.ExpandProfile
 import dev.nyon.mobium.gpu.gl.GlCompute
 import org.lwjgl.opengl.GL11C
@@ -36,7 +37,7 @@ object ExpandPass {
     private const val SHADER = "/assets/mobium/shaders/expand.comp"
     private const val LOCAL_SIZE = 64
     private const val MAX_GROUPS = 65535
-    private const val INITIAL_MESH_BYTES = 1L shl 20
+    private val INITIAL_MESH_BYTES = Reserve.start(1L shl 20)
     private const val MESH_QUAD_BYTES = MeshPool.QUAD_WORDS * 4L
 
     const val STAGE_COMPUTE = 0
@@ -132,6 +133,28 @@ object ExpandPass {
     private var frameBuffer = 0
 
     private var glBytesAllocated = 0L
+    private var maxStorageRange = 0L
+
+    /** The storage buffers bound to the pass's binding points before it (a shader pack's), put back after it. */
+    private val outerBindings = GlCompute.StorageBindings(3)
+
+    /** Expand passes in this frame, in the last one, and the most a frame has had. */
+    private var passes = 0
+    var lastPasses = 0
+        private set
+    var peakPasses = 0
+        private set
+
+    fun endFrame() {
+        lastPasses = passes
+        if (passes > peakPasses) peakPasses = passes
+        passes = 0
+    }
+
+    /** Fails with a reason instead of letting the GPU drop writes past the [limit] of one storage buffer binding. */
+    fun checkRange(bytes: Long, limit: Long) {
+        check(bytes <= limit) { "a frame needs $bytes bytes in one storage buffer, this GPU binds $limit" }
+    }
 
     /** GPU memory of the pass's own buffers (meshes and the last frame's records), for F3. */
     val bytesAllocated: Long
@@ -162,6 +185,7 @@ object ExpandPass {
     fun dispatch(batch: OffloadBatch, vertexBuffer: GpuBuffer) {
         val arithmetic = arithmetic
         lastArithmetic = arithmetic
+        passes++
         if (vertexBuffer is GlBufferHandle) {
             dispatchGl(batch, vertexBuffer.`mobium$handle`(), arithmetic)
         } else {
@@ -181,6 +205,8 @@ object ExpandPass {
         val partBytes = batch.partCount.toLong() * OffloadBatch.PART_BYTES
         val slotBytes = batch.draws.size * 4L
         val frameBytes = cubeBytes + partBytes + slotBytes
+        if (maxStorageRange == 0L) maxStorageRange = GlCompute.maxStorageRange()
+        checkRange(maxOf(frameBytes, batch.vertexBytes), maxStorageRange)
         if (frameBuffer == 0) frameBuffer = GlCompute.createBuffer(frameBytes)
         GlCompute.orphan(frameBuffer, frameBytes)
         GlCompute.upload(frameBuffer, 0, cubeBytes, batch.cubesAddress)
@@ -195,6 +221,7 @@ object ExpandPass {
         if (profiling) ExpandProfile.passStart()
         val previousProgram = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM)
         GL20C.glUseProgram(program(stage, arithmetic))
+        outerBindings.save()
         GL30C.glBindBufferBase(GL43C.GL_SHADER_STORAGE_BUFFER, 0, meshBuffer)
         GL30C.glBindBufferBase(GL43C.GL_SHADER_STORAGE_BUFFER, 1, frameBuffer)
         GL30C.glBindBufferBase(GL43C.GL_SHADER_STORAGE_BUFFER, 2, vertexBuffer)
@@ -224,7 +251,7 @@ object ExpandPass {
         }
         if (profiling) lap = ExpandProfile.lap(ExpandProfile.RUN, lap)
         GL42C.glMemoryBarrier(GL42C.GL_VERTEX_ATTRIB_ARRAY_BARRIER_BIT)
-        for (binding in 0..2) GL30C.glBindBufferBase(GL43C.GL_SHADER_STORAGE_BUFFER, binding, 0)
+        outerBindings.restore()
         GL20C.glUseProgram(previousProgram)
         if (profiling) {
             ExpandProfile.passEnd()
@@ -250,8 +277,7 @@ object ExpandPass {
     private fun uploadMeshes() {
         val needed = MeshPool.quadCount * MESH_QUAD_BYTES
         if (needed > meshCapacity) {
-            var capacity = maxOf(meshCapacity, INITIAL_MESH_BYTES)
-            while (capacity < needed) capacity *= 2
+            val capacity = Reserve.grown(maxOf(meshCapacity, INITIAL_MESH_BYTES), needed)
             val grown = GlCompute.createBuffer(capacity)
             if (meshBuffer != 0) {
                 GlCompute.copy(meshBuffer, grown, MeshPool.uploadedQuads * MESH_QUAD_BYTES)

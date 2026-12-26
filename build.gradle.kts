@@ -43,6 +43,7 @@ val launchProperties = buildMap {
     if (vulkanValidation) put("mobium.vulkanValidation", "true")
     if (flag("mobium.vitrailCache")) put("mobium.vitrailCache", "true")
     optionalProp("mobium.offloadArithmetic")?.let { put("mobium.offload.arithmetic", it) }
+    if (flag("mobium.tinyReserves")) put("mobium.tinyReserves", "true")
     if (flag("mobium.vulkanCpuDevice")) put("renderpearl.vulkan.allowcpudevice", "true")
 }
 val launchEnvironment = if (vulkanValidation) mapOf("VK_LAYER_DUPLICATE_MESSAGE_LIMIT" to "1000000") else mapOf()

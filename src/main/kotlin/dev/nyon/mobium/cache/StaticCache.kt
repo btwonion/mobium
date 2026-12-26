@@ -792,6 +792,8 @@ object StaticCache {
 
     private fun evictUnseen() {
         val resume = !budget.isTight
+        // A bucket keeps its own reference, so a type dropped here while still cached is at worst prepared twice.
+        renderTypes.values.removeIf { frame - it.preparedFrame > EVICT_AFTER_FRAMES }
         var oldestLightCheck = lightStamps.epoch
         val blockEntities = entries.values.iterator()
         while (blockEntities.hasNext()) {

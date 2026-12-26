@@ -108,6 +108,7 @@ jobs:
       # The same SDL and Mesa settings as the OpenGL run: should Vulkan not start, Minecraft falls back to OpenGL,
       # which then starts too, and StartupGameTest fails at once instead of the game waiting until the timeout.
       # mobium.vulkanCpuDevice: 26.4 skips CPU devices such as lavapipe without it.
+      # mobium.tinyReserves: every buffer and pool starts at its smallest, so the scenes go through growing them.
       - name: Client gametests on Vulkan (lavapipe)
         if: matrix.loader == 'fabric'
         timeout-minutes: 25
@@ -117,7 +118,7 @@ jobs:
         run: >-
           xvfb-run -a -s "-screen 0 1920x1080x24"
           ./gradlew :${{ matrix.version }}-${{ matrix.loader }}:runClientGameTest -Pmobium.graphicsBackend=vulkan
-          -Pmobium.vulkanCpuDevice --stacktrace
+          -Pmobium.vulkanCpuDevice -Pmobium.tinyReserves --stacktrace
       - name: Store Vulkan gametest screenshots
         if: always() && matrix.loader == 'fabric'
         uses: actions/upload-artifact@v7

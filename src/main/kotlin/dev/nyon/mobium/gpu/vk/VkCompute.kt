@@ -8,6 +8,7 @@ import org.lwjgl.util.vma.Vma
 import org.lwjgl.util.vma.VmaAllocationCreateInfo
 import org.lwjgl.util.vma.VmaAllocationInfo
 import org.lwjgl.vulkan.VK10
+import org.lwjgl.vulkan.VK11
 import org.lwjgl.vulkan.VkBufferCreateInfo
 import org.lwjgl.vulkan.VkCommandBuffer
 import org.lwjgl.vulkan.VkComputePipelineCreateInfo
@@ -152,13 +153,15 @@ object VkCompute {
         handle.get(0)
     }
 
-    /** A set of [setLayout] from [pool]. Throws when the pool is exhausted. */
+    /** A set of [setLayout] from [pool], or 0 when the pool has none left. */
     fun allocateSet(device: VkDevice, pool: Long, setLayout: Long, stack: MemoryStack): Long {
         val info = VkDescriptorSetAllocateInfo.calloc(stack).`sType$Default`()
             .descriptorPool(pool)
             .pSetLayouts(stack.longs(setLayout))
         val handle = stack.mallocLong(1)
-        vkCheck(VK10.vkAllocateDescriptorSets(device, info, handle), "vkAllocateDescriptorSets")
+        val result = VK10.vkAllocateDescriptorSets(device, info, handle)
+        if (result == VK11.VK_ERROR_OUT_OF_POOL_MEMORY || result == VK10.VK_ERROR_FRAGMENTED_POOL) return 0L
+        vkCheck(result, "vkAllocateDescriptorSets")
         return handle.get(0)
     }
 

@@ -1,5 +1,6 @@
 package dev.nyon.mobium.offload
 
+import dev.nyon.mobium.core.Reserve
 import net.minecraft.client.renderer.StagedVertexBuffer
 import org.lwjgl.system.MemoryUtil
 
@@ -21,9 +22,9 @@ class OffloadBatch {
     @JvmField
     var quadCount = 0
 
-    private var parts = MemoryUtil.nmemAlloc(INITIAL_PARTS.toLong() * PART_BYTES)
+    private var parts = MemoryUtil.nmemAllocChecked(INITIAL_PARTS.toLong() * PART_BYTES)
     private var partCapacity = INITIAL_PARTS
-    private var cubes = MemoryUtil.nmemAlloc(INITIAL_CUBES.toLong() * CUBE_BYTES)
+    private var cubes = MemoryUtil.nmemAllocChecked(INITIAL_CUBES.toLong() * CUBE_BYTES)
     private var cubeCapacity = INITIAL_CUBES
 
     /** The draws by slot. [slots] holds their first vertex once uploaded. */
@@ -32,7 +33,7 @@ class OffloadBatch {
 
     /** Per slot, the byte ranges of the draw that vertex offload reserved. Kept across frames and reused by slot. */
     private val reserved = ArrayList<ReservedRanges>()
-    private var slots = MemoryUtil.nmemAlloc(INITIAL_SLOTS.toLong() * 4)
+    private var slots = MemoryUtil.nmemAllocChecked(INITIAL_SLOTS.toLong() * 4)
     private var slotCapacity = INITIAL_SLOTS
 
     val isEmpty: Boolean
@@ -71,16 +72,18 @@ class OffloadBatch {
     /** Address of a new part record. The caller fills all [PART_WORDS] words. */
     fun addPart(): Long {
         if (partCount == partCapacity) {
-            partCapacity *= 2
-            parts = MemoryUtil.nmemRealloc(parts, partCapacity.toLong() * PART_BYTES)
+            val capacity = Reserve.grown(partCapacity, partCount + 1)
+            parts = MemoryUtil.nmemReallocChecked(parts, capacity.toLong() * PART_BYTES)
+            partCapacity = capacity
         }
         return parts + (partCount++).toLong() * PART_BYTES
     }
 
     fun addCube(meshQuad: Int, quads: Int, part: Int, firstVertex: Int) {
         if (cubeCount == cubeCapacity) {
-            cubeCapacity *= 2
-            cubes = MemoryUtil.nmemRealloc(cubes, cubeCapacity.toLong() * CUBE_BYTES)
+            val capacity = Reserve.grown(cubeCapacity, cubeCount + 1)
+            cubes = MemoryUtil.nmemReallocChecked(cubes, capacity.toLong() * CUBE_BYTES)
+            cubeCapacity = capacity
         }
         val address = cubes + (cubeCount++).toLong() * CUBE_BYTES
         MemoryUtil.memPutInt(address, quadCount)
@@ -90,14 +93,22 @@ class OffloadBatch {
         quadCount += quads
     }
 
+    /** Bytes of the uploaded vertex buffer up to the end of the last reservation. Set by [resolveSlots]. */
+    @JvmField
+    var vertexBytes = 0L
+
     /** Writes each draw's first vertex in the uploaded vertex buffer into [slots]. */
     fun resolveSlots() {
         if (draws.size > slotCapacity) {
-            while (slotCapacity < draws.size) slotCapacity *= 2
-            slots = MemoryUtil.nmemRealloc(slots, slotCapacity.toLong() * 4)
+            val capacity = Reserve.grown(slotCapacity, draws.size)
+            slots = MemoryUtil.nmemReallocChecked(slots, capacity.toLong() * 4)
+            slotCapacity = capacity
         }
+        vertexBytes = 0L
         for (i in 0 until draws.size) {
             val draw = draws[i] as PartDraw
+            val ranges = reserved[i]
+            if (ranges.count > 0) vertexBytes = maxOf(vertexBytes, draw.`mobium$vertexOffset`().toLong() + ranges.end(ranges.count - 1))
             MemoryUtil.memPutInt(slots + i * 4L, draw.`mobium$vertexOffset`() / draw.`mobium$format`().vertexSize)
         }
     }
@@ -115,9 +126,9 @@ class OffloadBatch {
         const val PART_BYTES = PART_WORDS * 4
         const val CUBE_WORDS = 4
         const val CUBE_BYTES = CUBE_WORDS * 4
-        private const val INITIAL_PARTS = 4096
-        private const val INITIAL_CUBES = 8192
-        private const val INITIAL_SLOTS = 64
+        private val INITIAL_PARTS = Reserve.start(4096)
+        private val INITIAL_CUBES = Reserve.start(8192)
+        private val INITIAL_SLOTS = Reserve.start(64)
 
         // Part record words, as in expand.comp.
         const val P_MATRIX = 0
